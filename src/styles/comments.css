@@ -997,3 +997,72 @@
 @media (prefers-reduced-motion: reduce) {
   .comments-spinner { animation: none; }
 }
+
+/* Reaction stack: the first / most-reacted disc must sit above the rest */
+.react-stack .react-disc { position: relative; }
+.react-stack .react-disc:nth-child(1) { z-index: 3; }
+.react-stack .react-disc:nth-child(2) { z-index: 2; }
+.react-stack .react-disc:nth-child(3) { z-index: 1; }
+
+/* Comment hierarchy: threaded rail, elbow connectors, reply cards */
+.comment-list .children {
+  position: relative;
+  margin: 8px 0 0 10px;
+  padding-left: 16px;
+  border-left: 1px solid var(--border-soft);
+}
+
+.comment-list .children > .comment {
+  position: relative;
+  padding: 0 0 12px;
+  border-bottom: 0;
+}
+
+.comment-list .children > .comment:last-child {
+  padding-bottom: 0;
+}
+
+.comment-list .children > .comment::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: -17px;
+  width: 13px;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.comment.is-reply .comment-body {
+  gap: 9px;
+}
+
+.comment.is-reply .comment-avatar {
+  width: 30px;
+  height: 30px;
+}
+
+.comment-context {
+  flex-basis: 100%;
+  color: var(--dim);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.35;
+}
+
+.comment-context strong {
+  max-width: 18ch;
+  overflow: hidden;
+  color: var(--green);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment.is-reply .comment-meta {
+  margin-bottom: 5px;
+}
+
+.comment.is-reply .comment-content {
+  font-size: 14px;
+  line-height: 1.6;
+}

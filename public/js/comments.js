@@ -274,17 +274,19 @@
     '</div>';
   }
 
-  function commentMarkup(comment, depth) {
+  function commentMarkup(comment, depth, parentName) {
     var id = String(comment.id);
     var avatar = comment.author_avatar_urls && (comment.author_avatar_urls['96'] || comment.author_avatar_urls['48']);
     var content = plainText(comment.content && comment.content.rendered);
-    var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1); }).join('');
-    return '<li class="comment" id="comment-' + esc(id) + '">' +
+    var author = comment.author_name || 'Guest';
+    var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, author); }).join('');
+    return '<li class="comment' + (depth ? ' is-reply' : ' is-root') + '" data-depth="' + depth + '" id="comment-' + esc(id) + '">' +
       '<article class="comment-body">' +
         (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" />' : '') +
         '<div class="comment-body-inner">' +
           '<header class="comment-meta">' +
-            '<span class="fn">' + esc(comment.author_name || 'Guest') + '</span>' +
+            (depth ? '<span class="comment-context">↳ Reply to <strong>' + esc(parentName || 'comment') + '</strong></span>' : '') +
+            '<span class="fn">' + esc(author) + '</span>' +
             (comment.date ? '<time class="comment-date" datetime="' + esc(comment.date) + '">' + esc(dateLabel(comment.date)) + '</time>' : '') +
           '</header>' +
           '<div class="comment-content">' + esc(content).replace(/\n/g, '<br />') + '</div>' +

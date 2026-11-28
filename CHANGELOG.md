@@ -1,3 +1,10 @@
+## 0.5.6
+
+- Reaction summary stack now paints the first / most-reacted disc on top (`z-index` 3-2-1) while keeping counts sorted descending.
+- Comment hierarchy: removed nested reply boxes, added a subtle threaded rail + elbow connectors, smaller child avatars, and a dedicated `↳ Reply to <parent>` line above the author.
+- Deep replies remain indented without card-inside-card clutter.
+- Service worker v31.
+
 ## 0.5.5
 
 - Collapsed the comment loading state to one compact spinner row (the previous three skeleton rows painted almost invisible and left a ~300px blank gap).
