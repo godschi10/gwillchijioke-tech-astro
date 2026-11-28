@@ -1,3 +1,10 @@
+## 0.5.2
+
+- Inline reply: Reply now opens a compact form inside the comment being answered, posting with that comment as its parent.
+- Reaction discs get a consistent inner padding ring; thumbs-up and flame received small optical offsets so all white glyphs sit centered without clipping.
+- Laugh tears adjusted to cheek height, clear of the mouth.
+- Service worker v26.
+
 # Changelog
 
 All notable releases for the gwillchijioke tech Astro port.

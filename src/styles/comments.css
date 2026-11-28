@@ -331,9 +331,20 @@
   height: 18px;
   flex: none;
   overflow: hidden;
+  box-sizing: border-box;
   border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 50%;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .18);
+}
+
+.react-like,
+.react-heart,
+.react-fire {
+  padding: 12%;
+}
+
+.react-laugh {
+  padding: 0;
 }
 
 .react-stack .react-disc + .react-disc {
@@ -743,5 +754,107 @@
 @media (max-width: 767px) {
   body {
     padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+
+/* Keep the white glyphs inside their colored discs with even breathing room. */
+.react-like svg,
+.react-heart svg,
+.react-fire svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Optical centering: the thumb's mass sits left; the flame's tip sits low. */
+.react-like svg { transform: translateX(2%); }
+.react-fire svg { transform: translateY(-2%); }
+
+.react-laugh svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Reply form lives inside the comment it belongs to. */
+.comment-reply-form {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r);
+  background: var(--surface-2);
+}
+
+.comment-reply-form .comment-form-row {
+  gap: 8px;
+}
+
+.comment-reply-form input {
+  min-height: 38px;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.comment-reply-form textarea {
+  min-height: 88px;
+  padding: 9px 10px;
+  font-size: 14px;
+}
+
+.comment-reply-head {
+  margin-bottom: 8px;
+  color: var(--mid);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.comment-reply-head strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.comment-reply-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.comment-reply-submit {
+  min-height: 36px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--green);
+  color: var(--on-green);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.comment-reply-submit:disabled {
+  opacity: .55;
+  cursor: wait;
+}
+
+.comment-reply-cancel {
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--mid);
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+}
+
+.comment-reply-form .comment-status {
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .comment-reply-form .comment-form-row {
+    grid-template-columns: 1fr;
   }
 }

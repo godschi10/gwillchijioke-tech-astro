@@ -396,6 +396,83 @@
     }
   }
 
+  function closeInlineReply() {
+    document.querySelectorAll('.comment-reply-form').forEach(function (form) { form.remove(); });
+  }
+
+  function openInlineReply(btn) {
+    var li = btn.closest('li.comment');
+    if (!li) return;
+    var parentId = btn.getAttribute('data-reply-id');
+    var author = btn.getAttribute('data-reply-name') || 'this comment';
+    var host = li.querySelector('.comment-body-inner');
+    if (!host) return;
+    closeInlineReply();
+
+    var form = document.createElement('form');
+    form.className = 'comment-form comment-reply-form';
+    form.dataset.parentId = parentId;
+    form.innerHTML =
+      '<div class="comment-reply-head">Reply to <strong>' + esc(author) + '</strong></div>' +
+      '<div class="comment-form-row">' +
+        '<p><label>Name</label><input name="author" type="text" placeholder="Your name" autocomplete="name" maxlength="80" value="' + esc(nameEl ? nameEl.value : '') + '" /></p>' +
+        '<p><label>Email</label><input name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="120" value="' + esc(emailEl ? emailEl.value : '') + '" /></p>' +
+      '</div>' +
+      '<p><label>Reply</label><textarea name="comment" rows="3" maxlength="2000" placeholder="Write your reply…"></textarea></p>' +
+      '<input class="gwill-hp" name="gwill_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />' +
+      '<div class="comment-reply-actions">' +
+        '<button class="comment-reply-submit" type="submit">Post reply</button>' +
+        '<button class="comment-reply-cancel" type="button">Cancel</button>' +
+      '</div>' +
+      '<div class="comment-status" role="status" aria-live="polite"></div>';
+
+    host.appendChild(form);
+    var ta = form.querySelector('textarea');
+    if (ta) { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+
+    form.querySelector('.comment-reply-cancel').addEventListener('click', function () { form.remove(); });
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var f = form;
+      var status = f.querySelector('.comment-status');
+      var submit = f.querySelector('.comment-reply-submit');
+      var name = (f.querySelector('[name="author"]').value || '').trim();
+      var email = (f.querySelector('[name="email"]').value || '').trim();
+      var body = (f.querySelector('[name="comment"]').value || '').trim();
+      var hp = f.querySelector('[name="gwill_hp"]');
+      status.className = 'comment-status';
+      status.textContent = '';
+      if (name.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Please enter your name.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.className = 'comment-status is-error'; status.textContent = 'Please enter a valid email address.'; return; }
+      if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Please write a reply.'; return; }
+      submit.disabled = true; submit.textContent = 'Posting…';
+
+      fetch(api('/wp-json/gwill/v1/comment'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '' })
+      })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
+        .then(function (result) {
+          if (!result.ok || result.data.success === false) {
+            var msg = result.data.message || 'Your reply could not be posted.';
+            if (result.status === 429) msg = 'Please wait a moment before replying again.';
+            throw new Error(msg);
+          }
+          if (result.data.status === 'approved') {
+            loadComments();
+          } else {
+            f.querySelector('[name="comment"]').value = '';
+            status.className = 'comment-status is-ok';
+            status.textContent = result.data.message || 'Thanks — your reply is awaiting moderation.';
+          }
+        })
+        .catch(function (err) { status.className = 'comment-status is-error'; status.textContent = err.message || 'Your reply could not be posted.'; })
+        .finally(function () { submit.disabled = false; submit.textContent = 'Post reply'; });
+    });
+  }
+
   function react(commentId, kind, button) {
     if (button) button.disabled = true;
     fetch(api('/wp-json/gwill/v1/reaction'), {
@@ -461,7 +538,10 @@
     }
 
     var reply = e.target.closest('.comment-reply-link');
-    if (reply) setReply(reply.getAttribute('data-reply-id'), reply.getAttribute('data-reply-name'));
+    if (reply) {
+      openInlineReply(reply);
+      return;
+    }
   });
 
   document.addEventListener('click', function (e) {
