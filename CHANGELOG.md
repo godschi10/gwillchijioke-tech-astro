@@ -1,3 +1,10 @@
+## 0.5.5
+
+- Collapsed the comment loading state to one compact spinner row (the previous three skeleton rows painted almost invisible and left a ~300px blank gap).
+- Tightened the comment form gap below the loading/thread area.
+- Removed the WordPress-named fallback from the error card; it now links to this site's guides.
+- Service worker v30.
+
 ## 0.5.4
 
 - Fixed invisible comment loading skeleton: undefined `--surface-3` made the gradient transparent; skeleton now uses a visible white-alpha shimmer and hairline border.

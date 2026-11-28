@@ -188,11 +188,11 @@
     list.innerHTML =
       '<li class="comments-loading-state" role="status" aria-live="polite">' +
         '<span class="comments-spinner" aria-hidden="true"></span>' +
-        '<span>Loading discussion…</span>' +
-      '</li>' +
-      '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>' +
-      '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>' +
-      '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>';
+        '<span class="comments-loading-copy">' +
+          '<strong>Loading discussion…</strong>' +
+          '<span>Fetching approved comments.</span>' +
+        '</span>' +
+      '</li>';
     list.classList.add('is-loading');
   }
 

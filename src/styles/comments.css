@@ -517,7 +517,8 @@
 }
 
 .comments-panel .comment-respond {
-  padding: var(--sp-5) 0 0;
+  margin-top: 12px;
+  padding: 12px 0 0;
   border: 0;
   border-radius: 0;
   background: transparent;
@@ -868,12 +869,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 0 12px;
+  padding: 12px 0 10px;
   list-style: none;
   color: var(--mid);
   font-family: var(--font-mono);
   font-size: 12px;
   letter-spacing: .02em;
+}
+
+.comments-loading-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.comments-loading-copy strong {
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.comments-loading-copy span {
+  color: var(--dim);
+  font-size: 11px;
 }
 
 .comments-spinner {
