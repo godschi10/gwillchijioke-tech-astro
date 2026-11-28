@@ -858,3 +858,118 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Premium loading and failure states */
+.comments-loading-state {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0 12px;
+  list-style: none;
+  color: var(--mid);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: .02em;
+}
+
+.comments-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid var(--border-soft);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px var(--green-dim);
+  animation: comments-spin .7s linear infinite;
+}
+
+@keyframes comments-spin {
+  to { transform: rotate(360deg); }
+}
+
+.comments-error-state {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 16px;
+  list-style: none;
+  border: 1px solid rgba(255, 120, 120, .26);
+  border-radius: var(--r);
+  background: rgba(255, 90, 90, .06);
+}
+
+.comments-error-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(255, 110, 110, .14);
+  color: #ff9b9b;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.comments-error-copy {
+  min-width: 0;
+}
+
+.comments-error-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.comments-error-copy p {
+  margin: 0;
+  color: var(--mid);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.comments-error-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.comments-retry,
+.comments-error-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--mid);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.comments-retry {
+  border-color: var(--green-border);
+  color: var(--green);
+}
+
+.comments-retry:hover,
+.comments-error-actions a:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comments-spinner { animation: none; }
+}

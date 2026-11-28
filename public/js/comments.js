@@ -185,9 +185,33 @@
 
   function skeleton() {
     if (!list) return;
-    list.innerHTML = '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>' +
+    list.innerHTML =
+      '<li class="comments-loading-state" role="status" aria-live="polite">' +
+        '<span class="comments-spinner" aria-hidden="true"></span>' +
+        '<span>Loading discussion…</span>' +
+      '</li>' +
+      '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>' +
+      '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>' +
       '<li class="comment-skeleton-row"><span class="comment-skeleton-avatar"></span><span class="comment-skeleton-lines"><span class="comment-skeleton-line"></span><span class="comment-skeleton-line is-short"></span></span></li>';
     list.classList.add('is-loading');
+  }
+
+  function renderError() {
+    if (!list) return;
+    list.classList.remove('is-loading');
+    list.innerHTML =
+      '<li class="comments-error-state" role="alert">' +
+        '<span class="comments-error-icon" aria-hidden="true">!</span>' +
+        '<div class="comments-error-copy">' +
+          '<strong>Couldn’t load the discussion.</strong>' +
+          '<p>Check your connection and try again. Your comment can still be posted.</p>' +
+          '<div class="comments-error-actions">' +
+            '<button type="button" class="comments-retry">Try again</button>' +
+            '<a href="' + esc(apiOrigin + '/?p=' + postId) + '#comments" target="_blank" rel="noopener">Open on WordPress</a>' +
+          '</div>' +
+        '</div>' +
+      '</li>';
+    list.setAttribute('aria-busy', 'false');
   }
 
   function totalFor(comment) {
@@ -339,6 +363,7 @@
     if (!list || state.loading) return;
     state.loading = true;
     skeleton();
+    if (list) list.setAttribute('aria-busy', 'true');
     if (toolbar) toolbar.hidden = true;
     if (empty) empty.hidden = true;
     fetch(api('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=50&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
@@ -357,11 +382,7 @@
         return loadReactions().then(renderThread);
       })
       .catch(function (err) {
-        if (list) {
-          list.classList.remove('is-loading');
-          list.innerHTML = '<li class="no-comments">Comments could not load right now. <a href="' + esc(apiOrigin + '/?p=' + postId) + '#comments">View them on WordPress</a>.</li>';
-          list.setAttribute('aria-busy', 'false');
-        }
+        renderError();
         console.error('comments:', err);
       })
       .finally(function () { state.loading = false; });
@@ -534,6 +555,13 @@
       e.preventDefault();
       e.stopPropagation();
       react(option.getAttribute('data-comment-id'), option.getAttribute('data-reaction-kind'), option);
+      return;
+    }
+
+    var retry = e.target.closest('.comments-retry');
+    if (retry) {
+      e.preventDefault();
+      loadComments();
       return;
     }
 

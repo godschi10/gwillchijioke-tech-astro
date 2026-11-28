@@ -1,3 +1,10 @@
+## 0.5.3
+
+- Premium comments loading state: neon spinner, "Loading discussion…" label and three comment skeletons.
+- Failure state with Retry and "Open on WordPress" fallback; retry restores the thread without a reload.
+- `aria-busy` set during loading and cleared on success/error.
+- Service worker v28.
+
 ## 0.5.2
 
 - Inline reply: Reply now opens a compact form inside the comment being answered, posting with that comment as its parent.
