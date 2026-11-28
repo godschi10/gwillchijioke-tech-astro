@@ -1,3 +1,10 @@
+## 0.5.8
+
+- Avatar fallbacks: missing/blocked profile images now show the author initial in a stable circle.
+- Dates omit the redundant year for same-year comments.
+- Thread rails simplified: removed T-junction elbows that read as tangled; kept one clean rail per depth plus indentation, with more breathing room between replies.
+- Service worker v33.
+
 ## 0.5.7
 
 - Comments design polish: reaction pills now show actual reactions and counts (no misleading three-disc filler), stay in one pill shell, and keep the most-reacted disc on top.

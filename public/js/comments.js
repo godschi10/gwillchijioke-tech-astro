@@ -126,7 +126,10 @@
   function dateLabel(iso) {
     var d = new Date(iso);
     if (isNaN(d.getTime())) return '';
-    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    var now = new Date();
+    var options = { month: 'short', day: 'numeric' };
+    if (d.getFullYear() !== now.getFullYear()) options.year = 'numeric';
+    return d.toLocaleDateString('en-US', options);
   }
 
   function api(path) {
@@ -279,11 +282,16 @@
     var avatar = comment.author_avatar_urls && (comment.author_avatar_urls['96'] || comment.author_avatar_urls['48']);
     var content = plainText(comment.content && comment.content.rendered);
     var author = comment.author_name || 'Guest';
+    var initial = author.trim().charAt(0).toUpperCase() || '?';
+    var avatarMarkup = '<span class="comment-avatar-wrap" aria-hidden="true">' +
+      '<span class="comment-avatar-fallback">' + esc(initial) + '</span>' +
+      (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.remove()" />' : '') +
+      '</span>';
     var childCount = (comment.children || []).length;
     var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, author); }).join('');
     return '<li class="comment' + (depth ? ' is-reply' : ' is-root') + '" data-depth="' + depth + '" id="comment-' + esc(id) + '">' +
       '<article class="comment-body">' +
-        (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" />' : '') +
+        avatarMarkup +
         '<div class="comment-body-inner">' +
           '<header class="comment-meta">' +
             '<span class="fn">' + esc(author) + '</span>' +

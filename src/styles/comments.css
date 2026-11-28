@@ -1022,15 +1022,7 @@
   padding-bottom: 0;
 }
 
-.comment-list .children > .comment::before {
-  content: "";
-  position: absolute;
-  top: 15px;
-  left: -19px;
-  width: 14px;
-  height: 1px;
-  background: var(--border-soft);
-}
+/* Rail only — no T-junctions; indentation carries the branch. */
 
 .comment.is-reply .comment-body {
   gap: 9px;
@@ -1181,7 +1173,7 @@
 }
 
 .comment.is-reply {
-  padding-bottom: 14px;
+  padding-bottom: 16px;
 }
 
 .comment-thread-count {
@@ -1189,4 +1181,48 @@
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: .02em;
+}
+
+/* Avatar fallback + stable fallback circle */
+.comment-avatar-wrap {
+  position: relative;
+  display: block;
+  width: 40px;
+  height: 40px;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  border-radius: 50%;
+  background: var(--surface-3);
+}
+
+.comment-avatar-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mid);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.comment-avatar {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.comment.is-reply .comment-avatar-wrap {
+  width: 30px;
+  height: 30px;
+}
+
+.comment.is-reply .comment-avatar-fallback {
+  font-size: 10px;
 }
