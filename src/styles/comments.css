@@ -1,3 +1,5 @@
+:root { --surface-3: #232833; }
+
 /* Click-to-open discussion rail — finance/VibeComments pattern on the tech theme. */
 
 .comments-rail {
@@ -465,8 +467,10 @@
 .comment-skeleton-line {
   display: block;
   border-radius: 6px;
-  background: linear-gradient(90deg, var(--surface-2), var(--surface-3), var(--surface-2));
+  background-color: rgba(255, 255, 255, .06);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, .12), transparent);
   background-size: 200% 100%;
+  border: 1px solid rgba(255, 255, 255, .04);
   animation: comment-shimmer 1.4s linear infinite;
 }
 

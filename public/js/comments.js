@@ -207,7 +207,7 @@
           '<p>Check your connection and try again. Your comment can still be posted.</p>' +
           '<div class="comments-error-actions">' +
             '<button type="button" class="comments-retry">Try again</button>' +
-            '<a href="' + esc(apiOrigin + '/?p=' + postId) + '#comments" target="_blank" rel="noopener">Open on WordPress</a>' +
+            '<a href="' + esc(window.location.pathname.replace(/\/[^/]+\/?$/, '/') + 'all-posts/') + '">Read other guides</a>' +
           '</div>' +
         '</div>' +
       '</li>';

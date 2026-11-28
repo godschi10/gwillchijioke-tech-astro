@@ -1,3 +1,9 @@
+## 0.5.4
+
+- Fixed invisible comment loading skeleton: undefined `--surface-3` made the gradient transparent; skeleton now uses a visible white-alpha shimmer and hairline border.
+- Removed the WordPress-named fallback from the comment error card; it now offers Retry and "Read other guides" on this site.
+- Service worker v29.
+
 ## 0.5.3
 
 - Premium comments loading state: neon spinner, "Loading discussion…" label and three comment skeletons.
