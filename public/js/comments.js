@@ -248,8 +248,8 @@
     var total = ordered.reduce(function (sum, def) {
       return sum + (Number(counts[def.kind]) || 0);
     }, 0);
-    // At rest: max three discs. The laugh is not part of the default trio; it
-    // only appears when it earns a top-three slot, and always in the picker.
+    // Actual reactions only: one reaction = one disc; several = top three.
+    // Most-reacted stays first; no reactions = the default three-disc prompt.
     var restDefaults = REACTIONS.filter(function (def) { return def.kind !== 'laugh'; });
     var stack = (ordered.length ? ordered.slice(0, 3) : restDefaults)
       .map(reactionDisc).join('');
@@ -279,13 +279,13 @@
     var avatar = comment.author_avatar_urls && (comment.author_avatar_urls['96'] || comment.author_avatar_urls['48']);
     var content = plainText(comment.content && comment.content.rendered);
     var author = comment.author_name || 'Guest';
+    var childCount = (comment.children || []).length;
     var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, author); }).join('');
     return '<li class="comment' + (depth ? ' is-reply' : ' is-root') + '" data-depth="' + depth + '" id="comment-' + esc(id) + '">' +
       '<article class="comment-body">' +
         (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" />' : '') +
         '<div class="comment-body-inner">' +
           '<header class="comment-meta">' +
-            (depth ? '<span class="comment-context">↳ Reply to <strong>' + esc(parentName || 'comment') + '</strong></span>' : '') +
             '<span class="fn">' + esc(author) + '</span>' +
             (comment.date ? '<time class="comment-date" datetime="' + esc(comment.date) + '">' + esc(dateLabel(comment.date)) + '</time>' : '') +
           '</header>' +

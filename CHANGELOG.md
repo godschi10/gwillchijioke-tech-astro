@@ -1,3 +1,10 @@
+## 0.5.7
+
+- Comments design polish: reaction pills now show actual reactions and counts (no misleading three-disc filler), stay in one pill shell, and keep the most-reacted disc on top.
+- Reply action is now a muted secondary action instead of neon green.
+- Thread hierarchy is rail-led: removed redundant parent labels and reply counters that competed with the rail; child avatars are smaller and deep indentation is capped.
+- Service worker v32.
+
 ## 0.5.6
 
 - Reaction summary stack now paints the first / most-reacted disc on top (`z-index` 3-2-1) while keeping counts sorted descending.
