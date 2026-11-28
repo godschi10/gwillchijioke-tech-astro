@@ -1,0 +1,92 @@
+# Changelog
+
+All notable releases for the gwillchijioke tech Astro port.
+
+## 0.5.1
+
+- Adjusted laugh tears upward and outward to cheek height so they no longer read as a moustache or touch the mouth.
+- Added this changelog and a project README.
+- Service worker cache bumped to v24.
+
+## 0.5.0
+
+- Lowered and reduced laugh tears; kept spaced closed eyes, white upper teeth and pink tongue.
+- Service worker v23.
+
+## 0.4.9
+
+- Spaced the laugh eyes: width reduced from 3.6 to 2.4 units with a 2.8-unit gap, removing the X/dead-face read.
+- Service worker v22.
+
+## 0.4.8
+
+- Ported the mobile table of contents from each post's h2/h3 headings; 36 posts now have a working mobile TOC.
+- Added a reliable back-to-top handler that lands at exactly scroll position 0 and clears the hash.
+- Refined laugh geometry against the reference (eyes, mouth, teeth, tongue).
+- Service worker v21.
+
+## 0.4.7
+
+- Added a content-scoped reading progress bar on posts only; it completes at the post-content footer, not the site footer.
+- Made the laugh upper teeth white; retained pink tongue.
+- Service worker v19.
+
+## 0.4.6
+
+- Fixed the share row: Copy link now copies the current page and shows a green check with "Copied link".
+- Repointed all share targets (X, LinkedIn, Facebook, WhatsApp, Telegram, Threads, Reddit, Pinterest) to the current published URL.
+- Deploy workflow no longer cancels concurrent runs; duplicate push/manual runs had produced false red checks.
+- Service worker v18.
+
+## 0.4.5
+
+- Rest reaction summary shows three discs (like, love, fire); laugh appears only when it ranks in the top three, and always in the picker.
+- Service worker v17.
+
+## 0.4.4
+
+- Replaced separate reaction buttons with a Facebook-style overlapping disc summary and compact picker.
+- Lazy comment loading: no comment count until the rail nears the viewport, no thread until opened, comments CSS on post pages only.
+- Service worker v15.
+
+## 0.4.3
+
+- Reworked the laugh glyph to closed chevron eyes, tears, open mouth with upper teeth and tongue.
+- Fixed the mobile toolbar flex-basis bug that created a 220px void between search and sort.
+- Removed the redundant closed-rail bottom reserve.
+
+## 0.4.0
+
+- Click-to-open discussion rail: closed trigger with count, sort (newest/oldest/top), thread search, nested replies and guest composer.
+- WordPress reactions added through commentmeta.
+- Service worker v5.
+
+## 0.3.1
+
+- PWA native install prompt no longer suppressed; service worker registration hardened.
+- Service worker v4.
+
+## 0.3.0
+
+- Comments on every post using approved WordPress comments and a scoped guest submit endpoint.
+- Installable PWA: manifest, service worker and install registration.
+- Initial secret redaction and lazy-loaded comment section.
+
+## 0.2.2
+
+- Search results page updates live as you type with URL sync, no reload.
+- WordPress `?s=` / `?q=` support.
+
+## 0.2.1
+
+- Search upgraded to full-text ranking with Damerau-Levenshtein typo tolerance, stemming, compound matching and editorial weighting.
+
+## 0.2.0
+
+- Restored all 101 WordPress sitemap URLs: 47 posts, categories, tags, case studies, services, speed test and pagination.
+- Added working header/dropdown search and `/search/` page with an 81-item index.
+
+## 0.1.0
+
+- Initial Astro port of the GWill tech theme at exact document-height parity.
+- All 18 tools ported with their verbatim per-tool CSS and JS.
