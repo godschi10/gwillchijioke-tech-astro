@@ -124,6 +124,35 @@ def article_lcp_preload(html: str) -> str:
         return html
     return html[:at] + link + '\n' + html[at:]
 
+
+A_TAG = re.compile(r'<a\b[^>]*>', re.I)
+
+
+def a11y_link_names(html: str) -> str:
+    """Give duplicate-looking links distinct accessible names."""
+    def sub(m):
+        tag = m.group(0)
+        if re.search(r'\baria-label=', tag, re.I):
+            return tag
+        href_m = re.search(r'\bhref="([^"]*)"', tag, re.I)
+        cls_m = re.search(r'\bclass="([^"]*)"', tag, re.I)
+        if not href_m:
+            return tag
+        href = href_m.group(1)
+        cls = cls_m.group(1) if cls_m else ''
+        label = None
+        if 'sec-head-link' in cls:
+            slug = href.rstrip('/').split('/')[-1].replace('-', ' ')
+            label = 'View all ' + slug + ' guides'
+        elif href.rstrip('/').endswith('/author/gwill'):
+            label = 'Posts by G-will Chijioke'
+        elif href.rstrip('/') == 'https://gwillchijioke.com':
+            label = 'G-will Chijioke personal website'
+        if not label:
+            return tag
+        return tag[:-1] + ' aria-label="' + label + '">'
+    return A_TAG.sub(sub, html)
+
 def main():
     if not DIST.is_dir():
         print('optimize-build: dist missing', file=sys.stderr)
@@ -144,6 +173,7 @@ def main():
             return out
         new_html = IMG_TAG.sub(img_sub, new_html)
         new_html = article_lcp_preload(new_html)
+        new_html = a11y_link_names(new_html)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')
         pages += 1

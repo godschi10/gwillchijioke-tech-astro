@@ -1,3 +1,9 @@
+## 0.6.5
+
+- Accessibility: fixed the mobile Notify tab contrast failure — it was using the 6%-opacity `--green-dim` token as text; now solid green with an accessible blocked state.
+- Accessibility: duplicate "View all" section links and the two G-will Chijioke links now have distinct accessible names.
+- Service worker v41.
+
 ## 0.6.4
 
 - Performance: post cover image is preloaded before the stylesheet and decoded synchronously for LCP; verified the 768px WebP candidate is the LCP resource with no duplicate fetch.

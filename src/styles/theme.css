@@ -2895,8 +2895,8 @@ html { scroll-padding-top: 68px }
 /* Footer bell (v1.19.45): push.js toggles is-on/is-blocked on every [data-gwill-bell];
    the footer (.mtb-t) bell has no .icon-btn wrapper, so give it the same state cues. */
 .mtb-t.gwill-bell.is-on, .mtb-t[data-gwill-bell].is-on { color: var(--green) }
-.mtb-t.gwill-bell:not(.is-on):not(.is-blocked), .mtb-t[data-gwill-bell]:not(.is-on):not(.is-blocked) { color: var(--green-dim, #7fbf7f); }
-.mtb-t.gwill-bell.is-blocked, .mtb-t[data-gwill-bell].is-blocked { opacity: .45 }
+.mtb-t.gwill-bell:not(.is-on):not(.is-blocked), .mtb-t[data-gwill-bell]:not(.is-on):not(.is-blocked) { color: var(--green); }
+.mtb-t.gwill-bell.is-blocked, .mtb-t[data-gwill-bell].is-blocked { color: var(--mid); opacity: 1 }
 .mtb-t.gwill-bell.is-on .ti, .mtb-t[data-gwill-bell].is-on .ti { animation: gwill-bell-ring .5s ease }
 #vp { max-width: 100vw; min-height: 100vh; min-height: 100dvh }
 @media (max-width: 767px) { .mob-btm { display: block } #vp { padding-bottom: 56px } }
