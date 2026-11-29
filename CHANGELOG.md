@@ -1,3 +1,9 @@
+## 0.6.9
+
+- Removed the em dash from the default OG card copy and the OG/Twitter alt text.
+- Moved the corrected card to /og-default-v3.png for social cache busting.
+- Service worker v45.
+
 ## 0.6.8
 
 - Replaced the hideous default OG card with a 1200×630 terminal-editorial card: correct tech.gwillchijioke.com domain, no server IP, no truncated headline, strong thumbnail legibility.
