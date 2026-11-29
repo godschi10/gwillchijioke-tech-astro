@@ -237,7 +237,7 @@
 /* related tools grid */
 /* ══ v1.21.6 spacing fix (King: "Related tools and faq contents are too close
    to each other… space them properly") - generous section rhythm like the
-   speed-test page: clear air between tool output, related grid and FAQ. */
+   tool page: clear air between tool output, related grid and FAQ. */
 .gt-related { margin-top: 48px; }
 .gt-related-h, .gt-faq-h {
   font-family: var(--font-mono);

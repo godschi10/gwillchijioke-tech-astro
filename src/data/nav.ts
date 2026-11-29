@@ -3,8 +3,8 @@
 // The menu-item-* / page_item classes are WordPress's own and are carried through because
 // the theme's stylesheet targets them; do not "clean" them.
 
-export type NavChild = { label: string; href: string; classes: string };
-export type NavItem = {
+type NavChild = { label: string; href: string; classes: string };
+type NavItem = {
   label: string;
   href: string;
   classes: string;

@@ -1,3 +1,16 @@
+## 0.9.0
+
+- Cleanup batch.
+- Moved test and playground posts to `tests/fixtures/posts/`; removed their cards and post-nav links from production listings.
+- Removed the unfinished speed-test route and its generator/output references.
+- Removed legacy `post.json`, `post-body.html`, unused `search.json`, dead category-filter JS/CSS and the `theme.css.orig-live` backup.
+- Removed 8 duplicate font weights, old `gwill-brand` OG cache, old OG defaults, the empty Nginx log and compiled Python cache.
+- Replaced the 264 KB demo WAV with a 36 KB MP3 and updated the demo post.
+- Moved one-off QA scripts to `scripts/audits/`; added a working `npm run check`.
+- Generated RSS, sitemap and search-index files are now ignored build outputs; the sitemap is rebuilt at 114 URLs.
+- Enabled HTML compression and fixed stale comments and broken author/category links.
+- Service worker v51.
+
 ## 0.8.0
 
 - Security hardening batch.

@@ -1,6 +1,6 @@
 /**
- * Embed facades - privacy click-to-load (v1.16.78, watchdog v1.16.83,
- * player load failsafe v1.16.84).
+ * Embed facades - privacy-first lazy players and a static X/Twitter card.
+ * Optional native X post loads only on request via a direct dark iframe.
  *
  * Server-side (inc/embeds.php) replaces YouTube/Vimeo oEmbed iframes with
  * `.gwill-embed-facade` buttons so NO third-party request fires until the

@@ -1,27 +1,7 @@
 /* JetBrains Mono - self-hosted (woff2, latin + latin-ext only - English site) */
 
-/*
-Table of Contents
-1. JetBrains Mono @font-face subsets
-2. JetBrains Mono @font-face subsets
-3. JetBrains Mono @font-face subsets - latin-ext + latin, 400 weight
-*/
-/* ── 1. JetBrains Mono @font-face subsets── */
-
-/* ── 2. JetBrains Mono @font-face subsets── */
-
-/* Loaded from inside the theme - no external font requests.
- *
- * v1.16.70 perf: the shipped weight files (500/600/700/800) were byte-identical
- * to the 400 file (same md5 - a conversion-time duplication), so every
- * font-weight above 400 triggered a DUPLICATE download of identical bytes.
- * Collapsed to the single real face (400): all CSS weights (500/600/700/800)
- * now resolve to the nearest face - the 400 file - with zero visual change
- * (they already rendered from identical bytes) and zero duplicate requests.
- * If real per-weight woff2 files are ever generated (ttf sources exist in
- * assets/fonts/ttf/), re-expand the @font-face blocks below and restore the
- * 700 preload in header.php. */
-
+/* JetBrains Mono, 400 face only. The old 500/600/700/800 files were
+   byte-identical duplicates; all CSS weights resolve to this single face. */
 /* ── 3. JetBrains Mono @font-face subsets - latin-ext + latin, 400 weight──── */
 /* ── 1a. Subset: latin-ext 400 ── */
 @font-face {

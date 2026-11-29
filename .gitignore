@@ -6,3 +6,8 @@ dist/
 parity/
 
 .audit/
+__pycache__/
+*.pyc
+public/rss.xml
+public/sitemap.xml
+public/search-index.json

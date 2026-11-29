@@ -4,7 +4,7 @@
 Sources of truth are the live WordPress sitemaps:
   - wp-sitemap-taxonomies-category-1.xml
   - wp-sitemap-taxonomies-post_tag-1.xml
-plus two static pages (case-studies, services) and the speed-test tool.
+plus two static pages (case-studies, services).
 
 Each output is the served main region with internal URLs rewritten to %BASE%.
 Taxonomy JSON additionally carries `route` so Astro can generate clean paths.
@@ -93,7 +93,6 @@ def capture(path, public_path):
 for out_name, path in (
     ("case-studies", "/case-studies/"),
     ("services", "/services/"),
-    ("tools-speed-test", "/tools/speed-test/"),
 ):
     data = capture(path, path)
     json.dump(data, open(f"{PAGE_OUT}/{out_name}.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)

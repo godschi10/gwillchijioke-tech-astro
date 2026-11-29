@@ -214,7 +214,6 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
         PAGE_DESCRIPTIONS = {
             'contact/index.html': 'Contact G-will Chijioke for web development, Android testing and technical consulting.',
             'start-here/index.html': 'New here? Start with the guides, tools and topics that define this site.',
-            'tools/speed-test/index.html': 'Run a quick browser speed test and see the metrics that matter.',
             'author/gwill/index.html': 'G-will Chijioke is a web developer and Android tester in Lagos. Browse every guide.',
         }
         if rel.as_posix() in PAGE_DESCRIPTIONS:

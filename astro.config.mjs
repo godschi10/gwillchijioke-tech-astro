@@ -15,5 +15,5 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   build: { assetsInlineLimit: 4096 },
-  compressHTML: false, // keep markup shape comparable to the WP capture
+  compressHTML: true
 });

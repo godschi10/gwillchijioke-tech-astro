@@ -65,3 +65,7 @@ Push to `main`; `.github/workflows/deploy.yml` builds and deploys to GitHub Page
 ## Security baseline
 
 Captured WordPress HTML is treated as untrusted input and sanitized through an allowlist before it is written into the static build. JSON-LD is escaped separately. Comments use inert parsing, reaction guest tokens are server-signed, and embed iframe URLs are restricted to allowlisted HTTPS providers. The site sets a CSP meta policy; response-header controls live in `public/_headers` for an edge host such as Cloudflare or Netlify. GitHub Pages cannot send `X-Frame-Options` or `frame-ancestors`, so a frame-guard fallback is included.
+
+One-off QA probes live in `scripts/audits/`; the production build uses only the scripts named in `package.json`.
+
+Generated RSS, sitemap and search-index files are build outputs. They are generated before Astro copies `public/`, ignored by Git, and should never be hand-edited. Test posts live under `tests/fixtures/posts/` and are excluded from the production post glob.

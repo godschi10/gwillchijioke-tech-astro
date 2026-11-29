@@ -903,42 +903,8 @@ body .card h3 a:hover { color: var(--c, var(--green)) }
 .pill-cat::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px var(--c); flex-shrink: 0 }
 .pill.on::before { box-shadow: 0 0 6px currentColor }
 
-/* AJAX category filter grid - loading state (category-filter.js).
-   category-filter.js injects a .filter-grid__spinner INTO the first card's
-   .card-media (on top of its featured image) while a pill loads, so the
-   indicator is visible even on slow connections. The ring + "Loading…"
-   caption mirror the ad-slot spinner (gwill-spin, 26px ring, 9px label). */
+/* Filter grid base. Category filtering is rendered as static captured markup. */
 .filter-grid { position: relative; min-height: 160px }
-.filter-grid.is-loading { pointer-events: none }
-.filter-grid__spinner {
-  position: absolute;
-  top: 0; right: 0; bottom: 0; left: 0;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: rgba(13, 13, 13, .55);
-  color: var(--green);
-  z-index: 5;
-}
-.filter-grid__spinner::before {
-  content: "";
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  border: 2.5px solid var(--green-dim);
-  border-top-color: var(--green);
-  animation: gwill-spin 1s linear infinite;
-}
-.filter-grid__spinner::after {
-  content: "Loading…";
-  font-size: 9px;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--dim2);
-}
-.filter-grid__error { grid-column: 1 / -1; color: var(--mid); font-size: 15px; text-align: center; padding: var(--sp-8) 0 }
 
 /* Image-loading placeholder - a CSS ring BEHIND the <img> shows while a
    featured image downloads (the not-yet-loaded <img> box is transparent,
@@ -2656,7 +2622,6 @@ html { scroll-padding-top: 68px }
    ========================================================================== */
 .vibe-comments-section { padding-top: var(--sp-6) }
 .vibe-comments-title { font-family: var(--font-mono); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); border-bottom-color: var(--border); margin-bottom: var(--sp-6) }
-#vibe-comments-trigger { text-align: center; padding: var(--sp-8) 0 }
 .vibe-btn-load-comments { font-family: var(--font-mono); font-size: 13px; font-weight: 700; padding: 12px 22px; border-radius: var(--r-sm); background: var(--green); color: var(--on-green); border: 1px solid var(--green); transition: background .15s; cursor: pointer }
 .vibe-btn-load-comments:hover { background: var(--green-hover) }
 
