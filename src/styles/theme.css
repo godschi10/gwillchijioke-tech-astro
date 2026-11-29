@@ -3303,3 +3303,14 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   letter-spacing: .04em;
   text-transform: uppercase;
 }
+
+/* Layout containment for repeated cards and ad slots. Their dimensions are
+   independent; isolating them prevents one card from recalculating the whole
+   grid and keeps offscreen ad slots out of the initial layout. */
+.card {
+  contain: layout style;
+}
+
+.ad-slot {
+  contain: layout style;
+}

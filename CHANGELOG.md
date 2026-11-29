@@ -1,3 +1,9 @@
+## 0.6.3
+
+- Performance: added layout/style containment to repeated cards and ad slots; isolated layout recalculation without changing page height or reveal behavior.
+- Verified home document height unchanged at 14,752px; offscreen cards still wait for IntersectionObserver.
+- Service worker v39.
+
 ## 0.6.2
 
 - Performance: minified all 16 hand-written scripts (148 KB → 62 KB) at build time using esbuild; generated Astro bundles were already minified.
