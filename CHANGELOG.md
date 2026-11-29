@@ -1,3 +1,9 @@
+## 0.6.0
+
+- Performance: removed the duplicate immediate `.reveal` animation. Every offscreen card was layerizing and animating on load; reveal now runs only when IntersectionObserver marks the element visible.
+- This targets the measured home/post layout + paint blocking time without changing the reveal feature.
+- Service worker v35.
+
 ## 0.5.9
 
 - Performance: X/Twitter embeds are now click-to-load facades. The eager `platform.x.com/widgets.js` is stripped at build time and loaded only when a reader opens the tweet (removes ~350 KB and a third-party iframe from initial load).
