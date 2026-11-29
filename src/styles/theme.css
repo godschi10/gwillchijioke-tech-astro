@@ -3307,3 +3307,10 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   position: relative;
   z-index: 5;
 }
+
+.gwill-tweet-mark svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+  fill: currentColor;
+}

@@ -1,3 +1,10 @@
+## 0.7.2
+
+- X card now uses the official X logo SVG instead of a text glyph.
+- Native X embed is forced to X's dark theme with `data-theme="dark"` before the optional load. Verified iframe URL carries `theme=dark`.
+- Native X internals remain cross-origin and cannot be CSS-overridden from this site.
+- Service worker v49.
+
 ## 0.7.1
 
 - X/Twitter: replaced the click-to-load facade with a permanent custom dark tweet card. Each card shows the handle, tweet text, date, a View on X link and an optional Load original button.

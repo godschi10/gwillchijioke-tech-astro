@@ -320,7 +320,7 @@ Table of Contents
 			var mark = document.createElement( 'span' );
 			mark.className = 'gwill-tweet-mark';
 			mark.setAttribute( 'aria-hidden', 'true' );
-			mark.textContent = 'X';
+			mark.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.74l7.73-8.835L1.254 2.25H8.08l4.259 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>';
 			var body = document.createElement( 'div' );
 			body.className = 'gwill-tweet-body';
 			var head = document.createElement( 'header' );
@@ -370,6 +370,7 @@ Table of Contents
 			original.appendChild( back );
 
 			bq.setAttribute( 'data-gwill-card', '1' );
+			bq.setAttribute( 'data-theme', 'dark' );
 			bq.hidden = true;
 			bq.parentNode.insertBefore( wrap, bq );
 			wrap.appendChild( card );
