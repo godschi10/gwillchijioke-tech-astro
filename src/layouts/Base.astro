@@ -54,7 +54,7 @@ const ogImageAbs = absUrl(ogImage, site);
     <!-- Meta CSP is live on GitHub Pages. GitHub Pages cannot send response
          headers, so frame-ancestors and X-Frame-Options are supplied in the
          edge _headers file when the site is served behind Cloudflare/Netlify. -->
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://gwillchijioke.qzz.io; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: https: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gwillchijioke.qzz.io; upgrade-insecure-requests" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://gwillchijioke.qzz.io; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: https: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://gwillchijioke.qzz.io; upgrade-insecure-requests" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline src={url('/js/frame-guard.js')}></script>
 

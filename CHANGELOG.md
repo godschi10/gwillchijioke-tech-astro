@@ -1,3 +1,10 @@
+## 0.9.2
+
+- Optional native X post now uses X's official widget renderer on demand. It calculates its own iframe height and keeps its dark theme, so no white band or dead space remains below the tweet.
+- The custom card remains the default and still makes zero X requests until Load original is pressed.
+- CSP allows the X widget only for that explicit opt-in.
+- Service worker v53.
+
 ## 0.9.1
 
 - X embeds now use X's `twttr.private.resize` message to set the iframe to its real height, removing the white band below short tweets.

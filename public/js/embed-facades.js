@@ -135,21 +135,6 @@ Table of Contents
 		iframe.replaceWith( box );
 	}
 
-	// X's direct Tweet iframe posts its rendered height. Use it so short tweets do
-	// not sit above a white band caused by a fixed iframe height.
-	window.addEventListener( 'message', function ( event ) {
-		if ( event.origin !== 'https://platform.twitter.com' ) return;
-		var msg = event.data && event.data[ 'twttr.embed' ];
-		var params = msg && msg.params && msg.params[ 0 ];
-		var height = params && Number( params.height );
-		if ( ! height || height < 80 || height > 2000 ) return;
-		var frames = document.querySelectorAll( '.gwill-tweet-iframe' );
-		for ( var i = 0; i < frames.length; i++ ) {
-			if ( frames[ i ].contentWindow === event.source ) {
-				frames[ i ].style.height = Math.ceil( height ) + 'px';
-			}
-		}
-	} );
 
 	// ── 5. activate ───────────────────────────────────────────
 	function activate( btn ) {
@@ -290,11 +275,23 @@ Table of Contents
 	// The captured post used to load platform.x.com/widgets.js eagerly. The
 	// build strips that script; this turns the blockquote into a static card
 	// and only fetches the real widget after the reader asks for it.
-	function gwillTweetId(href) {
-		var m = String(href || '').match(/\/status\/(\d+)/);
-		return m ? m[1] : '';
-	}
 
+	function gwillLoadTwitterWidgets() {
+		if ( window.__gwillTwitterLoading ) {
+			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
+			return;
+		}
+		window.__gwillTwitterLoading = true;
+		var script = document.createElement( 'script' );
+		script.src = 'https://platform.twitter.com/widgets.js';
+		script.async = true;
+		script.charset = 'utf-8';
+		script.onload = function () {
+			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
+		};
+		script.onerror = function () { window.__gwillTwitterLoading = false; };
+		document.head.appendChild( script );
+	}
 
 	function gwillTweetCards() {
 		var tweets = document.querySelectorAll( 'blockquote.twitter-tweet' );
@@ -319,7 +316,6 @@ Table of Contents
 			var nameMatch = full.match( /[\u2014\u2013-]\s*([^()]{2,40}?)\s*\(@/ );
 			var displayName = nameMatch ? nameMatch[ 1 ].trim() : handle;
 			var dateText = sourceLink.textContent.trim();
-			var tweetId = gwillTweetId( href );
 
 			var wrap = document.createElement( 'div' );
 			wrap.className = 'gwill-tweet-wrap';
@@ -388,17 +384,8 @@ Table of Contents
 			load.addEventListener( 'click', function () {
 				card.hidden = true;
 				original.hidden = false;
-				bq.hidden = true;
-				if ( tweetId ) {
-					var iframe = document.createElement( 'iframe' );
-					iframe.className = 'gwill-tweet-iframe';
-					iframe.title = 'X post by ' + handle;
-					iframe.loading = 'lazy';
-					iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-					iframe.setAttribute( 'allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share' );
-					iframe.src = 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent( tweetId ) + '&lang=en&frame=false&hideThread=false';
-					original.appendChild( iframe );
-				}
+				bq.hidden = false;
+				gwillLoadTwitterWidgets();
 			} );
 			back.addEventListener( 'click', function () {
 				original.hidden = true;
