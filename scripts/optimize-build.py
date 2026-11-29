@@ -10,12 +10,19 @@ No source content or feature is changed; this only chooses a smaller encoding
 for the same image and defers a third-party embed.
 """
 from pathlib import Path
+import html as htmlmod
+import os
 import re
 import sys
+from urllib.parse import unquote
+from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
-BASE = '/gwillchijioke-tech-astro'
+BASE = os.environ.get('BASE_PATH', '/gwillchijioke-tech-astro')
+SITE_ORIGIN = os.environ.get('SITE_ORIGIN', 'https://godschi10.github.io')
+LIVE_ORIGIN = SITE_ORIGIN.rstrip('/') + (BASE if BASE.startswith('/') else '/' + BASE)
+LIVE_ORIGIN = LIVE_ORIGIN.rstrip('/')
 IMAGE_EXT = ('.jpg', '.jpeg', '.png')
 TWITTER_SCRIPT = re.compile(
     r'<script\b[^>]*src="https?://(?:platform\.x|platform\.twitter)\.com/widgets\.js"[^>]*>\s*</script>',
@@ -149,6 +156,126 @@ def a11y_link_names(html: str) -> str:
         return tag[:-1] + ' aria-label="' + label + '">'
     return A_TAG.sub(sub, html)
 
+
+TITLE_TAG = re.compile(r'<title>(.*?)</title>', re.S | re.I)
+META_TAG = re.compile(r'<meta\b[^>]*>', re.I)
+IMG_TAG_ALT = re.compile(r'<img\b[^>]*>', re.I)
+NO_INDEX = re.compile(r'<meta\b[^>]*name="robots"[^>]*content="[^"]*noindex', re.I)
+
+
+def clean_text(value: str) -> str:
+    # Captured WP text is double-escaped in places (&amp;#039;). Decode twice,
+    # normalize whitespace, and enforce the no-em-dash rule in metadata.
+    text = htmlmod.unescape(htmlmod.unescape(value or ''))
+    text = text.replace('\u2014', ':').replace('\u2013', '-')
+    return re.sub(r'\s+', ' ', text).strip()
+
+
+def shorten(text: str, limit: int) -> str:
+    if len(text) <= limit:
+        return text
+    cut = text[:limit - 1].rsplit(' ', 1)[0]
+    return (cut or text[:limit - 1]).rstrip(' ,.;:') + '\u2026'
+
+
+def clean_meta(html: str, rel: Path | None = None) -> str:
+    def title_sub(m):
+        title = clean_text(m.group(1))
+        # Drop the redundant brand suffix before shortening, so the useful
+        # headline survives instead of becoming "Headline -…".
+        title = re.sub(r'\s*-\s*(?:tech\.)?gwillchijioke\.com\s*$', '', title, flags=re.I)
+        return '<title>' + htmlmod.escape(shorten(title, 65)) + '</title>'
+    html = TITLE_TAG.sub(title_sub, html)
+    def meta_sub(m):
+        tag = m.group(0)
+        if not re.search(r'\b(name|property)="(description|og:title|og:description|twitter:title|twitter:description)"', tag, re.I):
+            return tag
+        c = re.search(r'\bcontent="([^"]*)"', tag, re.I)
+        if not c:
+            return tag
+        key = re.search(r'\b(name|property)="([^"]+)"', tag, re.I).group(2).lower()
+        text = clean_text(c.group(1))
+        if 'description' in key:
+            text = shorten(text, 158)
+        else:
+            text = shorten(text, 65)
+        return tag[:c.start(1)] + htmlmod.escape(text, quote=True) + tag[c.end(1):]
+    html = META_TAG.sub(meta_sub, html)
+    if rel is not None:
+        parts = rel.parts
+        if parts and parts[0] == 'tag' and len(parts) > 1:
+            tag = unquote(parts[1]).replace('-', ' ').strip()
+            page_m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
+            suffix = (' - Page ' + page_m.group(1)) if page_m else ''
+            new_title = htmlmod.escape(tag.title() + ' tag archive' + suffix + ' | G-will Chijioke')
+            new_desc = htmlmod.escape('Browse every ' + tag + ' guide on tech.gwillchijioke.com, tested before publishing.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
+            html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
+            html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
+        PAGE_DESCRIPTIONS = {
+            'contact/index.html': 'Contact G-will Chijioke for web development, Android testing and technical consulting.',
+            'start-here/index.html': 'New here? Start with the guides, tools and topics that define this site.',
+            'tools/speed-test/index.html': 'Run a quick browser speed test and see the metrics that matter.',
+            'author/gwill/index.html': 'G-will Chijioke is a web developer and Android tester in Lagos. Browse every guide.',
+        }
+        if rel.as_posix() in PAGE_DESCRIPTIONS:
+            desc = htmlmod.escape(PAGE_DESCRIPTIONS[rel.as_posix()], quote=True)
+            html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + desc + r'\2', html, count=1, flags=re.I)
+        m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
+        if m:
+            page_no = m.group(1)
+            def add_page(mm):
+                d = mm.group(2)
+                if 'Page ' + page_no not in d:
+                    d = d.rstrip(' .') + ' Page ' + page_no + '.'
+                return mm.group(1) + htmlmod.escape(d, quote=True) + mm.group(3)
+            html = re.sub(r'(<meta\s+name="description"\s+content=")([^"]*)(")', add_page, html, count=1, flags=re.I)
+        noindex_pages = {
+            'test/index.html', 'test-2/index.html', 'test-3/index.html',
+            'qa-mode-test-how-do-i-lazy-load-images-in-wordpress/index.html',
+            'pagination-playground-deep-thread-test/index.html',
+        }
+        if rel.as_posix() in noindex_pages:
+            if '<meta name="robots"' not in html:
+                html = html.replace('</head>', '<meta name="robots" content="noindex, follow">\n</head>', 1)
+            else:
+                html = re.sub(r'(<meta\s+name="robots"[^>]*content=")[^"]*(")', r'\1noindex, follow\2', html, count=1, flags=re.I)
+    return html
+
+
+def fix_avatar_alt(html: str) -> str:
+    def sub(m):
+        tag = m.group(0)
+        if re.search(r'\balt="[^"]+"', tag, re.I):
+            return tag
+        if 'gravatar.com' in tag or re.search(r'\bclass="[^"]*avatar', tag, re.I):
+            return tag[:-1] + ' alt="G-will Chijioke">'
+        return tag
+    return IMG_TAG_ALT.sub(sub, html)
+
+
+def rewrite_old_origin(html: str) -> str:
+    return html.replace('https://gwillchijioke.qzz.io', LIVE_ORIGIN)
+
+
+def write_sitemap():
+    urls = set()
+    for path in DIST.rglob('index.html'):
+        rel = path.relative_to(DIST)
+        if 'wp-content' in rel.parts:
+            continue
+        html = path.read_text(encoding='utf-8', errors='surrogateescape')
+        if NO_INDEX.search(html):
+            continue
+        canonical = re.search(r'<link\s+rel="canonical"\s+href="([^"]+)"', html, re.I)
+        if canonical:
+            urls.add(htmlmod.unescape(canonical.group(1)))
+    body = '\n'.join(f'  <url><loc>{xml_escape(u)}</loc></url>' for u in sorted(urls))
+    (DIST / 'sitemap.xml').write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + body + '\n</urlset>\n', encoding='utf-8')
+    print(f'optimize-build: sitemap {len(urls)} urls')
+
 def main():
     if not DIST.is_dir():
         print('optimize-build: dist missing', file=sys.stderr)
@@ -157,6 +284,7 @@ def main():
     rewritten = 0
     twitter_removed = 0
     for path in DIST.rglob('*.html'):
+        rel = path.relative_to(DIST)
         html = path.read_text(encoding='utf-8', errors='surrogateescape')
         new_html, n = TWITTER_SCRIPT.subn('', html)
         twitter_removed += n
@@ -170,9 +298,13 @@ def main():
         new_html = IMG_TAG.sub(img_sub, new_html)
         new_html = article_lcp_preload(new_html)
         new_html = a11y_link_names(new_html)
+        new_html = fix_avatar_alt(new_html)
+        new_html = rewrite_old_origin(new_html)
+        new_html = clean_meta(new_html, rel)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')
         pages += 1
+    write_sitemap()
     print(f'optimize-build: {pages} pages, {rewritten} image tags optimized, {twitter_removed} eager X widget(s) removed')
     return 0
 

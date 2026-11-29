@@ -1,3 +1,12 @@
+## 0.7.0
+
+- SEO: all 122 pages now self-canonicalize to the live GitHub Pages URL instead of the old WordPress host.
+- SEO: rewrote all 611 internal old-host links, schema URLs and media URLs to the live site.
+- SEO: added robots.txt with sitemap reference; generated a 116-URL canonical sitemap covering posts, pages, categories and tags.
+- SEO: added BlogPosting JSON-LD to posts, cleaned titles/descriptions, removed broken entities and em dashes from metadata, added missing avatar alt text, differentiated tag archive titles and noindexed test pages.
+- Removed the empty exposed file-manager backup page.
+- Service worker v47.
+
 ## 0.6.10
 
 - Removed remaining user-visible em dashes from search fallback and comment success messages.

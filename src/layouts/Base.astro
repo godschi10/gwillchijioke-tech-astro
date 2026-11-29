@@ -28,12 +28,18 @@ const {
   description = SITE.description,
   canonical,
   ogImage = '/og-default-v3.png',
-  ogType = 'article',
+  ogType = 'website',
   bodyClass = '',
 } = Astro.props;
 
 const site = Astro.site ?? new URL('https://godschi10.github.io');
-const canonicalHref = canonical ?? absUrl(Astro.url.pathname.replace(import.meta.env.BASE_URL, '/'), site);
+// Canonicalize captured WordPress URLs to THIS deployment. The old qzz.io
+// host must never be the canonical for the static site.
+const canonicalPath = canonical
+  ? new URL(canonical, 'https://placeholder.invalid').pathname
+  : Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
+const canonicalHref = absUrl(canonicalPath, site);
+const siteHome = absUrl('/', site);
 const ogImageAbs = absUrl(ogImage, site);
 ---
 
@@ -75,7 +81,7 @@ const ogImageAbs = absUrl(ogImage, site);
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: SITE.title,
-      url: site.href,
+      url: siteHome,
       logo: { '@type': 'ImageObject', url: absUrl('/assets/brand/favicon.svg', site) },
       description: 'Android tutorials and web engineering, tested first.',
       sameAs: [
@@ -91,10 +97,10 @@ const ogImageAbs = absUrl(ogImage, site);
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: SITE.title,
-      url: site.href,
+      url: siteHome,
       potentialAction: {
         '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${site.href}?s={search_term_string}` },
+        target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}?s={search_term_string}` },
         'query-input': 'required name=search_term_string',
       },
     })} />
