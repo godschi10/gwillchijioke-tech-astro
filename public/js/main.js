@@ -526,3 +526,44 @@ Table of Contents
 	document.addEventListener( 'fullscreenchange', onFullscreenChange );
 	document.addEventListener( 'webkitfullscreenchange', onFullscreenChange );
 }() );
+
+/* Stop the card image-loading ring once its image has resolved. The ring is a
+   CSS animation behind the <img>; without this it keeps spinning (and
+   layerizing) forever after the image is already visible. */
+( function () {
+	'use strict';
+	function markMediaLoaded( img ) {
+		var media = img.closest( '.card-media' );
+		if ( media ) media.classList.add( 'is-loaded' );
+	}
+	function watchMediaSpinners() {
+		var images = document.querySelectorAll( '.card-media.has-img img' );
+		var io = ( 'IntersectionObserver' in window ) ? new IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( entry ) {
+				if ( ! entry.isIntersecting ) return;
+				var media = entry.target.closest( '.card-media' );
+				if ( media && ! media.classList.contains( 'is-loaded' ) ) media.classList.add( 'is-loading' );
+				io.unobserve( entry.target );
+			} );
+		}, { rootMargin: '200px' } ) : null;
+		for ( var i = 0; i < images.length; i++ ) {
+			var img = images[ i ];
+			if ( img.complete && img.naturalWidth ) {
+				markMediaLoaded( img );
+				continue;
+			}
+			img.addEventListener( 'load', function () { markMediaLoaded( this ); }, { once: true } );
+			img.addEventListener( 'error', function () { markMediaLoaded( this ); }, { once: true } );
+			if ( io ) io.observe( img );
+			else {
+				var media = img.closest( '.card-media' );
+				if ( media ) media.classList.add( 'is-loading' );
+			}
+		}
+	}
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', watchMediaSpinners );
+	} else {
+		watchMediaSpinners();
+	}
+} )();

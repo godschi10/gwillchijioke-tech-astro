@@ -1,3 +1,9 @@
+## 0.6.1
+
+- Performance: card image rings only animate while the image is near the viewport and loading; loaded images stop the animation.
+- Performance: ad-slot rings are now static (six empty slots were animating forever offscreen). The "Ad loading…" label stays.
+- Reduced running animations on home from 18 to 5; SW v37.
+
 ## 0.6.0
 
 - Performance: removed the duplicate immediate `.reveal` animation. Every offscreen card was layerizing and animating on load; reveal now runs only when IntersectionObserver marks the element visible.

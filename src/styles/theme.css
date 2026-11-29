@@ -953,10 +953,15 @@ body .card h3 a:hover { color: var(--c, var(--green)) }
   border-radius: 50%;
   border: 2.5px solid var(--green-dim);
   border-top-color: var(--green);
-  animation: gwill-spin 1s linear infinite;
+  opacity: 0;
   z-index: 1;
 }
+.card-media.has-img.is-loading::before {
+  opacity: 1;
+  animation: gwill-spin 1s linear infinite;
+}
 .card-media img { position: relative; z-index: 2 }
+.card-media.is-loaded::before { display: none; animation: none }
 
 /* "View all …" CTA under the filter grid - hidden when a filter returns no
    posts (JS sets the element's HTML to empty). */
@@ -2691,7 +2696,8 @@ html { scroll-padding-top: 68px }
   text-transform: uppercase;
   color: var(--dim2);
 }
-.ad-spinner { animation: gwill-spin 1s linear infinite }
+/* Static ring: six empty ad slots used to animate forever offscreen. */
+.ad-spinner { animation: none }
 
 /* ── 31a. Filled slots: drop the spinner entirely (the ad covers it) ──── */
 .ad-slot--filled .ad-slot__spinner { display: none }
