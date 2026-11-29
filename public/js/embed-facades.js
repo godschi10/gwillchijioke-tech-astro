@@ -312,7 +312,6 @@ Table of Contents
 			a.href = href;
 			a.target = '_blank';
 			a.rel = 'noopener noreferrer';
-			a.setAttribute( 'aria-label', 'Load ' + handle + ' post on X' );
 
 			var mark = document.createElement( 'span' );
 			mark.className = 'gwill-twitter-facade__mark';

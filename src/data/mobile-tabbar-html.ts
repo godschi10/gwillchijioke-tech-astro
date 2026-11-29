@@ -5,7 +5,7 @@ export const MOBILE_TABBAR_HTML = `<nav class="mob-btm" aria-label="Mobile botto
 <a href="%BASE%/category/" class="mtb-t "><svg aria-hidden="true" focusable="false" class="ti" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M3 4h6l2 2h6a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V5a1 1 0 011-1z"/></svg>Categories</a>
 <button type="button"
 		class="mtb-t"
-				aria-label="Enable notifications"
+				aria-label="Notify: enable notifications"
 		title="Notifications" aria-expanded="false"
 		aria-haspopup="dialog" aria-controls="gwill-bell-panel" data-gwill-bell>
 <svg aria-hidden="true" focusable="false" class="ti" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" width="20" height="20"><path d="M15 8a5 5 0 0 0-10 0c0 6-2 7-2 7h14s-2-1-2-7"/><path d="M11.7 18a2 2 0 0 1-3.4 0"/></svg>Notify

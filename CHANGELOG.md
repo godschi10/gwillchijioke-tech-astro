@@ -1,3 +1,10 @@
+## 0.6.6
+
+- Accessibility: mobile Notify accessible name now includes its visible label ("Notify: enable notifications").
+- Accessibility: removed self-added aria-labels from author/external/facade links so the visible text remains the accessible name; kept distinct "View all <category> guides" labels for duplicate section links.
+- Accessibility: tag-cloud links are raised above adjacent ad overlays so their 44px targets remain fully clickable.
+- Service worker v42.
+
 ## 0.6.5
 
 - Accessibility: fixed the mobile Notify tab contrast failure — it was using the 6%-opacity `--green-dim` token as text; now solid green with an accessible blocked state.

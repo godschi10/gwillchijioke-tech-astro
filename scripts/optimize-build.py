@@ -144,10 +144,6 @@ def a11y_link_names(html: str) -> str:
         if 'sec-head-link' in cls:
             slug = href.rstrip('/').split('/')[-1].replace('-', ' ')
             label = 'View all ' + slug + ' guides'
-        elif href.rstrip('/').endswith('/author/gwill'):
-            label = 'Posts by G-will Chijioke'
-        elif href.rstrip('/') == 'https://gwillchijioke.com':
-            label = 'G-will Chijioke personal website'
         if not label:
             return tag
         return tag[:-1] + ' aria-label="' + label + '">'
