@@ -82,6 +82,48 @@ def rewrite_img(tag: str):
     return ATTR.sub(sub, tag)
 
 
+
+IFRAME_TAG = re.compile(r'<iframe\b[^>]*>', re.I)
+ARTICLE_COVER = re.compile(r'<div class="article-cover[^"]*"[^>]*>\s*<img\b[^>]*>', re.I)
+
+
+def lazy_iframes(html: str) -> str:
+    def sub(m):
+        tag = m.group(0)
+        if re.search(r'\bloading=', tag, re.I):
+            return tag
+        return tag[:-1] + ' loading="lazy">'
+    return IFRAME_TAG.sub(sub, html)
+
+
+def article_lcp_preload(html: str) -> str:
+    if 'rel="preload" as="image"' in html:
+        return html
+    m = ARTICLE_COVER.search(html)
+    if not m:
+        return html
+    tag = m.group(0)
+    src = re.search(r'\bsrc="([^"]+)"', tag, re.I)
+    if not src:
+        return html
+    link = '<link rel="preload" as="image" href="' + src.group(1) + '"'
+    srcset = re.search(r'\bsrcset="([^"]+)"', tag, re.I)
+    sizes = re.search(r'\bsizes="([^"]+)"', tag, re.I)
+    if srcset:
+        link += ' imagesrcset="' + srcset.group(1) + '"'
+    if sizes:
+        link += ' imagesizes="' + sizes.group(1) + '"'
+    link += ' fetchpriority="high">'
+    # Decode the LCP image synchronously; async decode can defer its first paint.
+    html = html.replace(tag, tag.replace('decoding="async"', 'decoding="sync"'), 1)
+    # Put it before the first stylesheet so the preload scanner sees it early.
+    at = html.find('<link rel="stylesheet"')
+    if at < 0:
+        at = html.find('</head>')
+    if at < 0:
+        return html
+    return html[:at] + link + '\n' + html[at:]
+
 def main():
     if not DIST.is_dir():
         print('optimize-build: dist missing', file=sys.stderr)
@@ -93,6 +135,7 @@ def main():
         html = path.read_text(encoding='utf-8', errors='surrogateescape')
         new_html, n = TWITTER_SCRIPT.subn('', html)
         twitter_removed += n
+        new_html = lazy_iframes(new_html)
         def img_sub(m):
             nonlocal rewritten
             out = rewrite_img(m.group(0))
@@ -100,6 +143,7 @@ def main():
                 rewritten += 1
             return out
         new_html = IMG_TAG.sub(img_sub, new_html)
+        new_html = article_lcp_preload(new_html)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')
         pages += 1

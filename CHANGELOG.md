@@ -1,3 +1,9 @@
+## 0.6.4
+
+- Performance: post cover image is preloaded before the stylesheet and decoded synchronously for LCP; verified the 768px WebP candidate is the LCP resource with no duplicate fetch.
+- Performance: remaining third-party iframe (Spotify) is lazy-loaded, so it does not fire on the initial article load.
+- Service worker v40.
+
 ## 0.6.3
 
 - Performance: added layout/style containment to repeated cards and ad slots; isolated layout recalculation without changing page height or reveal behavior.
