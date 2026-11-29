@@ -1,3 +1,10 @@
+## 0.7.1
+
+- X/Twitter: replaced the click-to-load facade with a permanent custom dark tweet card. Each card shows the handle, tweet text, date, a View on X link and an optional Load original button.
+- The native X widget, which is light-only, loads only after the optional button is pressed. Default page load makes zero X requests.
+- Added URL scheme validation for tweet links and a Back to compact card control after loading the native widget.
+- Service worker v48.
+
 ## 0.7.0
 
 - SEO: all 122 pages now self-canonicalize to the live GitHub Pages URL instead of the old WordPress host.

@@ -273,7 +273,10 @@ Table of Contents
 	// build strips that script; this turns the blockquote into a static card
 	// and only fetches the real widget after the reader asks for it.
 	function gwillLoadTwitterWidgets() {
-		if ( window.__gwillTwitterLoading ) { return; }
+		if ( window.__gwillTwitterLoading ) {
+			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
+			return;
+		}
 		window.__gwillTwitterLoading = true;
 		var script = document.createElement( 'script' );
 		script.src = 'https://platform.x.com/widgets.js';
@@ -282,70 +285,113 @@ Table of Contents
 		script.onload = function () {
 			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
 		};
-		script.onerror = function () {
-			// The original blockquote is visible again; no third-party JS is
-			// required to read the tweet text or the direct X link.
-			window.__gwillTwitterLoading = false;
-		};
+		script.onerror = function () { window.__gwillTwitterLoading = false; };
 		document.head.appendChild( script );
 	}
 
-	function gwillTwitterFacade() {
+	function gwillTweetCards() {
 		var tweets = document.querySelectorAll( 'blockquote.twitter-tweet' );
 		for ( var i = 0; i < tweets.length; i++ ) {
 			var bq = tweets[ i ];
-			if ( bq.getAttribute( 'data-gwill-facade' ) ) { continue; }
-			var link = bq.querySelector( 'a[href*="x.com/"], a[href*="twitter.com/"]' );
-			if ( !link ) { continue; }
+			if ( bq.getAttribute( 'data-gwill-card' ) ) { continue; }
+			var sourceLink = bq.querySelector( 'a[href*="x.com/"], a[href*="twitter.com/"]' );
+			if ( ! sourceLink ) { continue; }
+
+			var href = '';
+			try {
+				var parsed = new URL( sourceLink.href, window.location.href );
+				if ( parsed.protocol === 'https:' || parsed.protocol === 'http:' ) href = parsed.href;
+			} catch ( e ) { continue; }
+			if ( ! href ) { continue; }
+
 			var p = bq.querySelector( 'p' );
 			var text = p ? p.textContent.trim() : bq.textContent.trim();
 			var full = bq.textContent.replace( /\s+/g, ' ' ).trim();
 			var handleMatch = full.match( /@([A-Za-z0-9_]+)/ );
 			var handle = handleMatch ? '@' + handleMatch[ 1 ] : 'X post';
-			var href = link.href;
+			var nameMatch = full.match( /[\u2014\u2013-]\s*([^()]{2,40}?)\s*\(@/ );
+			var displayName = nameMatch ? nameMatch[ 1 ].trim() : handle;
+			var dateText = sourceLink.textContent.trim();
 
-			bq.setAttribute( 'data-gwill-facade', '1' );
-			bq.hidden = true;
-
-			var a = document.createElement( 'a' );
-			a.className = 'gwill-twitter-facade';
-			a.href = href;
-			a.target = '_blank';
-			a.rel = 'noopener noreferrer';
-
+			var wrap = document.createElement( 'div' );
+			wrap.className = 'gwill-tweet-wrap';
+			var card = document.createElement( 'article' );
+			card.className = 'gwill-tweet-card';
 			var mark = document.createElement( 'span' );
-			mark.className = 'gwill-twitter-facade__mark';
+			mark.className = 'gwill-tweet-mark';
 			mark.setAttribute( 'aria-hidden', 'true' );
 			mark.textContent = 'X';
-
-			var copy = document.createElement( 'span' );
-			copy.className = 'gwill-twitter-facade__copy';
+			var body = document.createElement( 'div' );
+			body.className = 'gwill-tweet-body';
+			var head = document.createElement( 'header' );
+			head.className = 'gwill-tweet-head';
 			var who = document.createElement( 'strong' );
-			who.textContent = handle;
-			var quote = document.createElement( 'span' );
-			quote.className = 'gwill-twitter-facade__quote';
+			who.className = 'gwill-tweet-name';
+			who.textContent = displayName;
+			var handleEl = document.createElement( 'span' );
+			handleEl.className = 'gwill-tweet-handle';
+			handleEl.textContent = handle;
+			var quote = document.createElement( 'p' );
+			quote.className = 'gwill-tweet-quote';
 			quote.textContent = text;
-			var action = document.createElement( 'span' );
-			action.className = 'gwill-twitter-facade__action';
-			action.textContent = 'View on X';
-			copy.appendChild( who );
-			copy.appendChild( quote );
-			copy.appendChild( action );
-			a.appendChild( mark );
-			a.appendChild( copy );
+			var footer = document.createElement( 'footer' );
+			footer.className = 'gwill-tweet-footer';
+			var date = document.createElement( 'time' );
+			date.className = 'gwill-tweet-date';
+			date.textContent = dateText;
+			var view = document.createElement( 'a' );
+			view.className = 'gwill-tweet-link';
+			view.href = href;
+			view.target = '_blank';
+			view.rel = 'noopener noreferrer';
+			view.textContent = 'View on X';
+			var load = document.createElement( 'button' );
+			load.type = 'button';
+			load.className = 'gwill-tweet-load';
+			load.textContent = 'Load original';
+			var original = document.createElement( 'div' );
+			original.className = 'gwill-tweet-original';
+			original.hidden = true;
+			var back = document.createElement( 'button' );
+			back.type = 'button';
+			back.className = 'gwill-tweet-back';
+			back.textContent = 'Back to compact card';
 
-			a.addEventListener( 'click', function ( event ) {
-				if ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) { return; }
-				event.preventDefault();
+			head.appendChild( who );
+			head.appendChild( handleEl );
+			body.appendChild( head );
+			body.appendChild( quote );
+			body.appendChild( footer );
+			footer.appendChild( date );
+			footer.appendChild( view );
+			footer.appendChild( load );
+			card.appendChild( mark );
+			card.appendChild( body );
+			original.appendChild( back );
+
+			bq.setAttribute( 'data-gwill-card', '1' );
+			bq.hidden = true;
+			bq.parentNode.insertBefore( wrap, bq );
+			wrap.appendChild( card );
+			wrap.appendChild( original );
+			original.appendChild( bq );
+
+			load.addEventListener( 'click', function () {
+				card.hidden = true;
+				original.hidden = false;
 				bq.hidden = false;
-				a.remove();
 				gwillLoadTwitterWidgets();
 			} );
-
-			bq.parentNode.insertBefore( a, bq.nextSibling );
+			back.addEventListener( 'click', function () {
+				original.hidden = true;
+				card.hidden = false;
+				bq.hidden = true;
+			} );
 		}
 	}
 
+
+	// Catch an already-jumped page
 	// Catch an already-jumped page and record scroll activity.
 	window.addEventListener( 'scroll', function () {
 		watch.lastScroll = Date.now();
@@ -353,8 +399,8 @@ Table of Contents
 	}, { passive: true } );
 
 	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', gwillTwitterFacade );
+		document.addEventListener( 'DOMContentLoaded', gwillTweetCards );
 	} else {
-		gwillTwitterFacade();
+		gwillTweetCards();
 	}
 } )();
