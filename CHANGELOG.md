@@ -1,3 +1,9 @@
+## 0.6.7
+
+- Accessibility: tag-cloud links now sit above an overlapping in-content ad target; post Accessibility reaches 100.
+- Accessibility: mobile Notify label-in-name, duplicate link names, and facade/author accessible names are clean.
+- Verified Lighthouse: home Accessibility 100, post Accessibility 100. Home Best Practices 96 remains only because the supplied mobile ad creative is 320×100 while its slot expects 432×135 at DPR 1.5; a higher-res creative is required.
+
 ## 0.6.6
 
 - Accessibility: mobile Notify accessible name now includes its visible label ("Notify: enable notifications").
