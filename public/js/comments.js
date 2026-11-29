@@ -496,7 +496,7 @@
           } else {
             f.querySelector('[name="comment"]').value = '';
             status.className = 'comment-status is-ok';
-            status.textContent = result.data.message || 'Thanks — your reply is awaiting moderation.';
+            status.textContent = result.data.message || 'Thanks. Your reply is awaiting moderation.';
           }
         })
         .catch(function (err) { status.className = 'comment-status is-error'; status.textContent = err.message || 'Your reply could not be posted.'; })
@@ -656,7 +656,7 @@
         }
         if (bodyEl) { bodyEl.value = ''; if (charCount) charCount.textContent = '0'; }
         setReply(0, '');
-        setStatus(result.data.message || (result.data.status === 'approved' ? 'Your comment is live.' : 'Thanks — your comment is awaiting moderation.'), 'ok');
+        setStatus(result.data.message || (result.data.status === 'approved' ? 'Your comment is live.' : 'Thanks. Your comment is awaiting moderation.'), 'ok');
         if (result.data.status === 'approved') loadComments();
       })
       .catch(function (err) { setStatus(err.message || 'Your comment could not be posted.', 'error'); })

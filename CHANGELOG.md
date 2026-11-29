@@ -1,3 +1,8 @@
+## 0.6.10
+
+- Removed remaining user-visible em dashes from search fallback and comment success messages.
+- Service worker v46.
+
 ## 0.6.9
 
 - Removed the em dash from the default OG card copy and the OG/Twitter alt text.
