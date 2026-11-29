@@ -3319,5 +3319,5 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
    neighbouring ad overlay so each 44px target remains fully clickable. */
 .prose .wp-block-tag-cloud {
   position: relative;
-  z-index: 2;
+  z-index: 5;
 }
