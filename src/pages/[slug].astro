@@ -15,6 +15,7 @@ import AdSlot from '../components/AdSlot.astro';
 import AdSticky from '../components/AdSticky.astro';
 import CommentSection from '../components/CommentSection.astro';
 import { BASE_NS, absUrl, url } from '../lib/url';
+import { jsonLd, sanitizeHtml } from '../lib/sanitize';
 import '../styles/share.css';
 
 // getStaticPaths is hoisted OUT of the component scope, so the glob must live inside it.
@@ -32,7 +33,7 @@ const { title, fragments, articleClass, description, canonical, ogImage } = post
 const wpPostId = (String(articleClass || '').match(/post-(\d+)/) || [])[1] || '';
 
 // Every fragment carries %BASE% placeholders; substitute once here.
-const f = (html: string) => (html || '').replaceAll('%BASE%', BASE_NS);
+const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const clean = (s = '') => String(s)
   .replace(/&amp;#0*39;/g, "'").replace(/&#0*39;/g, "'")
   .replace(/&amp;apos;/g, "'").replace(/&amp;/g, '&')
@@ -67,7 +68,7 @@ const postSchema = {
   ogImage={ogImage || undefined}
   ogType="article"
   bodyClass="wp-singular post-template-default single single-post wp-theme-gwill-tech-theme gwill-sticky-header">
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(postSchema)} />
+  <script slot="head" type="application/ld+json" set:html={jsonLd(postSchema)} />
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <section class="section-sm">
     <div class="wrap">

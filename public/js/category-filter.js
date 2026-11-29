@@ -73,6 +73,27 @@ Table of Contents
 
 	var cfg = window.GwillCategoryFilter || { ajaxUrl: '/wp-admin/admin-ajax.php', i18n: {} };
 
+	// The AJAX response is HTML from WordPress. Parse it inertly and strip
+	// active content before it reaches the live grid.
+	function safeHtml(html) {
+		var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+		doc.querySelectorAll('script,style,iframe,object,embed,base,meta,link,form').forEach(function (el) { el.remove(); });
+		doc.querySelectorAll('*').forEach(function (el) {
+			Array.prototype.slice.call(el.attributes).forEach(function (attr) {
+				var name = attr.name.toLowerCase();
+				var value = String(attr.value || '').trim();
+				if (/^on/.test(name) || name === 'srcdoc' || name === 'formaction') {
+					el.removeAttribute(attr.name);
+					return;
+				}
+				if (name === 'href' || name === 'src' || name === 'action' || name === 'xlink:href') {
+					if (!/^(https?:|mailto:|tel:|#|\/|\.)/i.test(value)) el.removeAttribute(attr.name);
+				}
+			});
+		});
+		return doc.body.innerHTML;
+	}
+
 	// ── 2. setActive ──────────────────────────────────────────
 	function setActive( container, btn ) {
 		var pills = container.querySelectorAll( '.pill' );
@@ -127,10 +148,10 @@ Table of Contents
 			.then( function ( res ) { return res.json(); } )
 			.then( function ( data ) {
 				if ( data && data.success ) {
-					grid.innerHTML = data.data.html || '';
+					grid.innerHTML = safeHtml(data.data.html);
 					if ( ctaSel ) {
 						var ctaEl = document.querySelector( ctaSel );
-						if ( ctaEl ) { ctaEl.innerHTML = data.data.cta || ''; }
+						if ( ctaEl ) { ctaEl.innerHTML = safeHtml(data.data.cta); }
 					}
 				} else {
 					grid.innerHTML = '<p class="filter-grid__error">' +

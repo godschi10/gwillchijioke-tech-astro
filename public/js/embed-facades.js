@@ -49,9 +49,28 @@ Table of Contents
 	var LOAD_TIMEOUT = 10000;
 
 	// ── 1. buildIframe ────────────────────────────────────────
+	var EMBED_HOSTS = {
+		'www.youtube-nocookie.com': true,
+		'www.youtube.com': true,
+		'player.vimeo.com': true,
+		'open.spotify.com': true,
+		'platform.x.com': true,
+		'platform.twitter.com': true
+	};
+	function safeEmbedUrl( value ) {
+		try {
+			var parsed = new URL( String( value || '' ), window.location.href );
+			if ( parsed.protocol !== 'https:' || ! EMBED_HOSTS[ parsed.hostname ] ) return '';
+			return parsed.href;
+		} catch ( e ) {
+			return '';
+		}
+	}
 	function buildIframe( src, title ) {
+		var safe = safeEmbedUrl( src );
+		if ( ! safe ) return null;
 		var iframe = document.createElement( 'iframe' );
-		iframe.src = src;
+		iframe.src = safe;
 		iframe.title = title || '';
 		iframe.setAttribute( 'frameborder', '0' );
 		iframe.setAttribute( 'allow', ALLOW );
@@ -119,6 +138,7 @@ Table of Contents
 		retry.textContent = l10n.retry || 'Retry';
 		retry.addEventListener( 'click', function () {
 			var f = buildIframe( src, title );
+			if ( ! f ) return;
 			box.replaceWith( f );
 			f.focus();
 			var timer2 = setTimeout( function () {
@@ -139,6 +159,7 @@ Table of Contents
 		var src = btn.getAttribute( 'data-gwill-src' ) || '';
 		var title = btn.getAttribute( 'data-gwill-title' ) || '';
 		var iframe = buildIframe( src, title );
+		if ( ! iframe ) return;
 		btn.replaceWith( iframe );
 		// Move keyboard focus into the player so keyboard users continue
 		// where the facade left off.
@@ -272,22 +293,11 @@ Table of Contents
 	// The captured post used to load platform.x.com/widgets.js eagerly. The
 	// build strips that script; this turns the blockquote into a static card
 	// and only fetches the real widget after the reader asks for it.
-	function gwillLoadTwitterWidgets() {
-		if ( window.__gwillTwitterLoading ) {
-			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
-			return;
-		}
-		window.__gwillTwitterLoading = true;
-		var script = document.createElement( 'script' );
-		script.src = 'https://platform.x.com/widgets.js';
-		script.async = true;
-		script.charset = 'utf-8';
-		script.onload = function () {
-			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
-		};
-		script.onerror = function () { window.__gwillTwitterLoading = false; };
-		document.head.appendChild( script );
+	function gwillTweetId(href) {
+		var m = String(href || '').match(/\/status\/(\d+)/);
+		return m ? m[1] : '';
 	}
+
 
 	function gwillTweetCards() {
 		var tweets = document.querySelectorAll( 'blockquote.twitter-tweet' );
@@ -312,6 +322,7 @@ Table of Contents
 			var nameMatch = full.match( /[\u2014\u2013-]\s*([^()]{2,40}?)\s*\(@/ );
 			var displayName = nameMatch ? nameMatch[ 1 ].trim() : handle;
 			var dateText = sourceLink.textContent.trim();
+			var tweetId = gwillTweetId( href );
 
 			var wrap = document.createElement( 'div' );
 			wrap.className = 'gwill-tweet-wrap';
@@ -380,8 +391,17 @@ Table of Contents
 			load.addEventListener( 'click', function () {
 				card.hidden = true;
 				original.hidden = false;
-				bq.hidden = false;
-				gwillLoadTwitterWidgets();
+				bq.hidden = true;
+				if ( tweetId ) {
+					var iframe = document.createElement( 'iframe' );
+					iframe.className = 'gwill-tweet-iframe';
+					iframe.title = 'X post by ' + handle;
+					iframe.loading = 'lazy';
+					iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+					iframe.setAttribute( 'allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share' );
+					iframe.src = 'https://platform.twitter.com/embed/Tweet.html?dnt=true&theme=dark&id=' + encodeURIComponent( tweetId ) + '&lang=en&frame=false&hideThread=false';
+					original.appendChild( iframe );
+				}
 			} );
 			back.addEventListener( 'click', function () {
 				original.hidden = true;

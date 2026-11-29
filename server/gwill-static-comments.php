@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GWill Static Comments Bridge
  * Description: Public guest-comment submit endpoint for the static tech port. WordPress remains the moderation source of truth.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: G-Will
  */
 
@@ -58,6 +58,16 @@ add_action(
 
 		register_rest_route(
 			'gwill/v1',
+			'/guest',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => '__return_true',
+				'callback'            => 'gwill_static_guest_token',
+			)
+		);
+
+		register_rest_route(
+			'gwill/v1',
 			'/reactions',
 			array(
 				'methods'             => 'GET',
@@ -99,6 +109,66 @@ add_action( 'rest_pre_serve_request', static function ( $served ) {
  * admin queue all keep working. This endpoint only removes the REST
  * "login required" gate for the static guest experience.
  */
+function gwill_static_client_ip(): string {
+	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '';
+	if ( isset( $_SERVER['HTTP_CF_CONNECTING_IP'], $_SERVER['HTTP_CF_RAY'] ) ) {
+		$cloudflare = filter_var( $_SERVER['HTTP_CF_CONNECTING_IP'], FILTER_VALIDATE_IP );
+		if ( $cloudflare ) {
+			return $cloudflare;
+		}
+	}
+	return '' !== $remote ? $remote : '0.0.0.0';
+}
+
+function gwill_static_base64url_encode( string $value ): string {
+	return rtrim( strtr( base64_encode( $value ), '+/', '-_' ), '=' );
+}
+
+function gwill_static_base64url_decode( string $value ): string {
+	$value = strtr( $value, '-_', '+/' );
+	$pad   = strlen( $value ) % 4;
+	if ( $pad ) {
+		$value .= str_repeat( '=', 4 - $pad );
+	}
+	return (string) base64_decode( $value, true );
+}
+
+function gwill_static_guest_token( WP_REST_Request $request ) {
+	$ip   = gwill_static_client_ip();
+	$rate = 'gwill_guest_rate_' . md5( $ip );
+	if ( get_transient( $rate ) ) {
+		return new WP_Error( 'gwill_guest_rate', 'Please wait a moment before requesting a new guest token.', array( 'status' => 429 ) );
+	}
+	set_transient( $rate, 1, 10 );
+
+	$expires = time() + ( 30 * DAY_IN_SECONDS );
+	$nonce   = wp_generate_password( 32, false, false );
+	$payload = $expires . '.' . $nonce;
+	$sig     = hash_hmac( 'sha256', $payload, wp_salt( 'auth' ) );
+	return new WP_REST_Response(
+		array(
+			'success' => true,
+			'token'   => gwill_static_base64url_encode( $payload . '.' . $sig ),
+			'expires' => $expires,
+		),
+		200
+	);
+}
+
+function gwill_static_guest_valid( string $guest ): bool {
+	$decoded = gwill_static_base64url_decode( $guest );
+	$parts   = explode( '.', $decoded );
+	if ( 3 !== count( $parts ) ) {
+		return false;
+	}
+	$expires = (int) $parts[0];
+	if ( $expires < time() ) {
+		return false;
+	}
+	$expected = hash_hmac( 'sha256', $parts[0] . '.' . $parts[1], wp_salt( 'auth' ) );
+	return hash_equals( $expected, $parts[2] );
+}
+
 function gwill_static_comment_submit( WP_REST_Request $request ) {
 	$post_id = absint( $request['post_id'] );
 	$post    = get_post( $post_id );
@@ -131,13 +201,19 @@ function gwill_static_comment_submit( WP_REST_Request $request ) {
 		return new WP_Error( 'gwill_comment_long', 'Comment is too long (maximum 2000 characters).', array( 'status' => 400 ) );
 	}
 
-	// One submission per 30 seconds per IP; transient lives in the WP database.
-	$ip      = isset( $_SERVER['REMOTE_ADDR'] ) ? (string) $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+	// One submission per 30 seconds per IP and a per-post ceiling. Cloudflare
+	// supplies the real client IP when the request arrives through its edge.
+	$ip      = gwill_static_client_ip();
 	$ratekey = 'gwill_comment_rate_' . md5( $ip );
 	if ( get_transient( $ratekey ) ) {
 		return new WP_Error( 'gwill_comment_rate', 'Please wait a moment before posting again.', array( 'status' => 429 ) );
 	}
 	set_transient( $ratekey, 1, 30 );
+	$postkey = 'gwill_comment_post_' . md5( $post_id . '|' . $ip );
+	if ( get_transient( $postkey ) ) {
+		return new WP_Error( 'gwill_comment_post_rate', 'This post is receiving comments too quickly. Please try again shortly.', array( 'status' => 429 ) );
+	}
+	set_transient( $postkey, 1, 20 );
 
 	if ( $parent ) {
 		$parent_comment = get_comment( $parent );
@@ -160,7 +236,8 @@ function gwill_static_comment_submit( WP_REST_Request $request ) {
 
 	$comment_id = wp_new_comment( $data, true );
 	if ( is_wp_error( $comment_id ) ) {
-		return new WP_Error( 'gwill_comment_failed', $comment_id->get_error_message(), array( 'status' => 400 ) );
+		error_log( 'gwill comment failed: ' . $comment_id->get_error_message() );
+		return new WP_Error( 'gwill_comment_failed', 'Your comment could not be posted.', array( 'status' => 400 ) );
 	}
 
 	$comment = get_comment( $comment_id );
@@ -213,7 +290,7 @@ function gwill_static_reactions_for_comment( int $comment_id, string $guest_key 
 function gwill_static_reactions_get( WP_REST_Request $request ) {
 	$post_id = absint( $request['post_id'] );
 	$guest   = trim( (string) $request['guest'] );
-	if ( ! $post_id || strlen( $guest ) < 8 ) {
+	if ( ! $post_id || ! gwill_static_guest_valid( $guest ) ) {
 		return new WP_Error( 'gwill_rx_bad_request', 'Invalid reaction request.', array( 'status' => 400 ) );
 	}
 	$guest_key = gwill_static_guest_key( $guest );
@@ -247,9 +324,15 @@ function gwill_static_reaction_toggle( WP_REST_Request $request ) {
 	$guest      = trim( (string) $request['guest'] );
 	$valid      = array( 'like', 'heart', 'fire', 'laugh' );
 
-	if ( ! in_array( $kind, $valid, true ) || strlen( $guest ) < 8 ) {
+	if ( ! in_array( $kind, $valid, true ) || ! gwill_static_guest_valid( $guest ) ) {
 		return new WP_Error( 'gwill_rx_bad_request', 'Invalid reaction.', array( 'status' => 400 ) );
 	}
+	$ip = gwill_static_client_ip();
+	$ip_rate = 'gwill_rx_ip_' . md5( $ip );
+	if ( get_transient( $ip_rate ) ) {
+		return new WP_Error( 'gwill_rx_rate', 'Please wait a moment before reacting again.', array( 'status' => 429 ) );
+	}
+	set_transient( $ip_rate, 1, 1 );
 
 	$comment = get_comment( $comment_id );
 	if ( ! $comment || (int) $comment->comment_post_ID !== $post_id || '1' !== (string) $comment->comment_approved ) {

@@ -1,7 +1,7 @@
 {
   "name": "gwill-tech-astro",
   "type": "module",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "private": true,
   "scripts": {
     "dev": "astro dev",
@@ -10,9 +10,11 @@
     "check": "node scripts/check.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.13"
+    "astro": "^7.4.13",
+    "sanitize-html": "^2.18.2"
   },
   "devDependencies": {
+    "@types/sanitize-html": "^2.16.2",
     "esbuild": "^0.28.2",
     "puppeteer-core": "^25.19.0"
   }

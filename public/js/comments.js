@@ -70,7 +70,7 @@
     total: null,
     replyId: 0,
     replyName: '',
-    guest: getGuest()
+    guest: storedGuest()
   };
 
   var SECRET_PATTERNS = [
@@ -82,21 +82,28 @@
     /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g
   ];
 
-  function getGuest() {
-    var key = 'gwill_comment_guest';
-    try {
-      var existing = localStorage.getItem(key);
-      if (existing && existing.length >= 8) return existing;
-      var made = (window.crypto && crypto.randomUUID)
-        ? crypto.randomUUID().replace(/-/g, '')
-        : 'g' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem(key, made);
-      return made;
-    } catch (e) {
-      return 'g' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-    }
+  function storedGuest() {
+    try { return localStorage.getItem('gwill_comment_guest_token') || ''; } catch (e) { return ''; }
   }
 
+  function fetchGuestToken() {
+    return fetch(api('/wp-json/gwill/v1/guest'), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }).then(function (res) {
+      if (!res.ok) throw new Error('guest token HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.token) throw new Error('guest token missing');
+      try { localStorage.setItem('gwill_comment_guest_token', data.token); } catch (e) {}
+      return data.token;
+    });
+  }
+
+  function ensureGuest() {
+    if (state.guest) return Promise.resolve(state.guest);
+    return fetchGuestToken().then(function (token) { state.guest = token; return token; });
+  }
   function esc(value) {
     return String(value == null ? '' : value)
       .replace(/&/g, '&amp;')
@@ -113,8 +120,10 @@
   }
 
   function plainText(html) {
-    var holder = document.createElement('div');
-    holder.innerHTML = String(html || '');
+    // Parse in an inert document. DOMParser does not execute scripts or load
+    // resources, unlike assigning untrusted HTML to a live/detached div.
+    var parsed = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var holder = parsed.body;
     holder.querySelectorAll('script,style,iframe,object,embed,form,img,svg').forEach(function (el) {
       el.remove();
     });
@@ -355,20 +364,21 @@
 
   function loadReactions() {
     if (!state.comments.length) return Promise.resolve();
-    return fetch(api('/wp-json/gwill/v1/reactions?post_id=' + encodeURIComponent(postId) + '&guest=' + encodeURIComponent(state.guest)), {
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    })
-      .then(function (res) { return res.ok ? res.json() : null; })
-      .then(function (data) {
-        if (data && data.success) {
-          state.counts = data.counts || {};
-          state.mine = data.mine || {};
-        }
+    return ensureGuest().then(function (token) {
+      if (!token) return;
+      return fetch(api('/wp-json/gwill/v1/reactions?post_id=' + encodeURIComponent(postId) + '&guest=' + encodeURIComponent(token)), {
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
       })
-      .catch(function () { /* reactions are an enhancement, not a blocker */ });
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) {
+          if (data && data.success) {
+            state.counts = data.counts || {};
+            state.mine = data.mine || {};
+          }
+        });
+    }).catch(function () { /* reactions are an enhancement, not a blocker */ });
   }
-
   function loadComments() {
     if (!list || state.loading) return;
     state.loading = true;
@@ -506,10 +516,13 @@
 
   function react(commentId, kind, button) {
     if (button) button.disabled = true;
-    fetch(api('/wp-json/gwill/v1/reaction'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ post_id: postId, comment_id: commentId, kind: kind, guest: state.guest })
+    ensureGuest().then(function (token) {
+      if (!token) throw new Error('Reactions are unavailable.');
+      return fetch(api('/wp-json/gwill/v1/reaction'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ post_id: postId, comment_id: commentId, kind: kind, guest: token })
+      });
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
@@ -527,7 +540,6 @@
         if (button) button.disabled = false;
       });
   }
-
   if (openBtn) openBtn.addEventListener('click', function () {
     if (state.opened) closePanel(); else openPanel();
   });

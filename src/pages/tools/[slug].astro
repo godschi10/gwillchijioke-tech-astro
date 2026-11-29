@@ -8,6 +8,7 @@ import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AdSticky from '../../components/AdSticky.astro';
 import { BASE_NS, url } from '../../lib/url';
+import { sanitizeHtml } from '../../lib/sanitize';
 
 export function getStaticPaths() {
   const mods = import.meta.glob('../../data/tools/*.json', { eager: true });
@@ -18,7 +19,7 @@ export function getStaticPaths() {
 }
 
 const { data } = Astro.props as any;
-const f = (html: string) => (html || '').replaceAll('%BASE%', BASE_NS);
+const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
 ---

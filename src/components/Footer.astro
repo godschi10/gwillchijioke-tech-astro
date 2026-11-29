@@ -3,8 +3,9 @@
 // served capture so icon paths, copy and class names stay byte-faithful.
 // Regenerate with: python3 scripts/gen-footer.py
 import { BASE_NS } from '../lib/url';
+import { sanitizeHtml } from '../lib/sanitize';
 import { FOOTER_HTML } from '../data/footer-html';
-const html = FOOTER_HTML.replaceAll('%BASE%', BASE_NS);
+const html = sanitizeHtml(FOOTER_HTML.replaceAll('%BASE%', BASE_NS));
 ---
 
 <Fragment set:html={html} />

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Post-build performance pass.
 
-1. Remove the eager X/Twitter widgets.js script. embed-facades.js replaces the
-   blockquote with a static facade and only loads the widget after a click.
+1. Remove the eager X/Twitter widgets.js script. The sanitizer removes active
+   content; embed-facades.js renders a static card and an optional direct X iframe.
 2. Point local <img> sources/srcsets at existing .webp variants when every
    candidate has one. Originals stay in place as a fallback for direct URLs.
 
@@ -254,7 +254,22 @@ def fix_avatar_alt(html: str) -> str:
 
 
 def rewrite_old_origin(html: str) -> str:
-    return html.replace('https://gwillchijioke.qzz.io', LIVE_ORIGIN)
+    html = html.replace('https://gwillchijioke.qzz.io', LIVE_ORIGIN)
+    # The comments client still talks to WordPress. Keep its configured API
+    # origin on qzz.io after the general old-host rewrite above.
+    html = re.sub(
+        r'(const\s+apiOrigin\s*=\s*)"[^"]*"',
+        r'\1"https://gwillchijioke.qzz.io"',
+        html,
+    )
+    # The CSP must keep the WordPress REST origin; the general old-host rewrite
+    # would otherwise point connect-src/form-action at the static Pages host.
+    html = re.sub(
+        r'<meta http-equiv="Content-Security-Policy"[^>]*>',
+        lambda m: m.group(0).replace(LIVE_ORIGIN, 'https://gwillchijioke.qzz.io'),
+        html,
+    )
+    return html
 
 
 def write_sitemap():

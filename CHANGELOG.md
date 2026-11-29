@@ -1,3 +1,16 @@
+## 0.8.0
+
+- Security hardening batch.
+- Captured WordPress HTML is sanitized through a strict allowlist before `set:html`, including posts, captured pages, tools, footer, tab bar and ad variants. Scripts, event handlers, dangerous URLs and invalid iframes are removed.
+- JSON-LD uses an escaped serializer for `<`, `>` and `&`.
+- Comments parse HTML with inert `DOMParser`; comment and category-filter responses no longer pass untrusted HTML straight into `innerHTML`.
+- Embed iframe URLs are restricted to HTTPS allowlisted providers.
+- X cards keep the custom dark design; the optional native X post is a direct dark-themed iframe, not a third-party script.
+- Comment bridge adds signed guest tokens, per-IP and per-post rate limits, Cloudflare-aware client IPs, generic error responses and production CORS origins only.
+- Added CSP and referrer meta, a frame-guard fallback, and `_headers` for Cloudflare/Netlify edge deployment.
+- GitHub Actions pinned to commit SHAs; checkout credentials are not persisted.
+- Service worker v50.
+
 ## 0.7.2
 
 - X card now uses the official X logo SVG instead of a text glyph.

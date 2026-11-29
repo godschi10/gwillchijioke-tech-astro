@@ -61,3 +61,7 @@ Push to `main`; `.github/workflows/deploy.yml` builds and deploys to GitHub Page
 - Comments use WordPress for storage and moderation; no separate comments service is required.
 - The service worker is versioned in `public/sw.js`; bump `VERSION` whenever cached assets change.
 - Do not commit secrets. The build redacts captured credential-shaped strings, but check new captures.
+
+## Security baseline
+
+Captured WordPress HTML is treated as untrusted input and sanitized through an allowlist before it is written into the static build. JSON-LD is escaped separately. Comments use inert parsing, reaction guest tokens are server-signed, and embed iframe URLs are restricted to allowlisted HTTPS providers. The site sets a CSP meta policy; response-header controls live in `public/_headers` for an edge host such as Cloudflare or Netlify. GitHub Pages cannot send `X-Frame-Options` or `frame-ancestors`, so a frame-guard fallback is included.
