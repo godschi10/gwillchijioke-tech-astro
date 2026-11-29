@@ -27,7 +27,7 @@ const {
   title = SITE.title,
   description = SITE.description,
   canonical,
-  ogImage = '/og-default.png',
+  ogImage = '/og-default-v2.png',
   ogType = 'article',
   bodyClass = '',
 } = Astro.props;
@@ -61,11 +61,12 @@ const ogImageAbs = absUrl(ogImage, site);
     <meta property="og:image" content={ogImageAbs} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={SITE.title} />
+    <meta property="og:image:alt" content="G-will Chijioke — Android tutorials, web engineering and software guides" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageAbs} />
+    <meta name="twitter:image:alt" content="G-will Chijioke — Android tutorials, web engineering and software guides" />
 
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} » Feed`} href={url('/rss.xml')} />
     <link rel="canonical" href={canonicalHref} />

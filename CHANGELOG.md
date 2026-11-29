@@ -1,3 +1,9 @@
+## 0.6.8
+
+- Replaced the hideous default OG card with a 1200×630 terminal-editorial card: correct tech.gwillchijioke.com domain, no server IP, no truncated headline, strong thumbnail legibility.
+- Added a cache-busting /og-default-v2.png path and updated OG/Twitter alt text.
+- Service worker v44.
+
 ## 0.6.7
 
 - Accessibility: tag-cloud links now sit above an overlapping in-content ad target; post Accessibility reaches 100.
