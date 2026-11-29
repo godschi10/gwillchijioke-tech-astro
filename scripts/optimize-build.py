@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""Post-build performance pass.
-
-1. Remove the eager X/Twitter widgets.js script. The sanitizer removes active
-   content; embed-facades.js renders a static card and an optional direct X iframe.
-2. Point local <img> sources/srcsets at existing .webp variants when every
-   candidate has one. Originals stay in place as a fallback for direct URLs.
-
-No source content or feature is changed; this only chooses a smaller encoding
-for the same image and defers a third-party embed.
-"""
+"""Post-build pass: remove the eager X widget, prefer smaller WebP sources, and fix host links."""
 from pathlib import Path
 import html as htmlmod
 import os

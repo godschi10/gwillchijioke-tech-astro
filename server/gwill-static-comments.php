@@ -244,7 +244,7 @@ function gwill_static_comment_submit( WP_REST_Request $request ) {
 	$status  = $comment && '1' === (string) $comment->comment_approved ? 'approved' : 'pending';
 	$message = 'approved' === $status
 		? 'Your comment is live.'
-		: 'Thanks — your comment is awaiting moderation.';
+		: 'Thanks. Your comment is awaiting moderation.';
 
 	return new WP_REST_Response(
 		array(

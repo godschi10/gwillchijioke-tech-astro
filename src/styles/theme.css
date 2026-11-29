@@ -3284,8 +3284,14 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   display: block;
   width: 100%;
   max-width: 100%;
-  min-height: 300px;
+  height: 211px;
+  min-height: 0;
   border: 0;
   border-radius: var(--r);
   background: #0d0d0d;
+}
+
+.icon-btn:disabled, .mtb-t:disabled {
+  opacity: .45;
+  cursor: not-allowed;
 }

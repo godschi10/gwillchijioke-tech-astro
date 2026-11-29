@@ -1,9 +1,5 @@
 ---
-// Newsletter band — ported from the LIVE served markup (tech-truth/home.html).
-//
-// HOLD (P1): the WordPress form posted to admin-ajax.php. There is no backend here yet, so
-// this renders the EXACT live markup for visual parity but carries data-p1-hold and no action.
-// P3 wires it to a Worker reusing the existing Brevo credentials. It must never fake success.
+// Newsletter band. Submission is on hold until a backend exists; never fake success.
 import { url } from '../lib/url';
 
 interface Props {

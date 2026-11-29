@@ -1,6 +1,6 @@
 # gwillchijioke tech — Astro
 
-Static Astro port of the GWill tech WordPress theme, deployed on GitHub Pages. The design is intentionally faithful to the WordPress theme; the port adds a working static search, comments, PWA/offline support and post reading tools.
+This is the static build of my tech site on GitHub Pages. WordPress is still the design source and comment backend. Search, comments, PWA support and reading tools are the only additions.
 
 **Live:** https://godschi10.github.io/gwillchijioke-tech-astro/
 
@@ -20,12 +20,7 @@ npm run build      # redact secrets, generate feeds/search index, build Astro
 npm run preview
 ```
 
-The build runs:
-
-1. `scripts/redact-secrets.py` — strips credential-shaped tokens from captured content
-2. `scripts/gen-feeds.mjs` — sitemap and RSS
-3. `scripts/gen-search-index.mjs` — full-text search index
-4. `astro build`
+The build redacts secrets, writes the sitemap/RSS/search index, runs Astro, then optimizes the output.
 
 ## Structure
 
@@ -42,15 +37,7 @@ The build runs:
 
 ## Capture and regeneration
 
-Captured surfaces are produced by the scripts in `scripts/`:
-
-- `gen-posts.py` — all published posts from the WordPress sitemap
-- `gen-extra-surface.py` — category/tag archives and missed static pages
-- `gen-pagination.py` — paginated archives
-- `gen-post-tocs.py` — mobile TOC from each post's h2/h3 headings
-- `gen-tools.py` — all tool pages plus their CSS/JS
-
-After a fresh capture, regenerate the TOCs and rebuild. Never retype captured markup; rewrite the served bytes.
+Captured pages come from the scripts in `scripts/`. Never retype the markup; rewrite the served bytes and rebuild.
 
 ## Deployment
 
@@ -64,7 +51,7 @@ Push to `main`; `.github/workflows/deploy.yml` builds and deploys to GitHub Page
 
 ## Security baseline
 
-Captured WordPress HTML is treated as untrusted input and sanitized through an allowlist before it is written into the static build. JSON-LD is escaped separately. Comments use inert parsing, reaction guest tokens are server-signed, and embed iframe URLs are restricted to allowlisted HTTPS providers. The site sets a CSP meta policy; response-header controls live in `public/_headers` for an edge host such as Cloudflare or Netlify. GitHub Pages cannot send `X-Frame-Options` or `frame-ancestors`, so a frame-guard fallback is included.
+Captured WordPress HTML is sanitized before it reaches the build. JSON-LD is escaped, comments are parsed inertly, reaction tokens are signed, and embed iframes are allowlisted. The CSP meta tag is live. Full response headers belong in `public/_headers` behind Cloudflare or Netlify because GitHub Pages cannot send them.
 
 One-off QA probes live in `scripts/audits/`; the production build uses only the scripts named in `package.json`.
 

@@ -1,10 +1,6 @@
 /**
- * Tech blog discussion rail.
- *
- * Click to open (finance/VibeComments pattern), WordPress REST as the data
- * source, scoped guest submit endpoint, client-side sort/search, threaded
- * replies and comment reactions. Comment bodies are treated as plain text and
- * credential-shaped strings are redacted before rendering.
+ * Comments: WordPress data, guest submissions, plain-text rendering, and
+ * a redaction pass for credential-shaped strings.
  */
 (function () {
   'use strict';
@@ -152,7 +148,7 @@
       return;
     }
     if (state.total === null) {
-      openLabel.textContent = 'Open comments';
+      openLabel.textContent = 'Read comments';
     } else if (state.total === 0) {
       openLabel.textContent = 'Be the first to comment';
     } else {
@@ -201,8 +197,7 @@
       '<li class="comments-loading-state" role="status" aria-live="polite">' +
         '<span class="comments-spinner" aria-hidden="true"></span>' +
         '<span class="comments-loading-copy">' +
-          '<strong>Loading discussion…</strong>' +
-          '<span>Fetching approved comments.</span>' +
+          '<strong>Loading comments…</strong>' +
         '</span>' +
       '</li>';
     list.classList.add('is-loading');
@@ -215,8 +210,8 @@
       '<li class="comments-error-state" role="alert">' +
         '<span class="comments-error-icon" aria-hidden="true">!</span>' +
         '<div class="comments-error-copy">' +
-          '<strong>Couldn’t load the discussion.</strong>' +
-          '<p>Check your connection and try again. Your comment can still be posted.</p>' +
+          '<strong>The thread didn’t load.</strong>' +
+          '<p>Try again, or post your comment anyway.</p>' +
           '<div class="comments-error-actions">' +
             '<button type="button" class="comments-retry">Try again</button>' +
             '<a href="' + esc(window.location.pathname.replace(/\/[^/]+\/?$/, '/') + 'all-posts/') + '">Read other guides</a>' +
@@ -484,9 +479,9 @@
       var hp = f.querySelector('[name="gwill_hp"]');
       status.className = 'comment-status';
       status.textContent = '';
-      if (name.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Please enter your name.'; return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.className = 'comment-status is-error'; status.textContent = 'Please enter a valid email address.'; return; }
-      if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Please write a reply.'; return; }
+      if (name.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Add your name.'; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.className = 'comment-status is-error'; status.textContent = 'That email doesn’t look right.'; return; }
+      if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; return; }
       submit.disabled = true; submit.textContent = 'Posting…';
 
       fetch(api('/wp-json/gwill/v1/comment'), {
@@ -498,7 +493,7 @@
         .then(function (result) {
           if (!result.ok || result.data.success === false) {
             var msg = result.data.message || 'Your reply could not be posted.';
-            if (result.status === 429) msg = 'Please wait a moment before replying again.';
+            if (result.status === 429) msg = 'Give it a moment before trying again.';
             throw new Error(msg);
           }
           if (result.data.status === 'approved') {
@@ -517,7 +512,7 @@
   function react(commentId, kind, button) {
     if (button) button.disabled = true;
     ensureGuest().then(function (token) {
-      if (!token) throw new Error('Reactions are unavailable.');
+      if (!token) throw new Error('Reactions aren’t loading.');
       return fetch(api('/wp-json/gwill/v1/reaction'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -638,9 +633,9 @@
     var honeypot = document.getElementById('gwill-hp');
 
     setStatus('', '');
-    if (name.length < 2) { setStatus('Please enter your name.', 'error'); nameEl && nameEl.focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('Please enter a valid email address.', 'error'); emailEl && emailEl.focus(); return; }
-    if (body.length < 2) { setStatus('Please write a comment.', 'error'); bodyEl && bodyEl.focus(); return; }
+    if (name.length < 2) { setStatus('Add your name.', 'error'); nameEl && nameEl.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('That email doesn’t look right.', 'error'); emailEl && emailEl.focus(); return; }
+    if (body.length < 2) { setStatus('Write a comment first.', 'error'); bodyEl && bodyEl.focus(); return; }
 
     if (submitEl) { submitEl.disabled = true; submitEl.value = 'Posting…'; }
     fetch(api('/wp-json/gwill/v1/comment'), {
@@ -663,7 +658,7 @@
       .then(function (result) {
         if (!result.ok || result.data.success === false) {
           var msg = result.data.message || 'Your comment could not be posted.';
-          if (result.status === 429) msg = 'Please wait a moment before posting again.';
+          if (result.status === 429) msg = 'Give it a moment before trying again.';
           throw new Error(msg);
         }
         if (bodyEl) { bodyEl.value = ''; if (charCount) charCount.textContent = '0'; }

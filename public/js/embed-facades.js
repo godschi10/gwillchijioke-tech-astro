@@ -1,26 +1,7 @@
 /**
- * Embed facades - privacy-first lazy players and a static X/Twitter card.
- * Optional native X post loads only on request via a direct dark iframe.
- *
- * Server-side (inc/embeds.php) replaces YouTube/Vimeo oEmbed iframes with
- * `.gwill-embed-facade` buttons so NO third-party request fires until the
- * visitor presses play (zero third-party cookies on page load). This
- * script swaps the facade for the real player on activation.
- *
- * v1.16.83 adds the fullscreen-exit scroll watchdog (event-independent -
- * covers desktop Chromium's smooth-scroll restore AND mobile native
- * players that fire no fullscreenchange).
- * v1.16.84: (1) player load failsafe - if the player host never answers
- * (blocked/throttled network), the facade is replaced with an honest
- * fallback - direct "Open on YouTube/Vimeo" link + Retry - instead of a
- * silent black box; (2) WATCHDOG ANCHOR HARDENING - Android Chrome scrolls
- * the page to the top AT the moment of fullscreen ENTRY (browser-UI
- * reflow); the anchor is now rising-only (play-click is the floor, entry
- * deepens but can never destroy it) and the guard arms at entry too.
- *
- * Listener-bound via document-level delegation - no globals, no
- * inline-onclick, works with cached/async HTML. Deferred + in_footer.
- * The button is a real <button>, so Enter/Space activate it natively.
+ * Embed facades. No third-party request fires until the reader activates a
+ * player. The X card stays static until Load original is pressed; its native
+ * iframe reports its own height so short tweets do not leave a white band.
  */
 
 /*
@@ -153,6 +134,22 @@ Table of Contents
 		box.appendChild( actions );
 		iframe.replaceWith( box );
 	}
+
+	// X's direct Tweet iframe posts its rendered height. Use it so short tweets do
+	// not sit above a white band caused by a fixed iframe height.
+	window.addEventListener( 'message', function ( event ) {
+		if ( event.origin !== 'https://platform.twitter.com' ) return;
+		var msg = event.data && event.data[ 'twttr.embed' ];
+		var params = msg && msg.params && msg.params[ 0 ];
+		var height = params && Number( params.height );
+		if ( ! height || height < 80 || height > 2000 ) return;
+		var frames = document.querySelectorAll( '.gwill-tweet-iframe' );
+		for ( var i = 0; i < frames.length; i++ ) {
+			if ( frames[ i ].contentWindow === event.source ) {
+				frames[ i ].style.height = Math.ceil( height ) + 'px';
+			}
+		}
+	} );
 
 	// ── 5. activate ───────────────────────────────────────────
 	function activate( btn ) {

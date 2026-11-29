@@ -3,7 +3,7 @@
 // Class names, element order, aria attributes and SVG geometry are the theme's own.
 // Do not restyle or "tidy" this markup: the theme's stylesheet targets exactly these hooks.
 //
-// HOLD (P1): the notification bell (#gwill-bell) renders for visual parity but its panel is
+// Notifications are parked until a real push backend exists. The bell is disabled.
 // owned by the vibe-comments push surface, which arrives in P3 with a Worker backend.
 import { NAV } from '../data/nav';
 import { url } from '../lib/url';
@@ -31,13 +31,10 @@ const isActive = (href: string) =>
         type="button"
         class="icon-btn gwill-bell"
         id="gwill-bell"
-        aria-label="Enable notifications"
-        title="Notifications"
-        aria-expanded="false"
-        aria-haspopup="dialog"
-        aria-controls="gwill-bell-panel"
-        data-gwill-bell
-        data-push-hold="1"
+        aria-label="Notifications coming soon"
+        title="Notifications are not available yet"
+        disabled
+        aria-disabled="true"
       >
         <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
           ><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg

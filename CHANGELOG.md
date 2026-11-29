@@ -1,3 +1,11 @@
+## 0.9.1
+
+- X embeds now use X's `twttr.private.resize` message to set the iframe to its real height, removing the white band below short tweets.
+- Rewrote the comments, error, cookie, search and README copy in a plainer human voice.
+- Disabled the notification bell and mobile Notify tab until a real push backend ships.
+- Tightened stale code comments and removed the server em-dash message.
+- Service worker v52.
+
 ## 0.9.0
 
 - Cleanup batch.

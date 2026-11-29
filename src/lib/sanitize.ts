@@ -1,10 +1,6 @@
 import sanitize from 'sanitize-html';
 
-/**
- * Content captured from WordPress is untrusted input, even when only editors
- * can reach it. Keep the exact visual markup but remove active content before
- * Astro writes it into a static page.
- */
+/** Keep captured WordPress markup, but remove anything that can execute. */
 const ALLOWED_TAGS = [
   'a', 'abbr', 'address', 'article', 'aside', 'audio', 'b', 'blockquote', 'br',
   'button', 'caption', 'cite', 'code', 'col', 'colgroup', 'dd', 'del', 'details',

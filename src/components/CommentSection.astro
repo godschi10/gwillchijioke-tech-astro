@@ -15,9 +15,9 @@ const id = String(postId);
 <section class="comments-area comments-rail" id="comments" aria-labelledby="comments-title">
   <div class="comments-teaser">
     <div class="comments-teaser-copy">
-      <p class="comments-kicker">Discussion</p>
-      <h2 class="comments-title" id="comments-title">Join the conversation</h2>
-      <p class="comments-sub">Questions, corrections, field notes. Comments are moderated before they appear.</p>
+      <p class="comments-kicker">Comments</p>
+      <h2 class="comments-title" id="comments-title">Got something to add?</h2>
+      <p class="comments-sub">Corrections and field notes welcome. I read every comment before it goes live.</p>
     </div>
     <button
       class="btn btn-primary comments-open"
@@ -26,7 +26,7 @@ const id = String(postId);
       aria-expanded="false"
       aria-controls="comments-panel"
     >
-      <span id="comments-open-label">Open comments</span>
+      <span id="comments-open-label">Read comments</span>
       <svg class="comments-open-chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9" /></svg>
     </button>
   </div>
@@ -43,7 +43,7 @@ const id = String(postId);
     <div class="comments-toolbar" id="comments-toolbar" hidden>
       <label class="comments-search">
         <span class="screen-reader-text">Search comments</span>
-        <input id="comments-search" type="search" placeholder="Search this thread…" autocomplete="off" />
+        <input id="comments-search" type="search" placeholder="Search comments…" autocomplete="off" />
       </label>
       <div class="comments-sort" role="group" aria-label="Sort comments">
         <button type="button" data-sort="newest" class="is-active">Newest</button>
@@ -56,15 +56,15 @@ const id = String(postId);
     <p class="comments-empty" id="comments-empty" hidden>No comments yet. The first one is yours.</p>
 
     <noscript>
-      <p class="no-comments">Enable JavaScript to load the discussion and post a comment.</p>
+      <p class="no-comments">Turn on JavaScript to read or post comments.</p>
     </noscript>
 
     <div class="comment-respond">
-      <h3 class="comment-reply-title" id="comment-reply-title">Leave a comment</h3>
+      <h3 class="comment-reply-title" id="comment-reply-title">Say your piece</h3>
 
       <form class="comment-form" id="comment-form" novalidate>
         <p class="comment-notes">
-          Comments are held for review. Your email is never published.
+          I read every comment before it goes live. Your email stays private.
         </p>
 
         <div class="comment-form-row">
@@ -75,13 +75,13 @@ const id = String(postId);
           <p>
             <label for="comment-email">Email</label>
             <input id="comment-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="120" />
-            <span class="comment-field-hint">For moderation and your avatar only. Never shown.</span>
+            <span class="comment-field-hint">For your avatar and moderation. Never published.</span>
           </p>
         </div>
 
         <p>
           <label for="comment-content">Comment</label>
-          <textarea id="comment-content" name="comment" rows="5" placeholder="Add to the discussion…" required maxlength="2000"></textarea>
+          <textarea id="comment-content" name="comment" rows="5" placeholder="Write your comment…" required maxlength="2000"></textarea>
           <span class="comment-char-counter"><span id="comment-char-count">0</span> / 2000</span>
         </p>
 

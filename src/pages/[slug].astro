@@ -1,15 +1,5 @@
 ---
-// Single post — assembled from captured section fragments (src/data/posts/*.json), the same
-// discipline as the footer: copy the served bytes, substitute %BASE%, never retype them.
-//
-// Live structure (measured):
-//   section.section-sm > .wrap > nav.breadcrumb > .article-layout
-//     > article#article-scroll-area
-//         .article-header · .article-cover · .prose#article-body
-//         > ad-slot--in-content · section.nl-band--article · .sidebar-sticky
-//         > .share-row · section.author-box · .post-nav
-//     > ad-slot--leaderboard · section.vibe-comments-section
-//   > ad-slot--before-footer
+// Single post. Captured fragments are sanitized, base-expanded and rendered in theme order.
 import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import AdSticky from '../components/AdSticky.astro';

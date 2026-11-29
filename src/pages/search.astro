@@ -7,7 +7,7 @@ import { url } from '../lib/url';
 
 <Base
   title="Search - gwillchijioke.com"
-  description="Search every guide, tool and page on gwillchijioke.com."
+  description="Find a guide, tool or page."
   bodyClass="wp-page search-results wp-theme-gwill-tech-theme gwill-sticky-header"
 >
   <link slot="head" rel="stylesheet" href={url('/css/search-page.css')} />
@@ -26,16 +26,16 @@ import { url } from '../lib/url';
         <div class="about-intro">
           <div class="about-text">
             <h1 id="search-page-heading" style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Search</h1>
-            <p id="search-page-count" class="search-page-count">Search every guide, tool and page on the site.</p>
+            <p id="search-page-count" class="search-page-count">Find a guide, tool or page.</p>
 
             <form class="search-page-form" action={url('/search/')} method="get" role="search">
-              <label class="screen-reader-text" for="search-page-input">Search guides</label>
+              <label class="screen-reader-text" for="search-page-input">Search the site</label>
               <input
                 class="search-dropdown-input"
                 type="text"
                 id="search-page-input"
                 name="s"
-                placeholder="Search guides, tools and pages…"
+                placeholder="Search the site, tools and pages…"
                 autocomplete="off"
                 autocapitalize="off"
                 spellcheck="false"

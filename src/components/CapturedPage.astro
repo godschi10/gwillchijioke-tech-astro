@@ -1,8 +1,5 @@
 ---
-// Generic renderer for a captured list/landing surface (see scripts/gen-pages.py).
-// The body fragment is the LIVE main content with %BASE% placeholders, so section order and
-// class vocabulary are exactly WordPress's. Filters/pagination are captured markup — their
-// behaviour arrives in a later phase (documented holds), never faked here.
+// Renderer for a captured archive or landing page. Filters and pagination stay as captured markup.
 import Base from '../layouts/Base.astro';
 import AdSticky from '../components/AdSticky.astro';
 import AdSlot from '../components/AdSlot.astro';
