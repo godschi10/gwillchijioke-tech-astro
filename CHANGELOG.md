@@ -1,3 +1,9 @@
+## 0.6.2
+
+- Performance: minified all 16 hand-written scripts (148 KB → 62 KB) at build time using esbuild; generated Astro bundles were already minified.
+- Build pipeline now runs `scripts/minify-js.mjs` after the image/embed optimizer.
+- Service worker v38.
+
 ## 0.6.1
 
 - Performance: card image rings only animate while the image is near the viewport and loading; loaded images stop the animation.
