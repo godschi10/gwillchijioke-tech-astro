@@ -268,9 +268,94 @@ Table of Contents
 		}
 	}, { passive: true } );
 
+	// ── 9. X/Twitter click-to-load facade ─────────────────────
+	// The captured post used to load platform.x.com/widgets.js eagerly. The
+	// build strips that script; this turns the blockquote into a static card
+	// and only fetches the real widget after the reader asks for it.
+	function gwillLoadTwitterWidgets() {
+		if ( window.__gwillTwitterLoading ) { return; }
+		window.__gwillTwitterLoading = true;
+		var script = document.createElement( 'script' );
+		script.src = 'https://platform.x.com/widgets.js';
+		script.async = true;
+		script.charset = 'utf-8';
+		script.onload = function () {
+			try { if ( window.twttr && window.twttr.widgets ) { window.twttr.widgets.load(); } } catch ( e ) {}
+		};
+		script.onerror = function () {
+			// The original blockquote is visible again; no third-party JS is
+			// required to read the tweet text or the direct X link.
+			window.__gwillTwitterLoading = false;
+		};
+		document.head.appendChild( script );
+	}
+
+	function gwillTwitterFacade() {
+		var tweets = document.querySelectorAll( 'blockquote.twitter-tweet' );
+		for ( var i = 0; i < tweets.length; i++ ) {
+			var bq = tweets[ i ];
+			if ( bq.getAttribute( 'data-gwill-facade' ) ) { continue; }
+			var link = bq.querySelector( 'a[href*="x.com/"], a[href*="twitter.com/"]' );
+			if ( !link ) { continue; }
+			var p = bq.querySelector( 'p' );
+			var text = p ? p.textContent.trim() : bq.textContent.trim();
+			var full = bq.textContent.replace( /\s+/g, ' ' ).trim();
+			var handleMatch = full.match( /@([A-Za-z0-9_]+)/ );
+			var handle = handleMatch ? '@' + handleMatch[ 1 ] : 'X post';
+			var href = link.href;
+
+			bq.setAttribute( 'data-gwill-facade', '1' );
+			bq.hidden = true;
+
+			var a = document.createElement( 'a' );
+			a.className = 'gwill-twitter-facade';
+			a.href = href;
+			a.target = '_blank';
+			a.rel = 'noopener noreferrer';
+			a.setAttribute( 'aria-label', 'Load ' + handle + ' post on X' );
+
+			var mark = document.createElement( 'span' );
+			mark.className = 'gwill-twitter-facade__mark';
+			mark.setAttribute( 'aria-hidden', 'true' );
+			mark.textContent = 'X';
+
+			var copy = document.createElement( 'span' );
+			copy.className = 'gwill-twitter-facade__copy';
+			var who = document.createElement( 'strong' );
+			who.textContent = handle;
+			var quote = document.createElement( 'span' );
+			quote.className = 'gwill-twitter-facade__quote';
+			quote.textContent = text;
+			var action = document.createElement( 'span' );
+			action.className = 'gwill-twitter-facade__action';
+			action.textContent = 'View on X';
+			copy.appendChild( who );
+			copy.appendChild( quote );
+			copy.appendChild( action );
+			a.appendChild( mark );
+			a.appendChild( copy );
+
+			a.addEventListener( 'click', function ( event ) {
+				if ( event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ) { return; }
+				event.preventDefault();
+				bq.hidden = false;
+				a.remove();
+				gwillLoadTwitterWidgets();
+			} );
+
+			bq.parentNode.insertBefore( a, bq.nextSibling );
+		}
+	}
+
 	// Catch an already-jumped page and record scroll activity.
 	window.addEventListener( 'scroll', function () {
 		watch.lastScroll = Date.now();
 		gwillRestorePlayerY();
 	}, { passive: true } );
+
+	if ( document.readyState === 'loading' ) {
+		document.addEventListener( 'DOMContentLoaded', gwillTwitterFacade );
+	} else {
+		gwillTwitterFacade();
+	}
 } )();

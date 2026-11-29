@@ -3231,3 +3231,74 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   .gwill-pwa-card { transition: opacity .15s ease, visibility 0s linear .15s }
   .gwill-pwa-card.is-in { transition: opacity .15s ease }
 }
+
+/* X/Twitter click-to-load facade (performance: no widget JS until click) */
+.gwill-twitter-facade {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0 0 var(--sp-4);
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color .15s, background .15s;
+}
+
+.gwill-twitter-facade:hover,
+.gwill-twitter-facade:focus-visible {
+  border-color: var(--green);
+  background: var(--surface-2);
+  text-decoration: none;
+}
+
+.gwill-twitter-facade__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.gwill-twitter-facade__copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.gwill-twitter-facade__copy strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.gwill-twitter-facade__quote {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--mid);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.gwill-twitter-facade__action {
+  margin-top: 2px;
+  color: var(--green);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}

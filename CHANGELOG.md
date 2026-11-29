@@ -1,3 +1,10 @@
+## 0.5.9
+
+- Performance: X/Twitter embeds are now click-to-load facades. The eager `platform.x.com/widgets.js` is stripped at build time and loaded only when a reader opens the tweet (removes ~350 KB and a third-party iframe from initial load).
+- Performance: local article images now point at their existing `.webp` variants (2,360 image tags rewritten); JPEG originals remain for direct URLs/social metadata.
+- Build adds `scripts/optimize-build.py` after Astro so every deploy gets the same treatment.
+- Service worker v34.
+
 ## 0.5.8
 
 - Avatar fallbacks: missing/blocked profile images now show the author initial in a stable circle.
