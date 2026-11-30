@@ -5,11 +5,24 @@
 (function () {
   'use strict';
 
-  var cfg = window.__GWILL_COMMENTS__;
+  var commentRoot = document.getElementById('comments');
+  var dataset = commentRoot ? commentRoot.dataset : {};
+  var cfg = window.__GWILL_COMMENTS__ || (dataset.postId ? {
+    postId: dataset.postId,
+    apiOrigin: dataset.apiOrigin,
+    commentsApi: dataset.commentsApi
+  } : null);
   if (!cfg || !cfg.postId) return;
+
+  // CSP-safe replacement for the old inline onerror attribute on avatars.
+  document.addEventListener('error', function (event) {
+    var image = event.target;
+    if (image && image.classList && image.classList.contains('comment-avatar')) image.remove();
+  }, true);
 
   var postId = String(cfg.postId);
   var apiOrigin = String(cfg.apiOrigin || '').replace(/\/$/, '');
+  var commentsApi = String(cfg.commentsApi || '').replace(/\/$/, '');
   var U = window.GwillCommentsUtils || {};
   var REACTIONS = U.REACTIONS || [];
   function esc(value) { return U.esc ? U.esc(value) : String(value == null ? '' : value); }
@@ -82,6 +95,12 @@
 
   function api(path) {
     return apiOrigin + path;
+  }
+
+  function commentsFetchUrl(path) {
+    if (!commentsApi) return api(path);
+    var match = /^\/wp-json\/wp\/v2\/comments\?(.*)$/.exec(path);
+    return match ? commentsApi + '?' + match[1] : api(path);
   }
 
   function updateOpenLabel() {
@@ -253,7 +272,7 @@
     if (list) list.setAttribute('aria-busy', 'true');
     if (toolbar) toolbar.hidden = true;
     if (empty) empty.hidden = true;
-    fetch(api('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=50&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+    fetch(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=50&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     })
@@ -276,7 +295,7 @@
   }
 
   function loadCount() {
-    fetch(api('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=1&_fields=id'), {
+    fetch(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=1&_fields=id'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     })

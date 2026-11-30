@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0d0d" />
+  <title>You are offline - gwillchijioke</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0d0d0d; --fg:#e7e7e7; --dim:#8a8a8a; --green:#00ff91; --border:rgba(255,255,255,.14); }
+    * { box-sizing:border-box }
+    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:var(--bg); color:var(--fg); font:15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; padding:24px }
+    main { width:min(420px,100%); border:1px solid var(--border); border-radius:12px; padding:28px; background:rgba(255,255,255,.02) }
+    .prompt { color:var(--green); font-weight:700 }
+    h1 { font-size:20px; margin:12px 0 8px }
+    p { color:var(--dim); margin:0 0 20px }
+    .retry { display:block; width:100%; padding:12px 14px; border:1px solid var(--green); border-radius:8px; background:rgba(0,255,145,.08); color:var(--green); font:inherit; font-weight:700; text-align:center; text-decoration:none }
+  </style>
+</head>
+<body>
+  <main>
+    <div><span class="prompt">&gt;_</span> connection lost</div>
+    <h1>You are offline.</h1>
+    <p>The page you asked for is not in the offline cache. Reconnect and retry.</p>
+    <a class="retry" href="/">Retry <span aria-hidden="true">→</span></a>
+  </main>
+</body>
+</html>

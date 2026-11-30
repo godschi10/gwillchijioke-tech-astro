@@ -118,7 +118,7 @@
     var initial = author.trim().charAt(0).toUpperCase() || '?';
     var avatarMarkup = '<span class="comment-avatar-wrap" aria-hidden="true">' +
       '<span class="comment-avatar-fallback">' + esc(initial) + '</span>' +
-      (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" onerror="this.remove()" />' : '') +
+      (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" />' : '') +
       '</span>';
     var childCount = (comment.children || []).length;
     var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, counts, mine); }).join('');

@@ -100,7 +100,10 @@ Table of Contents
 
 	'use strict';
 
+	var dataset = document.body ? document.body.dataset : {};
 	var GwillDropdown = window.GwillDropdown || {};
+	GwillDropdown.indexUrl = GwillDropdown.indexUrl || dataset.gwillSearchIndex;
+	GwillDropdown.homeUrl = GwillDropdown.homeUrl || dataset.gwillSearchHome;
 	var INDEX_URL     = GwillDropdown.indexUrl || '/wp-json/gwill/v1/search-index';
 	var FTS_URL       = GwillDropdown.ftsUrl || '';   // v1.16.81 full-coverage endpoint
 	var REST_URL      = GwillDropdown.restUrl || '/wp-json/wp/v2/posts?search=';

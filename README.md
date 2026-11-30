@@ -71,6 +71,7 @@ The Comments bridge also accepts additional CORS origins through the `GWILL_COMM
 | `scripts/site-env.mjs` | Parses and validates deployment config | imported by config/check/build scripts |
 | `scripts/optimize-build.py` | WebP rewrite, metadata cleanup, sitemap, edge headers | yes |
 | `scripts/minify-js.mjs` | Minifies shipped public JS and CSS | yes |
+| `scripts/health-probe.mjs` | Post-deploy probe for home, search index, robots and SW | no (`npm run health`) |
 | `scripts/gen-*.py` | One-off capture/generation tools for new WordPress dumps | no |
 | `scripts/audits/*.cjs` | One-off QA probes against live/port | no |
 
@@ -87,6 +88,12 @@ Push to `main`; `.github/workflows/deploy.yml` builds and deploys to GitHub Page
 - Comments use WordPress for storage and moderation; no separate comments service is required.
 - The service worker is versioned in `public/sw.js`; bump `VERSION` whenever cached assets change.
 - Do not commit secrets. The build redacts captured credential-shaped strings, but check new captures.
+
+## Cloudflare Pages deployment
+
+`wrangler.toml` is the source of truth for a Cloudflare Pages project named `gwillchijioke-tech-astro`. Build command is `npm run build`, output is `dist/`, and the production branch is `main`. `.github/workflows/deploy-cloudflare.yml` deploys production and same-repo PR previews with SHA-pinned actions. Production needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as deploy secrets plus `CF_SITE_ORIGIN` for the canonical custom domain. Preview builds use Cloudflare's `CF_PAGES_URL` and `CF_PAGES_BRANCH` automatically.
+
+`public/_headers` carries security headers and cache rules for hosts that honour it. `functions/api/comments.ts` provides an optional short-lived edge cache for public comment reads when `PUBLIC_COMMENTS_API_PATH=/api/comments` is set; GitHub Pages keeps the direct WordPress REST path. `npm run health -- <origin>` is the post-deploy probe.
 
 ## Security baseline
 

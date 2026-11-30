@@ -31,8 +31,8 @@ const { json: postSchemaJson } = buildPostSchema(post, Astro.site, fallbackSlug)
   canonical={canonical || undefined}
   ogImage={ogImage || undefined}
   ogType="article"
+  ldJson={[postSchemaJson]}
   bodyClass="wp-singular post-template-default single single-post wp-theme-gwill-tech-theme gwill-sticky-header">
-  <script slot="head" type="application/ld+json" set:html={postSchemaJson} />
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <section class="section-sm">
     <div class="wrap">

@@ -57,8 +57,5 @@ import { url } from '../lib/url';
   <AdSlot variant="before-footer" />
   <AdSticky />
 
-  <script is:inline define:vars={{ indexUrl: url('/search-index.json'), root: url('/') }}>
-    window.__SEARCH_PAGE__ = { indexUrl: indexUrl, root: root };
-  </script>
   <script is:inline defer src={url('/js/search-page.js')}></script>
 </Base>

@@ -4,6 +4,7 @@
 //
 // Fidelity law: this file reproduces the WordPress head; it does not improve on it.
 // theme.css is the byte-identical style.css imported ONCE so the original cascade holds.
+import { createHash } from 'node:crypto';
 import '../styles/fonts.css';
 import '../styles/theme.css';
 import '../styles/premium-borders.css';
@@ -14,7 +15,7 @@ import MobileTabBar from '../components/MobileTabBar.astro';
 import { SITE } from '../data/site/nav';
 import { url, absUrl } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
-import { COMMENTS_ORIGIN } from '../lib/site-config';
+import { COMMENTS_ORIGIN, CMS_ORIGIN } from '../lib/site-config';
 
 interface Props {
   title?: string;
@@ -23,6 +24,7 @@ interface Props {
   ogImage?: string;
   ogType?: string;
   bodyClass?: string;
+  ldJson?: string[];
 }
 
 const {
@@ -32,6 +34,7 @@ const {
   ogImage = '/og-default-v3.png',
   ogType = 'website',
   bodyClass = '',
+  ldJson = [],
 } = Astro.props;
 
 const site = Astro.site;
@@ -44,7 +47,36 @@ const canonicalPath = canonical
 const canonicalHref = absUrl(canonicalPath, site);
 const siteHome = absUrl('/', site);
 const ogImageAbs = absUrl(ogImage, site);
-const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: https: data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
+const sh = (value: string) =>
+  `'sha256-${createHash('sha256').update(value).digest('base64')}'`;
+const orgSchema = jsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.title,
+  url: siteHome,
+  logo: { '@type': 'ImageObject', url: absUrl('/assets/brand/favicon.svg', site) },
+  description: 'Android tutorials, web engineering, tested first.',
+  sameAs: [
+    'https://github.com/godschi10',
+    'https://x.com/godschi10',
+    'https://youtube.com/@gwillchijioke',
+    'https://www.pinterest.com/gwillchijioke/',
+    'https://www.threads.net/@gwillchijioke',
+  ],
+});
+const siteSchema = jsonLd({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.title,
+  url: siteHome,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}?s={search_term_string}` },
+    'query-input': 'required name=search_term_string',
+  },
+});
+const scriptHashes = [orgSchema, siteSchema, ...ldJson].map(sh).join(' ');
+const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CMS_ORIGIN} ${COMMENTS_ORIGIN} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
 ---
 
 <!doctype html>
@@ -87,33 +119,10 @@ const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platf
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} » Feed`} href={url('/rss.xml')} />
     <link rel="canonical" href={canonicalHref} />
 
-    <script type="application/ld+json" set:html={jsonLd({
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: SITE.title,
-      url: siteHome,
-      logo: { '@type': 'ImageObject', url: absUrl('/assets/brand/favicon.svg', site) },
-      description: 'Android tutorials and web engineering, tested first.',
-      sameAs: [
-        'https://github.com/godschi10',
-        'https://x.com/godschi10',
-        'https://youtube.com/@gwillchijioke',
-        'https://www.pinterest.com/gwillchijioke/',
-        'https://www.threads.net/@gwillchijioke',
-      ],
-    })} />
+    <script type="application/ld+json" set:html={orgSchema} />
 
-    <script type="application/ld+json" set:html={jsonLd({
-      '@context': 'https://schema.org',
-      '@type': 'WebSite',
-      name: SITE.title,
-      url: siteHome,
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}?s={search_term_string}` },
-        'query-input': 'required name=search_term_string',
-      },
-    })} />
+    <script type="application/ld+json" set:html={siteSchema} />
+    {ldJson.map((schema) => <script type="application/ld+json" set:html={schema} />)}
 
     <link rel="icon" type="image/svg+xml" href={url('/assets/brand/favicon.svg')} />
     <link rel="apple-touch-icon" sizes="180x180" href={url('/assets/brand/apple-touch-icon.png')} />
@@ -127,25 +136,12 @@ const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platf
     <script defer src={url('/js/cookie-consent-simple.js')}></script>
     <script defer src={url('/js/premium.js')}></script>
     <script defer src={url('/js/search-client.js')}></script>
-    <script is:inline define:vars={{ searchIndexUrl: url('/search-index.json'), searchPageUrl: url('/search/') }}>
-      window.GwillDropdown = {
-        indexUrl: searchIndexUrl,
-        homeUrl: searchPageUrl,
-        i18n: {
-          loading: 'Searching…',
-          noResults: 'No results found.',
-          noMatches: 'No matches for “%s”. Try these recent guides:',
-          error: 'Search unavailable. Please try again.',
-          viewAll: 'View all results →'
-        }
-      };
-    </script>
     <script defer src={url('/js/search-dropdown.js')}></script>
     <script defer src={url('/js/pwa.js')}></script>
     <script defer src={url('/js/back-to-top.js')}></script>
     <slot name="head" />
   </head>
-  <body class={bodyClass}>
+  <body class={bodyClass} data-gwill-search-index={url('/search-index.json')} data-gwill-search-home={url('/search/')}>
     <div id="vp">
     <a class="skip-link" href="#content">Skip to content</a>
     <CookieBanner />
@@ -153,8 +149,8 @@ const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platf
     <main id="content" class="site-main">
       <slot />
     </main>
-    <Footer />
-    </div>
-    <MobileTabBar />
+  </div>
+  <Footer />
+  <MobileTabBar />
   </body>
 </html>

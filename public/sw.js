@@ -4,7 +4,7 @@
  * for assets. Only same-origin GETs inside this deployment scope are touched;
  * WordPress REST comment calls and external images are left alone.
  */
-const VERSION = 'gwill-tech-pwa-v57';
+const VERSION = 'gwill-tech-pwa-v58';
 const SCOPE = self.registration.scope;
 const BASE = new URL(SCOPE);
 const ROOT = BASE.href;
@@ -12,7 +12,7 @@ const ROOT = BASE.href;
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(VERSION).then(async (cache) => {
-      await cache.addAll([ROOT, new URL('manifest.webmanifest', ROOT).href].filter(Boolean)).catch(() => {});
+      await cache.addAll([ROOT, new URL('manifest.webmanifest', ROOT).href, new URL('offline.html', ROOT).href].filter(Boolean)).catch(() => {});
       await self.skipWaiting();
     })
   );
@@ -55,7 +55,11 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match(ROOT)) || new Response('Offline', { status: 503 }))
+        .catch(async () =>
+          (await caches.match(request)) ||
+          (await caches.match(new URL('offline.html', ROOT).href)) ||
+          new Response('Offline', { status: 503, headers: { 'Cache-Control': 'no-store' } })
+        )
     );
     return;
   }

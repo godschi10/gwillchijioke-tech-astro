@@ -8,9 +8,10 @@
 (function () {
   'use strict';
 
+  var dataset = document.body ? document.body.dataset : {};
   var cfg = window.__SEARCH_PAGE__ || {};
-  var indexUrl = cfg.indexUrl || '/search-index.json';
-  var root = cfg.root || '/';
+  var indexUrl = cfg.indexUrl || dataset.gwillSearchIndex || '/search-index.json';
+  var root = cfg.root || dataset.gwillSearchHome || '/';
   var form = document.querySelector('.search-page-form');
   var input = document.getElementById('search-page-input');
   var grid = document.getElementById('search-page-results');

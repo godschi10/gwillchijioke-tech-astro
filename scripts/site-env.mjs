@@ -9,6 +9,14 @@ const DEFAULT_BASE_PATH = '/gwillchijioke-tech-astro';
 const DEFAULT_COMMENTS_ORIGIN = 'https://gwillchijioke.qzz.io';
 const DEFAULT_CMS_ORIGIN = 'https://gwillchijioke.qzz.io';
 
+// Cloudflare Pages exposes the preview URL at build time. Use it only for
+// preview branches; production canonicals must be set explicitly by the King.
+const CF_PAGES_URL = String(process.env.CF_PAGES_URL || '').trim();
+const CF_BRANCH = String(process.env.CF_PAGES_BRANCH || process.env.CF_BRANCH || '').trim();
+const IS_CF_PREVIEW = !!CF_PAGES_URL && !!CF_BRANCH && CF_BRANCH !== 'main';
+const SITE_ORIGIN_DEFAULT = IS_CF_PREVIEW ? CF_PAGES_URL : DEFAULT_SITE_ORIGIN;
+const BASE_PATH_DEFAULT = IS_CF_PREVIEW ? '/' : DEFAULT_BASE_PATH;
+
 function parseOrigin(name, raw, fallback) {
   const value = String(raw || fallback || '').trim();
   let parsed;
@@ -32,8 +40,8 @@ function parseBasePath(raw) {
   return clean ? `/${clean}/` : '/';
 }
 
-export const SITE_ORIGIN = parseOrigin('SITE_ORIGIN', process.env.SITE_ORIGIN, DEFAULT_SITE_ORIGIN);
-export const BASE_PATH = parseBasePath(process.env.BASE_PATH);
+export const SITE_ORIGIN = parseOrigin('SITE_ORIGIN', process.env.SITE_ORIGIN, SITE_ORIGIN_DEFAULT);
+export const BASE_PATH = parseBasePath(process.env.BASE_PATH || BASE_PATH_DEFAULT);
 export const COMMENTS_ORIGIN = parseOrigin(
   'PUBLIC_COMMENTS_ORIGIN',
   process.env.PUBLIC_COMMENTS_ORIGIN || process.env.COMMENTS_ORIGIN,

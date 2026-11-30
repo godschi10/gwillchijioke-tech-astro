@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GWill Static Comments Bridge
  * Description: Public guest-comment submit endpoint for the static tech port. WordPress remains the moderation source of truth.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: G-Will
  */
 
@@ -38,9 +38,24 @@ function gwill_static_comment_allowed_origins(): array {
 	return array_values( array_unique( $origins ) );
 }
 
+function gwill_static_comment_is_allowed_origin( string $origin ): bool {
+	if ( in_array( $origin, gwill_static_comment_allowed_origins(), true ) ) {
+		return true;
+	}
+
+	// Cloudflare Pages preview URLs: <branch>.<project>.pages.dev and the
+	// project root. Keep this narrow to this project.
+	return (bool) preg_match( '#^https://([a-z0-9-]+\.)?gwillchijioke-tech-astro\.pages\.dev$#i', $origin );
+}
+
 function gwill_static_comment_cors(): void {
 	$origin = isset( $_SERVER['HTTP_ORIGIN'] ) ? (string) $_SERVER['HTTP_ORIGIN'] : '';
-	if ( ! in_array( $origin, gwill_static_comment_allowed_origins(), true ) ) {
+	if ( ! gwill_static_comment_is_allowed_origin( $origin ) ) {
+		// WordPress core reflects any Origin on REST responses. Remove those
+		// headers at the latest priority so the allow-list is authoritative.
+		header_remove( 'Access-Control-Allow-Origin' );
+		header_remove( 'Access-Control-Allow-Credentials' );
+		header_remove( 'Access-Control-Allow-Methods' );
 		return;
 	}
 	header( 'Access-Control-Allow-Origin: ' . $origin );
@@ -112,10 +127,14 @@ add_action(
 	}
 );
 
-add_action( 'rest_pre_serve_request', static function ( $served ) {
-	gwill_static_comment_cors();
-	return $served;
-} );
+add_action(
+	'rest_pre_serve_request',
+	static function ( $served ) {
+		gwill_static_comment_cors();
+		return $served;
+	},
+	99
+);
 
 /**
  * Accept a guest comment through the same WordPress comment pipeline used by
@@ -374,3 +393,54 @@ function gwill_static_reaction_toggle( WP_REST_Request $request ) {
 		200
 	);
 }
+
+/**
+ * Purge the Cloudflare comments cache when a comment is approved. Credentials
+ * are read from the WordPress environment; no value is ever written to disk.
+ */
+function gwill_static_comments_purge_cache( $comment_id ): void {
+	$zone  = getenv( 'CF_ZONE_ID' );
+	$token = getenv( 'CF_API_TOKEN' );
+	if ( ! $zone || ! $token ) {
+		return;
+	}
+
+	$comment = get_comment( $comment_id );
+	if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
+		return;
+	}
+
+	wp_remote_post(
+		'https://api.cloudflare.com/client/v4/zones/' . rawurlencode( $zone ) . '/purge_cache',
+		array(
+			'timeout' => 5,
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $token,
+				'Content-Type'  => 'application/json',
+			),
+			'body'    => wp_json_encode( array( 'purge_everything' => true ) ),
+		)
+	);
+}
+
+add_action(
+	'transition_comment_status',
+	static function ( $new_status, $old_status, $comment ) {
+		if ( 'approved' === $new_status && 'approved' !== $old_status ) {
+			gwill_static_comments_purge_cache( $comment->comment_ID );
+		}
+	},
+	10,
+	3
+);
+
+add_action(
+	'wp_insert_comment',
+	static function ( $comment_id, $comment ) {
+		if ( '1' === (string) $comment->comment_approved ) {
+			gwill_static_comments_purge_cache( $comment_id );
+		}
+	},
+	10,
+	2
+);

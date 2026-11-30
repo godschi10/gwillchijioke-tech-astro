@@ -1,7 +1,7 @@
 {
   "name": "gwill-tech-astro",
   "type": "module",
-  "version": "0.9.6",
+  "version": "0.9.7",
   "private": true,
   "engines": {
     "node": ">=22.23.4"
@@ -10,7 +10,8 @@
     "dev": "astro dev",
     "build": "python3 scripts/redact-secrets.py && node scripts/gen-feeds.mjs && node scripts/gen-search-index.mjs && astro build && python3 scripts/optimize-build.py && node scripts/minify-js.mjs",
     "preview": "astro preview",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "health": "node scripts/health-probe.mjs"
   },
   "dependencies": {
     "astro": "^7.4.13",
@@ -21,6 +22,7 @@
     "@types/sanitize-html": "^2.16.2",
     "esbuild": "^0.28.2",
     "puppeteer-core": "^25.19.0",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "4.169.1"
   }
 }

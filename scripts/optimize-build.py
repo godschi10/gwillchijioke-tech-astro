@@ -277,6 +277,12 @@ def rewrite_old_origin(html: str) -> str:
         html,
         flags=re.I,
     )
+    html = re.sub(
+        r'(data-api-origin=")[^"]*(")',
+        r'\1__COMMENTS_ORIGIN__\2',
+        html,
+        flags=re.I,
+    )
     old_origins = {
         CMS_ORIGIN,
         'https://gwillchijioke.qzz.io',

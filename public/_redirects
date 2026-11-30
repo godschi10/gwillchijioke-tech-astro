@@ -1,0 +1,3 @@
+# Legacy WordPress paths from the captured site. Keep these canonical and short.
+/author/	/author/gwill/	301
+/category/development/	/category/web-dev/	301

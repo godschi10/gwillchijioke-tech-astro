@@ -19,6 +19,7 @@ Table of Contents
 	'use strict';
 	var bar = document.getElementById( 'ad-sticky' );
 	if ( ! bar ) return;
+	var cookie = document.getElementById( 'cookie' );
 
 	// Dismissal persistence: once closed, stay closed for this window
 	// (1 hour - enough UX relief to feel respected, short enough not

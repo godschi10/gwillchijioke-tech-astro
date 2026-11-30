@@ -9,6 +9,10 @@ function origin(value: string | undefined, fallback: string): string {
   return String(value || fallback).trim().replace(/\/$/, '');
 }
 
+function clean(value: string | undefined, fallback = ''): string {
+  return String(value || fallback).trim().replace(/\/$/, '');
+}
+
 export const COMMENTS_ORIGIN = origin(
   env.PUBLIC_COMMENTS_ORIGIN || env.COMMENTS_ORIGIN,
   'https://gwillchijioke.qzz.io',
@@ -18,3 +22,7 @@ export const CMS_ORIGIN = origin(
   env.PUBLIC_CMS_ORIGIN || env.CMS_ORIGIN,
   'https://gwillchijioke.qzz.io',
 );
+
+// Optional same-origin Pages Function path. Empty on GitHub Pages, where the
+// browser talks directly to the WordPress REST bridge.
+export const COMMENTS_API_PATH = clean(env.PUBLIC_COMMENTS_API_PATH);

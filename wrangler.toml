@@ -1,0 +1,29 @@
+# Cloudflare Pages configuration. This file is the source of truth once a Pages
+# deployment is created from it; do not edit the same fields in the dashboard.
+# Build command: npm run build
+# Build output:  dist/
+# Production branch: main
+
+name = "gwillchijioke-tech-astro"
+compatibility_date = "2026-11-30"
+pages_build_output_dir = "./dist"
+send_metrics = false
+
+# Runtime vars for Pages Functions. Public origins only; no secrets here.
+[vars]
+PUBLIC_COMMENTS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_CMS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_COMMENTS_API_PATH = "/api/comments"
+SITE_NAME = "G-will Chijioke"
+
+[env.preview.vars]
+PUBLIC_COMMENTS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_CMS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_COMMENTS_API_PATH = "/api/comments"
+SITE_NAME = "G-will Chijioke"
+
+[env.production.vars]
+PUBLIC_COMMENTS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_CMS_ORIGIN = "https://gwillchijioke.qzz.io"
+PUBLIC_COMMENTS_API_PATH = "/api/comments"
+SITE_NAME = "G-will Chijioke"

@@ -1,3 +1,13 @@
+## 0.9.7
+
+- Added a checked-in Cloudflare Pages configuration, deploy workflow, preview-aware origins, and post-deploy health probe.
+- Added explicit edge/browser cache rules for HTML, hashed Astro assets, uploads, generated feeds, the service worker, and `/api/*`.
+- Added an optional cached comments Pages Function plus WordPress cache-purge hooks and preview-origin CORS.
+- Removed executable inline scripts; CSP now hashes JSON-LD and uses data attributes for search/comments config.
+- Restored the mobile drawer `Start here` CTA, moved the footer outside the sticky-header container, and restored the sticky-ad close control.
+- Added `offline.html`, canonical redirects for legacy paths, and `_redirects`/cache headers in the build output.
+- Service worker v58.
+
 ## 0.9.6
 
 - Centralized route generation and validated captured JSON with Zod; duplicate slugs/routes now fail the build.
