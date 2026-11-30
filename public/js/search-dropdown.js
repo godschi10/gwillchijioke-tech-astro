@@ -106,9 +106,7 @@ Table of Contents
 	GwillDropdown.homeUrl = GwillDropdown.homeUrl || dataset.gwillSearchHome;
 	var INDEX_URL     = GwillDropdown.indexUrl || '/wp-json/gwill/v1/search-index';
 	var FTS_URL       = GwillDropdown.ftsUrl || '';   // v1.16.81 full-coverage endpoint
-	var REST_URL      = GwillDropdown.restUrl || '/wp-json/wp/v2/posts?search=';
 	var I18N          = GwillDropdown.i18n || {};
-	var T_LOADING     = I18N.loading   || 'Searching…';
 	var T_NO_RESULTS  = I18N.noResults || 'No results found.';
 	var T_NO_MATCHES  = I18N.noMatches || 'No matches for “%s” - try these recent posts:';
 	var T_ERROR       = I18N.error     || 'Search unavailable. Press Enter to search.';
@@ -449,6 +447,9 @@ Table of Contents
 				fb += renderItem( recent[ i ], i );
 			}
 			results.innerHTML = results.innerHTML + fb + renderFooter( q );
+		} ).catch( function () {
+			if ( ( input.value || '' ).trim() !== q ) return;
+			results.innerHTML = '<div class="search-empty">' + escapeHtml( T_ERROR ) + '</div>';
 		} );
 	}
 
@@ -542,24 +543,9 @@ Table of Contents
 			} )
 			.catch( function () {
 				if ( ( input.value || '' ).trim() !== q ) return;
-				// Index unavailable - fall back to the old per-keystroke REST search.
-				results.innerHTML = '<div class="search-loading">' + escapeHtml( T_LOADING ) + '</div>';
+				results.innerHTML = '<div class="search-empty">' + escapeHtml( T_ERROR ) + '</div>';
 				results.classList.add( 'has-results' );
-				gwillFetch( REST_URL + encodeURIComponent( q ) )
-					.then( function ( r ) { return r.json(); } )
-					.then( function ( data ) {
-						if ( ! Array.isArray( data ) || ! data.length ) {
-							results.innerHTML = '<div class="search-empty">' + escapeHtml( T_NO_RESULTS ) + '</div>';
-							currentData = [];
-							return;
-						}
-						renderResults( q, data.map( function ( p ) {
-							return { p: { title: ( p.title && p.title.rendered ) || '', url: p.link, excerpt: '', cat: 'Article', cat_slug: '', date: p.date }, s: 1 };
-						} ) );
-					} )
-					.catch( function () {
-						results.innerHTML = '<div class="search-empty">' + escapeHtml( T_ERROR ) + '</div>';
-					} );
+				announce( 0 );
 			} );
 	}
 

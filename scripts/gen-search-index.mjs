@@ -49,7 +49,7 @@ const posts = list('src/data/content/posts')
   const date = header.match(/itemprop="datePublished" content="([^"]+)"/i)?.[1] || header.match(/<time[^>]*datetime="([^"]+)"/i)?.[1] || '';
   const cls = String(p.articleClass || '');
   const catSlug = cls.match(/category-([a-z0-9-]+)/i)?.[1] || '';
-  const bodyText = strip(p.fragments?.body || '').slice(0, 6000);
+  const bodyText = strip(p.fragments?.body || '').slice(0, 2000);
   return {
     id: `post:${p.slug}`,
     title: decode(p.title),
@@ -75,7 +75,7 @@ const pages = list('src/data/content/pages')
       title: decode(p.title || ''),
       url,
       excerpt: decode(p.description || ''),
-      text: strip(p.body || '').slice(0, 5000),
+      text: strip(p.body || '').slice(0, 2000),
       cat: 'Page',
       cat_slug: 'page',
       date: '',

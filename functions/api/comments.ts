@@ -81,6 +81,7 @@ export async function onRequestGet(context: any): Promise<Response> {
         'User-Agent': 'GWillTech-Pages-Comments/1.0',
       },
       cf: { cacheTtl: CACHE_TTL_SECONDS },
+      signal: AbortSignal.timeout(5000),
     } as any);
     if (!response.ok) return null;
     if (cache) await cache.put(key, cacheableCopy(response.clone()));

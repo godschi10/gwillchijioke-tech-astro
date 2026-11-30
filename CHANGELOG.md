@@ -1,3 +1,13 @@
+## 0.9.8
+
+- Documented the data-source/freshness contract and declared captured content a frozen build-time snapshot.
+- Reduced the search index to 2,000-character snippets and stopped forcing revalidation on static index fetches.
+- Removed the dead WordPress REST search fallback; failed indexes now show the existing search error state.
+- Comments now use 20-item pages with Load more, derive the total from `X-WP-Total`, and fetch reactions in parallel with the first thread request.
+- Added client and Pages Function timeouts; removed the global Cloudflare `purge_everything` hook in favour of the 60-second comments TTL.
+- Search index is now network-first in the service worker; cache names use the package version + commit build ID.
+- Comment bridge 1.3.0.
+
 ## 0.9.7
 
 - Added a checked-in Cloudflare Pages configuration, deploy workflow, preview-aware origins, and post-deploy health probe.

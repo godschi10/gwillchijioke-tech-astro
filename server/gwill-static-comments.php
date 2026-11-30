@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GWill Static Comments Bridge
  * Description: Public guest-comment submit endpoint for the static tech port. WordPress remains the moderation source of truth.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: G-Will
  */
 
@@ -393,54 +393,3 @@ function gwill_static_reaction_toggle( WP_REST_Request $request ) {
 		200
 	);
 }
-
-/**
- * Purge the Cloudflare comments cache when a comment is approved. Credentials
- * are read from the WordPress environment; no value is ever written to disk.
- */
-function gwill_static_comments_purge_cache( $comment_id ): void {
-	$zone  = getenv( 'CF_ZONE_ID' );
-	$token = getenv( 'CF_API_TOKEN' );
-	if ( ! $zone || ! $token ) {
-		return;
-	}
-
-	$comment = get_comment( $comment_id );
-	if ( ! $comment || '1' !== (string) $comment->comment_approved ) {
-		return;
-	}
-
-	wp_remote_post(
-		'https://api.cloudflare.com/client/v4/zones/' . rawurlencode( $zone ) . '/purge_cache',
-		array(
-			'timeout' => 5,
-			'headers' => array(
-				'Authorization' => 'Bearer ' . $token,
-				'Content-Type'  => 'application/json',
-			),
-			'body'    => wp_json_encode( array( 'purge_everything' => true ) ),
-		)
-	);
-}
-
-add_action(
-	'transition_comment_status',
-	static function ( $new_status, $old_status, $comment ) {
-		if ( 'approved' === $new_status && 'approved' !== $old_status ) {
-			gwill_static_comments_purge_cache( $comment->comment_ID );
-		}
-	},
-	10,
-	3
-);
-
-add_action(
-	'wp_insert_comment',
-	static function ( $comment_id, $comment ) {
-		if ( '1' === (string) $comment->comment_approved ) {
-			gwill_static_comments_purge_cache( $comment_id );
-		}
-	},
-	10,
-	2
-);

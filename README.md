@@ -1,6 +1,6 @@
 # gwillchijioke tech — Astro
 
-This is the static build of my tech site on GitHub Pages. WordPress is still the design source and comment backend. Search, comments, PWA support and reading tools are the only additions.
+This is the static build of my tech site on GitHub Pages. The WordPress content is captured into JSON at build time; WordPress remains the comment backend. Search, comments, PWA support and reading tools are the only additions. See `docs/DATA-SOURCES.md` for the source/freshness contract.
 
 **Live:** https://godschi10.github.io/gwillchijioke-tech-astro/
 
@@ -77,7 +77,9 @@ The Comments bridge also accepts additional CORS origins through the `GWILL_COMM
 
 ## Capture and regeneration
 
-Captured pages come from the scripts in `scripts/`. Never retype the markup; rewrite the served bytes and rebuild.
+Captured pages come from the scripts in `scripts/`. Never retype the markup; rewrite the served bytes, review the JSON diff and rebuild.
+
+The JSON corpus is a frozen snapshot, not a live WordPress sync. Editing a WordPress post or page does not update this static site until the capture pipeline is re-run and the resulting commit is deployed. The current ownership and freshness contract is in `docs/DATA-SOURCES.md`.
 
 ## Deployment
 

@@ -51,7 +51,10 @@
   var statusEl = document.getElementById('comment-status');
   var replyTitle = document.getElementById('comment-reply-title');
   var charCount = document.getElementById('comment-char-count');
+  var moreBtn = document.getElementById('comments-more');
   var sortButtons = Array.prototype.slice.call(document.querySelectorAll('[data-sort]'));
+
+  var threadCache = { at: 0, comments: [], total: 0, page: 0, totalPages: 1 };
 
   var state = {
     opened: false,
@@ -63,6 +66,9 @@
     sort: 'newest',
     query: '',
     total: null,
+    page: 0,
+    totalPages: 1,
+    loadingMore: false,
     replyId: 0,
     replyName: '',
     guest: storedGuest()
@@ -74,7 +80,7 @@
   }
 
   function fetchGuestToken() {
-    return fetch(api('/wp-json/gwill/v1/guest'), {
+    return fetchWithTimeout(api('/wp-json/gwill/v1/guest'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }).then(function (res) {
@@ -101,6 +107,15 @@
     if (!commentsApi) return api(path);
     var match = /^\/wp-json\/wp\/v2\/comments\?(.*)$/.exec(path);
     return match ? commentsApi + '?' + match[1] : api(path);
+  }
+
+  function fetchWithTimeout(url, options, ms) {
+    var opts = options || {};
+    if (typeof AbortController === 'undefined') return fetch(url, opts);
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, ms || 10000);
+    opts.signal = controller.signal;
+    return fetch(url, opts).finally(function () { clearTimeout(timer); });
   }
 
   function updateOpenLabel() {
@@ -249,10 +264,9 @@
   }
 
   function loadReactions() {
-    if (!state.comments.length) return Promise.resolve();
     return ensureGuest().then(function (token) {
       if (!token) return;
-      return fetch(api('/wp-json/gwill/v1/reactions?post_id=' + encodeURIComponent(postId) + '&guest=' + encodeURIComponent(token)), {
+      return fetchWithTimeout(api('/wp-json/gwill/v1/reactions?post_id=' + encodeURIComponent(postId) + '&guest=' + encodeURIComponent(token)), {
         cache: 'no-store',
         headers: { Accept: 'application/json' }
       })
@@ -265,28 +279,66 @@
         });
     }).catch(function () { /* reactions are an enhancement, not a blocker */ });
   }
-  function loadComments() {
+  function updateMore() {
+    if (!moreBtn) return;
+    var hasMore = state.loaded && state.page < state.totalPages;
+    moreBtn.hidden = !hasMore;
+    moreBtn.disabled = state.loadingMore;
+    moreBtn.textContent = state.loadingMore ? 'Loading more…' : 'Load more comments';
+  }
+
+  function rememberThread() {
+    threadCache = {
+      at: Date.now(),
+      comments: state.comments,
+      total: state.total || 0,
+      page: state.page,
+      totalPages: state.totalPages
+    };
+  }
+
+  function loadComments(force) {
     if (!list || state.loading) return;
+    if (!force && state.loaded) { updateMore(); return; }
+    if (!force && threadCache.comments.length && Date.now() - threadCache.at < 60000) {
+      state.comments = threadCache.comments;
+      state.loaded = true;
+      state.page = threadCache.page;
+      state.totalPages = threadCache.totalPages;
+      setCount(threadCache.total);
+      loadReactions().then(renderThread);
+      updateMore();
+      return;
+    }
+
     state.loading = true;
+    state.page = 1;
     skeleton();
     if (list) list.setAttribute('aria-busy', 'true');
     if (toolbar) toolbar.hidden = true;
     if (empty) empty.hidden = true;
-    fetch(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=50&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+    if (moreBtn) moreBtn.hidden = true;
+
+    var reactionsPromise = loadReactions();
+    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
-    })
+    }, 10000)
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
+        state.totalPages = Math.max(1, Number(res.headers.get('x-wp-totalpages')) || 1);
+        state.total = Math.max(0, Number(res.headers.get('x-wp-total')) || 0);
         return res.json();
       })
       .then(function (data) {
         if (!Array.isArray(data)) throw new Error('bad comments response');
         state.comments = data;
         state.loaded = true;
-        setCount(data.length);
-        return loadReactions().then(renderThread);
+        setCount(state.total);
+        rememberThread();
+        return reactionsPromise.then(renderThread);
       })
+      .then(updateMore)
       .catch(function (err) {
         renderError();
         console.error('comments:', err);
@@ -294,15 +346,71 @@
       .finally(function () { state.loading = false; });
   }
 
-  function loadCount() {
-    fetch(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=1&_fields=id'), {
+  function loadMoreComments() {
+    if (!state.loaded || state.loadingMore || state.page >= state.totalPages) return;
+    state.loadingMore = true;
+    updateMore();
+    var nextPage = state.page + 1;
+    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
-    })
+    }, 10000)
+      .then(function (res) {
+        if (!res.ok) throw new Error('comments HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        if (!Array.isArray(data)) throw new Error('bad comments response');
+        var seen = {};
+        state.comments.forEach(function (comment) { seen[String(comment.id)] = true; });
+        data.forEach(function (comment) {
+          if (!seen[String(comment.id)]) {
+            seen[String(comment.id)] = true;
+            state.comments.push(comment);
+          }
+        });
+        state.page = nextPage;
+        rememberThread();
+        renderThread();
+      })
+      .catch(function () {
+        if (moreBtn) moreBtn.textContent = 'Could not load more. Try again';
+      })
+      .finally(function () {
+        state.loadingMore = false;
+        updateMore();
+      });
+  }
+
+  function loadCount() {
+    if (state.loaded || state.loading) return;
+    if (threadCache.comments.length && Date.now() - threadCache.at < 60000) {
+      setCount(threadCache.total);
+      return;
+    }
+    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    }, 8000)
       .then(function (res) {
         if (!res.ok) throw new Error('count HTTP ' + res.status);
         var total = Number(res.headers.get('x-wp-total'));
-        return total >= 0 ? total : res.json().then(function (data) { return data.length; });
+        var pages = Math.max(1, Number(res.headers.get('x-wp-totalpages')) || 1);
+        return res.json().then(function (data) {
+          if (Array.isArray(data)) {
+            state.page = 1;
+            state.totalPages = pages;
+            state.total = total >= 0 ? total : data.length;
+            threadCache = {
+              at: Date.now(),
+              comments: data,
+              total: state.total,
+              page: 1,
+              totalPages: pages
+            };
+          }
+          return total >= 0 ? total : data.length;
+        });
       })
       .then(setCount)
       .catch(function () { /* count is a nicety */ });
@@ -375,7 +483,7 @@
       if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; return; }
       submit.disabled = true; submit.textContent = 'Posting…';
 
-      fetch(api('/wp-json/gwill/v1/comment'), {
+      fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '' })
@@ -404,7 +512,7 @@
     if (button) button.disabled = true;
     ensureGuest().then(function (token) {
       if (!token) throw new Error('Reactions aren’t loading.');
-      return fetch(api('/wp-json/gwill/v1/reaction'), {
+      return fetchWithTimeout(api('/wp-json/gwill/v1/reaction'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ post_id: postId, comment_id: commentId, kind: kind, guest: token })
@@ -430,6 +538,7 @@
     if (state.opened) closePanel(); else openPanel();
   });
   if (closeBtn) closeBtn.addEventListener('click', closePanel);
+  if (moreBtn) moreBtn.addEventListener('click', loadMoreComments);
 
   function closePickers(except) {
     document.querySelectorAll('.comment-reactions').forEach(function (wrap) {
@@ -529,7 +638,7 @@
     if (body.length < 2) { setStatus('Write a comment first.', 'error'); bodyEl && bodyEl.focus(); return; }
 
     if (submitEl) { submitEl.disabled = true; submitEl.value = 'Posting…'; }
-    fetch(api('/wp-json/gwill/v1/comment'), {
+    fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -555,7 +664,10 @@
         if (bodyEl) { bodyEl.value = ''; if (charCount) charCount.textContent = '0'; }
         setReply(0, '');
         setStatus(result.data.message || (result.data.status === 'approved' ? 'Your comment is live.' : 'Thanks. Your comment is awaiting moderation.'), 'ok');
-        if (result.data.status === 'approved') loadComments();
+        if (result.data.status === 'approved') {
+          threadCache.at = 0;
+          loadComments(true);
+        }
       })
       .catch(function (err) { setStatus(err.message || 'Your comment could not be posted.', 'error'); })
       .finally(function () {

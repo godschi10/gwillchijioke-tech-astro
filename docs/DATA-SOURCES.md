@@ -1,0 +1,33 @@
+# Data Sources
+
+The site has one deliberately narrow dynamic surface: public comments and reactions. Everything else is a build-time snapshot.
+
+## Source contract
+
+| Source | Location | Fetch phase | Changes | Owner |
+| --- | --- | --- | --- | --- |
+| Posts, pages, taxonomies, pagination, tools, home | `src/data/content/**/*.json` | Astro build | Only when the capture pipeline is re-run and a new commit is deployed | Content |
+| Navigation, ads, footer and tab bar config | `src/data/site/**` | Astro build | On a code change | Front end |
+| Search index | `scripts/gen-search-index.mjs` → `dist/search-index.json` | Build, then fetched once per browser session | On every content deploy | Build |
+| Sitemap, RSS, robots, manifest | Build scripts → `dist/` | Build | On every deploy | Build |
+| Public comments (GET) | WordPress REST `/wp-json/wp/v2/comments` | Browser, when the comments panel opens | Continuously | WordPress |
+| Comment submission / guest token | WordPress `/wp-json/gwill/v1/*` | Browser, on submit or reaction | Continuously | WordPress |
+| Reactions (GET/POST) | WordPress `/wp-json/gwill/v1/reactions` and `/reaction` | Browser, after comments load | Continuously | WordPress |
+| Optional comments edge cache | `functions/api/comments.ts` | Cloudflare request time when `PUBLIC_COMMENTS_API_PATH=/api/comments` | 60-second TTL | Cloudflare |
+| Service-worker offline cache | `public/sw.js` | Browser install/activate/fetch | On build ID change | Front end |
+
+## Ownership boundary
+
+- **Build-time content is a frozen capture.** WordPress remains the design source and comment backend, but editing a WordPress post does not update this static site. The content owner must run the capture scripts, review the JSON diff, and deploy.
+- **Comments are runtime data.** Never bake comment counts or threads into HTML; the site would serve stale or private data.
+- **No user-specific data enters shared HTML.** Guest tokens and reaction identity stay in `localStorage`.
+- **Search is static data with a client engine.** The index is generated at build time; it is not a live search API.
+
+## Refresh expectations
+
+| Data | Expected freshness |
+| --- | --- |
+| Posts/pages/tools/home | At deploy time; manual capture is the update trigger |
+| Search index | At deploy time; service worker is network-first for this file |
+| Comments/reactions | Live, with a 60-second optional edge cache on Cloudflare |
+| Comment count | Same live path; derived from the same comments request where possible |

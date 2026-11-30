@@ -40,7 +40,7 @@
   function loadIndex() {
     var c = client();
     if (c.loadIndex) return c.loadIndex(indexUrl);
-    return fetch(indexUrl, { cache: 'no-cache' }).then(function (r) {
+    return fetch(indexUrl, { cache: 'default' }).then(function (r) {
       if (!r.ok) throw new Error('search index HTTP ' + r.status);
       return r.json();
     });

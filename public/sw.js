@@ -4,7 +4,7 @@
  * for assets. Only same-origin GETs inside this deployment scope are touched;
  * WordPress REST comment calls and external images are left alone.
  */
-const VERSION = 'gwill-tech-pwa-v58';
+const VERSION = 'gwill-tech-pwa-__BUILD_ID__';
 const SCOPE = self.registration.scope;
 const BASE = new URL(SCOPE);
 const ROOT = BASE.href;
@@ -60,6 +60,30 @@ self.addEventListener('fetch', (event) => {
           (await caches.match(new URL('offline.html', ROOT).href)) ||
           new Response('Offline', { status: 503, headers: { 'Cache-Control': 'no-store' } })
         )
+    );
+    return;
+  }
+
+  // The search index changes on every content deploy; do not serve it
+  // stale-while-revalidate. Keep a fallback copy for offline use only.
+  if (url.pathname.endsWith('/search-index.json')) {
+    event.respondWith(
+      (async () => {
+        const cached = await caches.match(request);
+        try {
+          const response = await fetch(request);
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(VERSION).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        } catch {
+          return cached || new Response('{"error":"offline"}', {
+            status: 503,
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+          });
+        }
+      })()
     );
     return;
   }

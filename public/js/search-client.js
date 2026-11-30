@@ -25,7 +25,7 @@
 
   function loadIndex(indexUrl) {
     if (!memo[indexUrl]) {
-      memo[indexUrl] = fetch(indexUrl, { cache: 'no-cache' }).then(function (r) {
+      memo[indexUrl] = fetch(indexUrl, { cache: 'default' }).then(function (r) {
         if (!r.ok) throw new Error('search index HTTP ' + r.status);
         return r.json();
       });

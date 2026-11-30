@@ -2,8 +2,10 @@
 """Post-build pass: remove the eager X widget, prefer smaller WebP sources, and fix host links."""
 from pathlib import Path
 import html as htmlmod
+import json
 import os
 import re
+import subprocess
 import sys
 from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape as xml_escape
@@ -329,6 +331,33 @@ def write_sitemap():
         + body + '\n</urlset>\n', encoding='utf-8')
     print(f'optimize-build: sitemap {len(urls)} urls')
 
+def write_sw_build_id():
+    """Replace the service-worker cache placeholder with a reproducible build ID."""
+    path = DIST / 'sw.js'
+    if not path.is_file():
+        return
+    try:
+        version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8')).get('version', '0')
+    except Exception:
+        version = '0'
+    sha = (os.environ.get('GITHUB_SHA') or '')[:7]
+    if not sha:
+        try:
+            sha = subprocess.check_output(
+                ['git', '-C', str(ROOT), 'rev-parse', '--short=7', 'HEAD'],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            sha = 'local'
+    text = path.read_text(encoding='utf-8', errors='surrogateescape')
+    path.write_text(
+        text.replace('__BUILD_ID__', f'{version}-{sha or "local"}'),
+        encoding='utf-8',
+        errors='surrogateescape',
+    )
+
+
 def main():
     if not DIST.is_dir():
         print('optimize-build: dist missing', file=sys.stderr)
@@ -359,6 +388,7 @@ def main():
         pages += 1
     write_sitemap()
     write_headers()
+    write_sw_build_id()
     print(f'optimize-build: {pages} pages, {rewritten} image tags optimized, {twitter_removed} eager X widget(s) removed')
     return 0
 

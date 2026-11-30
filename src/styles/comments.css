@@ -988,6 +988,27 @@
   color: var(--green);
 }
 
+.comments-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--green-border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--green);
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.comments-more[hidden] { display: none; }
+.comments-more:hover { border-color: var(--border-strong); color: var(--text); }
+.comments-more:disabled { cursor: wait; opacity: .7; }
+
 .comments-retry:hover,
 .comments-error-actions a:hover {
   border-color: var(--border-strong);
