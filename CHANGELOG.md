@@ -1,3 +1,14 @@
+## 0.9.9
+
+- Disabled newsletter CTA now reads "Coming soon" with a muted control state; no active-looking dead button.
+- Mobile touch targets: section links, footer links and author socials now meet 44px; phone carousel drops the crowded dot row and keeps 44px arrows plus pause.
+- Carousel dots use roving tabindex and Left/Right/Home/End keys, so keyboard users no longer tab through every dot.
+- Removed the unshipped Space Grotesk display token; page titles and card titles now use the mono family consistently.
+- Unified icon controls at 44x44 with the 8px control radius.
+- Taxonomy pages hide the duplicate terminal eyebrow.
+- Tool checkboxes are custom 24px controls; the sanitizer now preserves `checked`, so defaults generate output again.
+- Tool adds a jump-to-output link; homepage card copy has no em dashes; a build gate prevents them returning.
+
 ## 0.9.8
 
 - Documented the data-source/freshness contract and declared captured content a frozen build-time snapshot.

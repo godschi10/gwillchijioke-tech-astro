@@ -69,11 +69,24 @@ Table of Contents
 		dot.setAttribute( 'role', 'tab' );
 		dot.setAttribute( 'aria-selected', i === 0 ? 'true' : 'false' );
 		dot.setAttribute( 'aria-label', 'Go to slide ' + ( i + 1 ) );
+		dot.tabIndex = i === 0 ? 0 : -1;
 		dot.addEventListener( 'click', function () { goTo( i ); restart( true ); } );
 		dotsWrap.appendChild( dot );
 		dots.push( dot );
 	} );
 	dotsWrap.setAttribute( 'role', 'tablist' );
+	dotsWrap.addEventListener( 'keydown', function ( event ) {
+		var next = null;
+		if ( event.key === 'ArrowRight' || event.key === 'ArrowDown' ) next = ( current + 1 ) % slides.length;
+		else if ( event.key === 'ArrowLeft' || event.key === 'ArrowUp' ) next = ( current - 1 + slides.length ) % slides.length;
+		else if ( event.key === 'Home' ) next = 0;
+		else if ( event.key === 'End' ) next = slides.length - 1;
+		else return;
+		event.preventDefault();
+		goTo( next );
+		dots[ next ].focus();
+		restart( true );
+	} );
 
 	// ── 2. Go to slide────────────────────────────────────────────────
 	// ── 3. goTo───────────────────────────────────────────────
@@ -88,6 +101,7 @@ Table of Contents
 			var active = i === current;
 			dot.classList.toggle( 'is-active', active );
 			dot.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+			dot.tabIndex = active ? 0 : -1;
 		} );
 		startProgress();
 	}
@@ -169,6 +183,7 @@ Table of Contents
 	nextBtn.addEventListener( 'click', function () { goTo( current + 1 ); restart( true ); } );
 
 	carousel.addEventListener( 'keydown', function ( e ) {
+		if ( e.target.closest( '.hc-dots' ) ) return; // dot tablist owns its arrow keys
 		if ( e.key === 'ArrowLeft' ) { e.preventDefault(); goTo( current - 1 ); restart( true ); }
 		else if ( e.key === 'ArrowRight' ) { e.preventDefault(); goTo( current + 1 ); restart( true ); }
 	} );

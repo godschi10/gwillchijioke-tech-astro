@@ -253,7 +253,7 @@ body h1, body h2, body h3, body h4, body h5, body h6 { font-family: var(--font-m
 
 /* ── 3a. Section headers (homepage) ────────────────────────────────── */
 .sec-head { margin-bottom: 20px }
-.sec-head-link { transition: color .15s }
+.sec-head-link { transition: color .15s; display: inline-flex; align-items: center; min-height: 44px }
 .sec-grid-bottom { margin-bottom: 24px }
 .filter-pills { gap: 8px; flex-wrap: wrap }
 
@@ -1471,6 +1471,8 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
 .nl-form { display: flex; gap: 10px }
 .nl-input { flex: 1; min-width: 0 }
 .nl-submit { flex-shrink: 0; min-height: 50px }
+.nl-submit:disabled,
+.nl-submit:disabled:hover { background: var(--surface-2); color: var(--dim); border: 1px solid var(--border); box-shadow: none; transform: none; cursor: not-allowed; }
 .nl-note { font-size: 12px; color: var(--dim2); font-family: var(--font-mono); margin-top: 12px }
 /* ── 14a. In-article variant - tighter, sits inside the prose column ──── */
 .nl-band--article {
@@ -1517,15 +1519,15 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
 .footer-brand { padding: 0 var(--sp-4) }
 .footer-brand p { font-size: 13px; color: var(--mid); margin-top: 12px; max-width: 40ch; line-height: 1.7 }
 .footer-social { display: flex; gap: 12px; margin-top: 20px; flex-wrap: wrap }
-.footer-social .icon-btn { width: 44px; height: 44px; border-radius: var(--r); transition: all .2s }
-.footer-social .icon-btn svg { width: 18px; height: 18px }
+.footer-social .icon-btn { width: 44px; height: 44px; border-radius: var(--r-sm); transition: all .2s }
+.footer-social .icon-btn svg { width: 16px; height: 16px }
 @media (hover: hover) {
   .footer-social .icon-btn:hover { background: var(--green-dim); border-color: var(--green-border); color: var(--green); transform: translateY(-2px) }
 }
 
 /* ── 15d. Bottom bar ───────────────────────────────────────────────── */
 .footer-bottom { border-top: 1px solid var(--border); padding: 20px var(--sp-4); display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); flex-wrap: wrap; gap: 10px }
-.footer-bottom a { color: var(--dim2); transition: color .15s }
+.footer-bottom a { color: var(--dim2); transition: color .15s; display: inline-flex; align-items: center; min-height: 44px }
 .footer-credit { white-space: nowrap }
 .footer-credit a { color: var(--green); font-weight: 600 }
 .gwill-google-news { display: inline-flex; align-items: center; gap: 6px; color: var(--dim2); text-decoration: none; white-space: nowrap; transition: color .15s }
@@ -1831,6 +1833,12 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
 .hc-js .hc-progress { display: block }
 .hc-progress-fill { display: block; height: 100%; background: var(--green); box-shadow: 0 0 8px var(--green-glow); transform: scaleX(0); transform-origin: left; will-change: transform }
 .hc-single .hc-controls, .hc-single .hc-progress { display: none }
+/* Phone: swipe is the primary gesture. Keep the 44px arrows + pause, drop the
+   crowded dot row so the control cluster fits without shrinking tap targets. */
+@media (max-width: 767px) {
+  .hc-controls { gap: 16px }
+  .hc-controls .hc-dots { display: none }
+}
 
 /* ── 18c. Hero carousel elevation - v1.18.40 (King: "next is the homepage") ────  Premium craft on the dominant above-the-fold element. Terminal-dark, Premium craft on the dominant above-the-fold element. Terminal-dark, straight/clean. Accent glows only (no structural green divider lines). straight/clean. Accent glows only (no structural green divider lines). Reduced-motion safe (global query zeroes every duration). */
 .hc-slide { border: 1px solid var(--border); transition: box-shadow .3s var(--ease-out), transform .3s var(--ease-out) }
@@ -2242,9 +2250,9 @@ html { scroll-padding-top: 68px }
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: var(--r);
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
   border: 1px solid var(--border);
   color: var(--mid);
   background: var(--surface-2);
@@ -2814,6 +2822,11 @@ html { scroll-padding-top: 68px }
 .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; padding: var(--sp-6) 0; margin-bottom: var(--sp-8) }
 @media (max-width: 767px) { .filter-bar { overflow-x: auto; flex-wrap: nowrap; padding-bottom: 10px } .filter-bar::-webkit-scrollbar { display: none } }
 
+/* Taxonomy pages already carry the route in the breadcrumb and H1. Drop the
+   duplicate terminal eyebrow so the first card starts one beat earlier. */
+.archive.category .about-hero > .label.label-green,
+.archive.tag .about-hero > .label.label-green { display: none }
+
 /*** ==========================================================================
    PAGINATION (Dark theme)
    ========================================================================== */
@@ -3081,15 +3094,10 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
    safe (the global @media (prefers-reduced-motion) block zeroes durations).
    ========================================================================== */
 
-/* ── 37m. Display typeface stack (the single biggest "expensive" signal) ────  Space Grotesk reads as a premium tech display face; falls back to the Space Grotesk reads as a premium tech display face; falls back to the existing mono/grotesk stack if absent. Self-hosted woff2 is the preferred existing mono/grotesk stack if absent. Self-hosted woff2 is the preferred path (drop files in assets/fonts/ and uncomment the @font-face block), path (drop files in assets/fonts/ and uncomment the @font-face block), otherwise the system stack is used so nothing breaks when fonts are absent. */
-:root { --font-display: 'Space Grotesk', 'JetBrains Mono', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
-/* @font-face { font-family: 'Space Grotesk'; font-display: swap;
-   src: url(../fonts/space-grotesk-700.woff2) format('woff2'); font-weight: 700; }
-   @font-face { font-family: 'Space Grotesk'; font-display: swap;
-   src: url(../fonts/space-grotesk-500.woff2) format('woff2'); font-weight: 500; } */
-.h1, .h2, .hc-title, .card h3, .lead-grid h3, .toc-sidebar h3 {
-  font-family: var(--font-display);
-}
+/* ── 37m. Display typeface stack removed: Space Grotesk was never shipped.
+   The terminal mono stack is the only display face, so page titles and cards
+   cannot silently diverge between routes. */
+
 
 /* ── 37n. Reading progress bar (terminal-green, on-brand) ─────────  Targets BOTH #reading-progress (the existing enqueued element on Targets BOTH #reading-progress (the existing enqueued element on singular posts) and .reading-progress (generic) so the style is robust. */
 .reading-progress, #reading-progress {

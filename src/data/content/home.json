@@ -2,8 +2,8 @@
   "hero": [
     {
       "href": "/gutenberg-elements-showcase/",
-      "title": "Gutenberg Elements Showcase \u2014 Every Block Styled",
-      "deck": "Welcome to the Gutenberg element showcase \u2014 every block on this page is styled by the\u2026",
+      "title": "Gutenberg Elements Showcase: Every Block Styled",
+      "deck": "Welcome to the Gutenberg element showcase. Every block on this page is styled by the\u2026",
       "cat": "Gutenberg",
       "catHref": "/category/gutenberg/",
       "img": "/wp-content/uploads/2026/07/circuit-board-1024x683.jpg",
@@ -16,7 +16,7 @@
     {
       "href": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
       "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
-      "deck": "Cloudflare's REST endpoint isn't OpenAI-compatible \u2014 here's a 50-line bridge worker that translates Hermes' chat completions\u2026",
+      "deck": "Cloudflare's REST endpoint isn't OpenAI-compatible. Here's a 50-line bridge worker that translates Hermes' chat completions\u2026",
       "cat": "Web-Dev",
       "catHref": "/category/web-dev/",
       "img": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg",
@@ -66,7 +66,7 @@
           "href": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
           "catHref": "/category/web-dev/",
           "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
-          "excerpt": "Cloudflare's REST endpoint isn't OpenAI-compatible \u2014 here's a 50-line bridge worker that translates Hermes' chat completions into env.AI.run() calls. Full\u2026",
+          "excerpt": "Cloudflare's REST endpoint isn't OpenAI-compatible. Here's a 50-line bridge worker that translates Hermes' chat completions into env.AI.run() calls. Full\u2026",
           "badge": "Web-Dev",
           "img": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg",
           "srcset": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg 1200w",
@@ -248,7 +248,7 @@
           "href": "/image-showcase-testing-images-galleries-and-lightbox-%f0%9f%93%b8/",
           "catHref": "/category/android/",
           "title": "Image Showcase: Testing Images, Galleries and Lightbox \ud83d\udcf8",
-          "excerpt": "Images make technical content easier to follow. Here\u2019s how different image layouts look on this theme \u2014 single images, full-width,\u2026",
+          "excerpt": "Images make technical content easier to follow. Here\u2019s how different image layouts look on this theme: single images, full-width,\u2026",
           "badge": "Android",
           "img": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg",
           "srcset": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-redis-vps-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-redis-vps.jpg 1200w",
@@ -338,8 +338,8 @@
         {
           "href": "/gutenberg-elements-showcase/",
           "catHref": "/category/gutenberg/",
-          "title": "Gutenberg Elements Showcase \u2014 Every Block Styled",
-          "excerpt": "Welcome to the Gutenberg element showcase \u2014 every block on this page is styled by the theme\u2019s own CSS (zero\u2026",
+          "title": "Gutenberg Elements Showcase: Every Block Styled",
+          "excerpt": "Welcome to the Gutenberg element showcase. Every block on this page is styled by the theme\u2019s own CSS (zero\u2026",
           "badge": "Gutenberg",
           "img": "/wp-content/uploads/2026/07/circuit-board-300x200.jpg",
           "srcset": "/wp-content/uploads/2026/07/circuit-board-300x200.jpg 300w, /wp-content/uploads/2026/07/circuit-board-1024x683.jpg 1024w, /wp-content/uploads/2026/07/circuit-board-768x512.jpg 768w, /wp-content/uploads/2026/07/circuit-board-1013x675.jpg 1013w, /wp-content/uploads/2026/07/circuit-board.jpg 1200w",

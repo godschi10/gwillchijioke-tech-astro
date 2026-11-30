@@ -36,6 +36,10 @@ for (const file of dataFiles) {
     failures++;
     console.error(`OLD_ORIGIN_FAIL ${path.relative(root, file)}: old CMS origin remains in content`);
   }
+  if (file.endsWith(`${path.sep}home.json`) && (raw.includes('\\u2014') || raw.includes('\u2014'))) {
+    failures++;
+    console.error(`EM_DASH_FAIL ${path.relative(root, file)}: homepage copy contains an em dash`);
+  }
 }
 
 for (const dir of ['posts', 'tools']) {
