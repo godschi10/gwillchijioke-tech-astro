@@ -18,6 +18,7 @@ The site has one deliberately narrow dynamic surface: public comments and reacti
 
 ## Ownership boundary
 
+- **Captured content uses `src/lib/routes.ts` + Zod schemas, not Astro content collections.** That is deliberate for this byte-captured port; the route loader is the content layer and must stay the only entry point for posts, pages, taxonomies, pagination and tools.
 - **Build-time content is a frozen capture.** WordPress remains the design source and comment backend, but editing a WordPress post does not update this static site. The content owner must run the capture scripts, review the JSON diff, and deploy.
 - **Comments are runtime data.** Never bake comment counts or threads into HTML; the site would serve stale or private data.
 - **No user-specific data enters shared HTML.** Guest tokens and reaction identity stay in `localStorage`.
