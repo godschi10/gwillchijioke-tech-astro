@@ -1,3 +1,6 @@
+## 0.9.10
+
+- Footer bottom utility links now share a two-column 44px grid on phones, preserving a compact footer while keeping the touch targets clear.
 ## 0.9.9
 
 - Disabled newsletter CTA now reads "Coming soon" with a muted control state; no active-looking dead button.
