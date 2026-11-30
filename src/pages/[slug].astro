@@ -6,6 +6,7 @@ import AdSticky from '../components/AdSticky.astro';
 import CommentSection from '../components/CommentSection.astro';
 import { BASE_NS, absUrl, url } from '../lib/url';
 import { jsonLd, sanitizeHtml } from '../lib/sanitize';
+import { SITE } from '../data/nav';
 import '../styles/share.css';
 
 // getStaticPaths is hoisted OUT of the component scope, so the glob must live inside it.
@@ -52,7 +53,7 @@ const postSchema = {
 ---
 
 <Base
-  title={`${title} - tech.gwillchijioke.com`}
+  title={`${title} - ${SITE.name}`}
   description={description || undefined}
   canonical={canonical || undefined}
   ogImage={ogImage || undefined}

@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import './site-env.mjs';
 
 const root = process.cwd();
 let failures = 0;

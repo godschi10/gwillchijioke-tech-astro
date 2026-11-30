@@ -59,7 +59,7 @@ export const NAV: NavItem[] = [
 ];
 
 export const SITE = {
-  name: 'gwillchijioke',
+  name: 'G-will Chijioke',
   title: 'G-will Chijioke | Android & Web Engineering',
   description:
     'Android tutorials, web development and software guides from G-will Chijioke.',

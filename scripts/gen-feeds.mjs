@@ -2,11 +2,7 @@
 // Generate sitemap.xml + rss.xml from the captured post/page data.
 // Runs as the FIRST step of `npm run build` so the feeds always match the pages built.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-
-const SITE = process.env.SITE_ORIGIN || 'https://godschi10.github.io';
-const BASE = process.env.BASE_PATH || '/gwillchijioke-tech-astro';
-const BASE_NORM = BASE.endsWith('/') ? BASE : BASE + '/';
-const ORIGIN = new URL(BASE_NORM, SITE).href.replace(/\/$/, '');
+import { LIVE_ORIGIN, SITE_NAME } from './site-env.mjs';
 
 const postsDir = 'src/data/posts';
 const posts = readdirSync(postsDir)
@@ -30,7 +26,7 @@ const STATIC_PATHS = [
 ];
 
 const enc = (s) => encodeURI(s);
-const abs = (p) => `${ORIGIN}${p === '/' ? '/' : p}`;
+const abs = (p) => `${LIVE_ORIGIN}${p === '/' ? '/' : p}`;
 
 // ── sitemap ────────────────────────────────────────────────────────────────
 const urls = [
@@ -60,7 +56,7 @@ const items = posts
 const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
   <channel>
-    <title>tech.gwillchijioke.com</title>
+    <title>${esc(SITE_NAME)}</title>
     <link>${abs('/')}</link>
     <description>Android tutorials and web engineering, tested first.</description>
 ${items}
@@ -68,7 +64,10 @@ ${items}
 </rss>
 `;
 
+const robots = `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`;
+
 mkdirSync('public', { recursive: true });
 writeFileSync('public/sitemap.xml', sitemap);
 writeFileSync('public/rss.xml', rss);
-console.log(`feeds: sitemap ${posts.length + STATIC_PATHS.length} urls, rss ${Math.min(posts.length, 30)} items -> ${ORIGIN}`);
+writeFileSync('public/robots.txt', robots);
+console.log(`feeds: sitemap ${posts.length + STATIC_PATHS.length} urls, rss ${Math.min(posts.length, 30)} items -> ${LIVE_ORIGIN}`);

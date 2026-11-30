@@ -1,12 +1,12 @@
 {
   "hero": [
     {
-      "href": "https://gwillchijioke.qzz.io/gutenberg-elements-showcase/",
+      "href": "/gutenberg-elements-showcase/",
       "title": "Gutenberg Elements Showcase \u2014 Every Block Styled",
       "deck": "Welcome to the Gutenberg element showcase \u2014 every block on this page is styled by the\u2026",
       "cat": "Gutenberg",
-      "catHref": "https://gwillchijioke.qzz.io/category/gutenberg/",
-      "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-1024x683.jpg",
+      "catHref": "/category/gutenberg/",
+      "img": "/wp-content/uploads/2026/07/circuit-board-1024x683.jpg",
       "style": "--c:#2dd4bf;--c-dim:rgba(45,212,191,.10);--c-border:rgba(45,212,191,.22);--c-grad:rgba(45,212,191,.16)",
       "author": "G-will Chijioke",
       "read": "2 min read",
@@ -14,12 +14,12 @@
       "dateText": "August 1, 2026"
     },
     {
-      "href": "https://gwillchijioke.qzz.io/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
+      "href": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
       "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
       "deck": "Cloudflare's REST endpoint isn't OpenAI-compatible \u2014 here's a 50-line bridge worker that translates Hermes' chat completions\u2026",
       "cat": "Web-Dev",
-      "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
-      "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg",
+      "catHref": "/category/web-dev/",
+      "img": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg",
       "style": "--c:#9f7aea;--c-dim:rgba(159,122,234,.10);--c-border:rgba(159,122,234,.22);--c-grad:rgba(159,122,234,.16)",
       "author": "G-will Chijioke",
       "read": "6 min read",
@@ -27,12 +27,12 @@
       "dateText": "August 10, 2026"
     },
     {
-      "href": "https://gwillchijioke.qzz.io/image-showcase-testing-images-galleries-and-lightbox-%f0%9f%93%b8/",
+      "href": "/image-showcase-testing-images-galleries-and-lightbox-%f0%9f%93%b8/",
       "title": "Image Showcase: Testing Images, Galleries and Lightbox \ud83d\udcf8",
       "deck": "Images make technical content easier to follow. Here\u2019s how different image layouts look on this theme\u2026",
       "cat": "Android Tutorials",
-      "catHref": "https://gwillchijioke.qzz.io/category/android/android-tutorials/",
-      "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg",
+      "catHref": "/category/android/android-tutorials/",
+      "img": "/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg",
       "style": "--c:#4ade80;--c-dim:rgba(74,222,128,.10);--c-border:rgba(74,222,128,.22);--c-grad:rgba(74,222,128,.16)",
       "author": "G-will Chijioke",
       "read": "2 min read",
@@ -40,12 +40,12 @@
       "dateText": "July 30, 2026"
     },
     {
-      "href": "https://gwillchijioke.qzz.io/redis-object-caching-cheap-vps/",
+      "href": "/redis-object-caching-cheap-vps/",
       "title": "Redis object caching on a cheap VPS",
       "deck": "Settings that hold under load \u2013 the exact Redis config running on this site. Object caching\u2026",
       "cat": "Software",
-      "catHref": "https://gwillchijioke.qzz.io/category/software/",
-      "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg",
+      "catHref": "/category/software/",
+      "img": "/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg",
       "style": "--c:#22d3ee;--c-dim:rgba(34,211,238,.10);--c-border:rgba(34,211,238,.22);--c-grad:rgba(34,211,238,.16)",
       "author": "G-will Chijioke",
       "read": "1 min read",
@@ -58,18 +58,18 @@
       "label": ">_ /web-dev",
       "style": "--c:#9f7aea;--c-dim:rgba(159,122,234,.10);--c-border:rgba(159,122,234,.22);--c-grad:rgba(159,122,234,.16)",
       "viewAll": {
-        "href": "https://gwillchijioke.qzz.io/category/web-dev/",
+        "href": "/category/web-dev/",
         "label": "View all \u2192"
       },
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
+          "catHref": "/category/web-dev/",
           "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
           "excerpt": "Cloudflare's REST endpoint isn't OpenAI-compatible \u2014 here's a 50-line bridge worker that translates Hermes' chat completions into env.AI.run() calls. Full\u2026",
           "badge": "Web-Dev",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg 1200w",
           "mediaClass": "cat-tint card-media-relative has-img",
           "lead": true,
           "style": "--c:#9f7aea;--c-dim:rgba(159,122,234,.10);--c-border:rgba(159,122,234,.22);--c-grad:rgba(159,122,234,.16)",
@@ -79,13 +79,13 @@
           "dateText": "August 10, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/kotlin-coroutines-from-beginner-to-production-%f0%9f%8c%90/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/kotlin-coroutines-from-beginner-to-production-%f0%9f%8c%90/",
+          "catHref": "/category/web-dev/",
           "title": "Kotlin Coroutines: From Beginner to Production \ud83c\udf10",
           "excerpt": "",
           "badge": "Web-Dev",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-kotlin-coroutines-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-kotlin-coroutines-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-kotlin-coroutines-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-kotlin-coroutines-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-kotlin-coroutines.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-kotlin-coroutines-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-kotlin-coroutines-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-kotlin-coroutines-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-kotlin-coroutines-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-kotlin-coroutines.jpg 1200w",
           "mediaClass": "cat-tint",
           "lead": false,
           "style": "--c:#9f7aea;--c-dim:rgba(159,122,234,.10);--c-border:rgba(159,122,234,.22);--c-grad:rgba(159,122,234,.16)",
@@ -95,8 +95,8 @@
           "dateText": "July 21, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/understanding-androids-new-storage-access-framework-%f0%9f%8e%a8/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/understanding-androids-new-storage-access-framework-%f0%9f%8e%a8/",
+          "catHref": "/category/web-dev/",
           "title": "Understanding Android\u2019s New Storage Access Framework \ud83c\udfa8",
           "excerpt": "",
           "badge": "Web-Dev",
@@ -111,8 +111,8 @@
           "dateText": "June 30, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/material-you-dynamic-themes-deep-dive-%f0%9f%93%a6/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/material-you-dynamic-themes-deep-dive-%f0%9f%93%a6/",
+          "catHref": "/category/web-dev/",
           "title": "Material You Dynamic Themes Deep Dive \ud83d\udce6",
           "excerpt": "",
           "badge": "Web-Dev",
@@ -127,8 +127,8 @@
           "dateText": "June 9, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/the-complete-guide-to-webgpu-in-2026-%f0%9f%93%8a/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/the-complete-guide-to-webgpu-in-2026-%f0%9f%93%8a/",
+          "catHref": "/category/web-dev/",
           "title": "The Complete Guide to WebGPU in 2026 \ud83d\udcca",
           "excerpt": "",
           "badge": "Web-Dev",
@@ -149,18 +149,18 @@
       "label": ">_ /software",
       "style": "--c:#22d3ee;--c-dim:rgba(34,211,238,.10);--c-border:rgba(34,211,238,.22);--c-grad:rgba(34,211,238,.16)",
       "viewAll": {
-        "href": "https://gwillchijioke.qzz.io/category/software/",
+        "href": "/category/software/",
         "label": "View all \u2192"
       },
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/redis-object-caching-cheap-vps/",
-          "catHref": "https://gwillchijioke.qzz.io/category/software/",
+          "href": "/redis-object-caching-cheap-vps/",
+          "catHref": "/category/software/",
           "title": "Redis object caching on a cheap VPS",
           "excerpt": "Settings that hold under load \u2013 the exact Redis config running on this site. Object caching turned a 2 VPS\u2026",
           "badge": "Software",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-redis-vps-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-redis-vps.jpg 1200w",
           "mediaClass": "cat-tint card-media-relative has-img",
           "lead": true,
           "style": "--c:#22d3ee;--c-dim:rgba(34,211,238,.10);--c-border:rgba(34,211,238,.22);--c-grad:rgba(34,211,238,.16)",
@@ -170,8 +170,8 @@
           "dateText": "July 27, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/jetpack-compose-vs-flutter-a-2026-comparison-%f0%9f%90%a7/",
-          "catHref": "https://gwillchijioke.qzz.io/category/software/",
+          "href": "/jetpack-compose-vs-flutter-a-2026-comparison-%f0%9f%90%a7/",
+          "catHref": "/category/software/",
           "title": "Jetpack Compose vs Flutter: A 2026 Comparison \ud83d\udc27",
           "excerpt": "",
           "badge": "Software",
@@ -186,8 +186,8 @@
           "dateText": "July 16, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/battery-optimization-what-actually-works-in-2026-%f0%9f%90%b3/",
-          "catHref": "https://gwillchijioke.qzz.io/category/software/",
+          "href": "/battery-optimization-what-actually-works-in-2026-%f0%9f%90%b3/",
+          "catHref": "/category/software/",
           "title": "Battery Optimization: What Actually Works in 2026 \ud83d\udc33",
           "excerpt": "",
           "badge": "Software",
@@ -202,8 +202,8 @@
           "dateText": "June 22, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/building-a-modern-rest-api-with-php-8-4-attributes-%f0%9f%93%a1/",
-          "catHref": "https://gwillchijioke.qzz.io/category/software/",
+          "href": "/building-a-modern-rest-api-with-php-8-4-attributes-%f0%9f%93%a1/",
+          "catHref": "/category/software/",
           "title": "Building a Modern REST API With PHP 8.4 Attributes \ud83d\udce1",
           "excerpt": "",
           "badge": "Software",
@@ -218,8 +218,8 @@
           "dateText": "June 1, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/webassembly-when-to-use-it-when-to-skip-it-%f0%9f%97%84%ef%b8%8f/",
-          "catHref": "https://gwillchijioke.qzz.io/category/software/",
+          "href": "/webassembly-when-to-use-it-when-to-skip-it-%f0%9f%97%84%ef%b8%8f/",
+          "catHref": "/category/software/",
           "title": "WebAssembly: When to Use It, When to Skip It \ud83d\uddc4\ufe0f",
           "excerpt": "",
           "badge": "Software",
@@ -240,18 +240,18 @@
       "label": ">_ /android",
       "style": "--c:#00ff91;--c-dim:rgba(0,255,145,.10);--c-border:rgba(0,255,145,.22);--c-grad:rgba(0,255,145,.16)",
       "viewAll": {
-        "href": "https://gwillchijioke.qzz.io/category/android/",
+        "href": "/category/android/",
         "label": "View all \u2192"
       },
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/image-showcase-testing-images-galleries-and-lightbox-%f0%9f%93%b8/",
-          "catHref": "https://gwillchijioke.qzz.io/category/android/",
+          "href": "/image-showcase-testing-images-galleries-and-lightbox-%f0%9f%93%b8/",
+          "catHref": "/category/android/",
           "title": "Image Showcase: Testing Images, Galleries and Lightbox \ud83d\udcf8",
           "excerpt": "Images make technical content easier to follow. Here\u2019s how different image layouts look on this theme \u2014 single images, full-width,\u2026",
           "badge": "Android",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-redis-vps.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-redis-vps-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-redis-vps-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-redis-vps-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-redis-vps.jpg 1200w",
           "mediaClass": "cat-tint card-media-relative has-img",
           "lead": true,
           "style": "--c:#00ff91;--c-dim:rgba(0,255,145,.10);--c-border:rgba(0,255,145,.22);--c-grad:rgba(0,255,145,.16)",
@@ -261,13 +261,13 @@
           "dateText": "July 30, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/why-android-16s-private-space-changes-everything-%f0%9f%93%b1/",
-          "catHref": "https://gwillchijioke.qzz.io/category/android/",
+          "href": "/why-android-16s-private-space-changes-everything-%f0%9f%93%b1/",
+          "catHref": "/category/android/",
           "title": "Why Android 16\u2019s Private Space Changes Everything \ud83d\udcf1",
           "excerpt": "",
           "badge": "Android",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-android-private-space-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-android-private-space-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-android-private-space-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-android-private-space-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-android-private-space.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-android-private-space-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-android-private-space-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-android-private-space-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-android-private-space-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-android-private-space.jpg 1200w",
           "mediaClass": "cat-tint",
           "lead": false,
           "style": "--c:#00ff91;--c-dim:rgba(0,255,145,.10);--c-border:rgba(0,255,145,.22);--c-grad:rgba(0,255,145,.16)",
@@ -277,8 +277,8 @@
           "dateText": "July 28, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/turning-off-5g-standalone/",
-          "catHref": "https://gwillchijioke.qzz.io/category/android/",
+          "href": "/turning-off-5g-standalone/",
+          "catHref": "/category/android/",
           "title": "Turning off 5G standalone fixed my signal drops",
           "excerpt": "",
           "badge": "Android",
@@ -293,8 +293,8 @@
           "dateText": "July 27, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/android-15-permission-auto-reset/",
-          "catHref": "https://gwillchijioke.qzz.io/category/android/",
+          "href": "/android-15-permission-auto-reset/",
+          "catHref": "/category/android/",
           "title": "Android 15 permission auto-reset breaking 8 apps",
           "excerpt": "",
           "badge": "Android",
@@ -309,8 +309,8 @@
           "dateText": "July 27, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/how-i-cut-my-android-app-apk-size-by-60-%e2%9a%a1/",
-          "catHref": "https://gwillchijioke.qzz.io/category/android/",
+          "href": "/how-i-cut-my-android-app-apk-size-by-60-%e2%9a%a1/",
+          "catHref": "/category/android/",
           "title": "How I Cut My Android App APK Size by 60% \u26a1",
           "excerpt": "",
           "badge": "Android",
@@ -331,18 +331,18 @@
       "label": ">_ /gutenberg",
       "style": "--c:#2dd4bf;--c-dim:rgba(45,212,191,.10);--c-border:rgba(45,212,191,.22);--c-grad:rgba(45,212,191,.16)",
       "viewAll": {
-        "href": "https://gwillchijioke.qzz.io/category/gutenberg/",
+        "href": "/category/gutenberg/",
         "label": "View all \u2192"
       },
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/gutenberg-elements-showcase/",
-          "catHref": "https://gwillchijioke.qzz.io/category/gutenberg/",
+          "href": "/gutenberg-elements-showcase/",
+          "catHref": "/category/gutenberg/",
           "title": "Gutenberg Elements Showcase \u2014 Every Block Styled",
           "excerpt": "Welcome to the Gutenberg element showcase \u2014 every block on this page is styled by the theme\u2019s own CSS (zero\u2026",
           "badge": "Gutenberg",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-300x200.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-300x200.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-1024x683.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-768x512.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board-1013x675.jpg 1013w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/circuit-board.jpg 1200w",
+          "img": "/wp-content/uploads/2026/07/circuit-board-300x200.jpg",
+          "srcset": "/wp-content/uploads/2026/07/circuit-board-300x200.jpg 300w, /wp-content/uploads/2026/07/circuit-board-1024x683.jpg 1024w, /wp-content/uploads/2026/07/circuit-board-768x512.jpg 768w, /wp-content/uploads/2026/07/circuit-board-1013x675.jpg 1013w, /wp-content/uploads/2026/07/circuit-board.jpg 1200w",
           "mediaClass": "cat-tint card-media-relative has-img",
           "lead": true,
           "style": "--c:#2dd4bf;--c-dim:rgba(45,212,191,.10);--c-border:rgba(45,212,191,.22);--c-grad:rgba(45,212,191,.16)",
@@ -358,18 +358,18 @@
       "label": ">_ /ai",
       "style": "--c:#34d399;--c-dim:rgba(52,211,153,.10);--c-border:rgba(52,211,153,.22);--c-grad:rgba(52,211,153,.16)",
       "viewAll": {
-        "href": "https://gwillchijioke.qzz.io/category/ai/",
+        "href": "/category/ai/",
         "label": "View all \u2192"
       },
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/ai-post-1/",
-          "catHref": "https://gwillchijioke.qzz.io/category/ai/",
+          "href": "/ai-post-1/",
+          "catHref": "/category/ai/",
           "title": "AI Post 1",
           "excerpt": "proot-distro login debianYour skills seems to be bloated and it\u2019s eating up context window real fast, any bloats that needs\u2026",
           "badge": "AI",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-300x200.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-300x200.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-1024x683.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-768x512.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-1013x675.jpg 1013w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor.jpg 1200w",
+          "img": "/wp-content/uploads/2026/07/code-editor-300x200.jpg",
+          "srcset": "/wp-content/uploads/2026/07/code-editor-300x200.jpg 300w, /wp-content/uploads/2026/07/code-editor-1024x683.jpg 1024w, /wp-content/uploads/2026/07/code-editor-768x512.jpg 768w, /wp-content/uploads/2026/07/code-editor-1013x675.jpg 1013w, /wp-content/uploads/2026/07/code-editor.jpg 1200w",
           "mediaClass": "cat-tint card-media-relative has-img",
           "lead": true,
           "style": "--c:#34d399;--c-dim:rgba(52,211,153,.10);--c-border:rgba(52,211,153,.22);--c-grad:rgba(52,211,153,.16)",
@@ -387,7 +387,7 @@
       "viewAll": null,
       "cards": [
         {
-          "href": "https://gwillchijioke.qzz.io/deepseek-harness/",
+          "href": "/deepseek-harness/",
           "catHref": "",
           "title": "Deepseek Harness",
           "excerpt": "",
@@ -403,13 +403,13 @@
           "dateText": "August 27, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/ai-post-1/",
-          "catHref": "https://gwillchijioke.qzz.io/category/ai/",
+          "href": "/ai-post-1/",
+          "catHref": "/category/ai/",
           "title": "AI Post 1",
           "excerpt": "",
           "badge": "AI",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-300x200.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-300x200.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-1024x683.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-768x512.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor-1013x675.jpg 1013w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/07/code-editor.jpg 1200w",
+          "img": "/wp-content/uploads/2026/07/code-editor-300x200.jpg",
+          "srcset": "/wp-content/uploads/2026/07/code-editor-300x200.jpg 300w, /wp-content/uploads/2026/07/code-editor-1024x683.jpg 1024w, /wp-content/uploads/2026/07/code-editor-768x512.jpg 768w, /wp-content/uploads/2026/07/code-editor-1013x675.jpg 1013w, /wp-content/uploads/2026/07/code-editor.jpg 1200w",
           "mediaClass": "cat-tint has-img",
           "lead": false,
           "style": "--c:#34d399;--c-dim:rgba(52,211,153,.10);--c-border:rgba(52,211,153,.22);--c-grad:rgba(52,211,153,.16)",
@@ -419,13 +419,13 @@
           "dateText": "August 24, 2026"
         },
         {
-          "href": "https://gwillchijioke.qzz.io/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
-          "catHref": "https://gwillchijioke.qzz.io/category/web-dev/",
+          "href": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
+          "catHref": "/category/web-dev/",
           "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
           "excerpt": "",
           "badge": "Web-Dev",
-          "img": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg",
-          "srcset": "https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg 300w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg 1024w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-768x432.jpg 768w, https://gwillchijioke.qzz.io/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg 1200w",
+          "img": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg",
+          "srcset": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-300x169.jpg 300w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-1024x576.jpg 1024w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai-768x432.jpg 768w, /wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg 1200w",
           "mediaClass": "cat-tint has-img",
           "lead": false,
           "style": "--c:#9f7aea;--c-dim:rgba(159,122,234,.10);--c-border:rgba(159,122,234,.22);--c-grad:rgba(159,122,234,.16)",

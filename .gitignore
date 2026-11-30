@@ -11,3 +11,4 @@ __pycache__/
 public/rss.xml
 public/sitemap.xml
 public/search-index.json
+public/robots.txt

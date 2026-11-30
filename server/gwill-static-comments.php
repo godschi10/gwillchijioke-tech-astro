@@ -15,13 +15,27 @@ if ( ! defined( 'ABSPATH' ) ) {
  * comment backend. Only these origins may call the endpoint.
  */
 function gwill_static_comment_allowed_origins(): array {
-	return array(
+	$origins = array(
 		'https://godschi10.github.io',
 		'https://gwillchijioke.qzz.io',
 		'https://www.gwillchijioke.qzz.io',
+		'https://tech.gwillchijioke.com',
 		'http://127.0.0.1:8099',
 		'http://localhost:8099',
 	);
+
+	// A new Pages preview or custom domain can be added without editing PHP.
+	$extra = getenv( 'GWILL_COMMENTS_ALLOWED_ORIGINS' );
+	if ( is_string( $extra ) && '' !== trim( $extra ) ) {
+		foreach ( preg_split( '/\s*,\s*/', trim( $extra ) ) as $origin ) {
+			$origin = rtrim( $origin, '/' );
+			if ( filter_var( $origin, FILTER_VALIDATE_URL ) ) {
+				$origins[] = $origin;
+			}
+		}
+	}
+
+	return array_values( array_unique( $origins ) );
 }
 
 function gwill_static_comment_cors(): void {

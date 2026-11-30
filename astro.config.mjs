@@ -1,18 +1,14 @@
 // Astro config — GWill Tech (static port of the gwill-tech-theme WordPress theme)
 //
-// Hosting: GitHub Pages project site during production, i.e.
-//   https://godschi10.github.io/gwillchijioke-tech-astro/
-// so the build runs under BASE_PATH. At cutover to the real domain:
-//   SITE_ORIGIN=https://gwillchijioke.qzz.io BASE_PATH=/ npm run build
-// Every internal link goes through src/lib/url.ts so the base is never hardcoded.
+// Hosting defaults to the GitHub Pages project site. Any other host or custom
+// domain is configured with SITE_ORIGIN and BASE_PATH; BASE_PATH=/ is valid for
+// a root domain. See README for the full environment contract.
 import { defineConfig } from 'astro/config';
-
-const SITE = process.env.SITE_ORIGIN || 'https://godschi10.github.io';
-const BASE = process.env.BASE_PATH || '/gwillchijioke-tech-astro';
+import { BASE_PATH, SITE_ORIGIN } from './scripts/site-env.mjs';
 
 export default defineConfig({
-  site: SITE,
-  base: BASE,
+  site: SITE_ORIGIN,
+  base: BASE_PATH,
   trailingSlash: 'always',
   build: { assetsInlineLimit: 4096 },
   compressHTML: true

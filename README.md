@@ -12,15 +12,42 @@ This is the static build of my tech site on GitHub Pages. WordPress is still the
 - Comments read/write through the live WordPress REST API; WordPress remains the moderation backend
 - PWA manifest + service worker for installability and an offline shell
 
+## Requirements
+
+- Node.js **22.23.4 or newer** (Astro 7 requires it)
+- npm
+- Python **3.10 or newer** for the two build-time scripts
+
 ## Commands
 
 ```bash
-npm install
+npm ci
 npm run build      # redact secrets, generate feeds/search index, build Astro
 npm run preview
 ```
 
-The build redacts secrets, writes the sitemap/RSS/search index, runs Astro, then optimizes the output.
+The build redacts secrets, writes the sitemap/RSS/search index/robots file, runs Astro, then optimizes the output.
+
+## Environment
+
+The build defaults to the current GitHub Pages project. For any other host or a custom domain, export the values before building. They are public URLs, not secrets.
+
+```bash
+export SITE_ORIGIN=https://example.com
+export BASE_PATH=/                    # root domain
+# export BASE_PATH=/blog/             # subdirectory deployment
+export PUBLIC_COMMENTS_ORIGIN=https://comments.example.com
+export PUBLIC_CMS_ORIGIN=https://cms.example.com
+export SITE_NAME="G-will Chijioke"
+npm run build
+```
+
+`SITE_ORIGIN` must be an origin with no path. `BASE_PATH=/` is supported and tested. `.env.example` lists the same values; the build scripts read exported environment variables, not `.env` automatically.
+
+`PUBLIC_COMMENTS_ORIGIN` is the WordPress API origin used by the comments client and CSP. `PUBLIC_CMS_ORIGIN` is the origin stripped from captured media URLs. Changing either does not require editing generated HTML.
+
+The Comments bridge also accepts additional CORS origins through the `GWILL_COMMENTS_ALLOWED_ORIGINS` environment variable as a comma-separated list.
+
 
 ## Structure
 

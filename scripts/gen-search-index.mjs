@@ -7,11 +7,7 @@
  * base-aware so the same file works on localhost and GitHub Pages.
  */
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-
-const SITE = process.env.SITE_ORIGIN || 'https://godschi10.github.io';
-const BASE_RAW = process.env.BASE_PATH || '/gwillchijioke-tech-astro';
-const BASE = '/' + BASE_RAW.replace(/^\/|\/$/g, '') + '/';
-const ORIGIN = new URL(BASE, SITE).href.replace(/\/$/, '');
+import { BASE_PATH, LIVE_ORIGIN, SITE_ORIGIN } from './site-env.mjs';
 
 const decode = (s = '') =>
   String(s)
@@ -36,8 +32,8 @@ const list = (dir) => readdirSync(dir).filter((f) => f.endsWith('.json')).map((f
 const strip = (html = '') => decode(html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' '));
 const pathFromCanonical = (canonical) => {
   try {
-    const p = new URL(canonical).pathname.replace(/\/?$/, '/');
-    return `${BASE}${p.replace(/^\//, '')}`;
+    const p = new URL(canonical, SITE_ORIGIN).pathname.replace(/\/?$/, '/');
+    return `${BASE_PATH}${p.replace(/^\/+/, '')}`;
   } catch {
     return null;
   }
@@ -57,7 +53,7 @@ const posts = list('src/data/posts')
   return {
     id: `post:${p.slug}`,
     title: decode(p.title),
-    url: `${BASE}${p.slug.replace(/^\//, '')}/`,
+    url: `${BASE_PATH}${p.slug.replace(/^\//, '')}/`,
     excerpt: decode(p.description || strip(p.fragments?.body || '').slice(0, 180)),
     text: bodyText,
     cat: badge ? decode(badge[1]) : 'Article',
@@ -91,7 +87,7 @@ const pages = list('src/data/pages')
 const tools = list('src/data/tools').map((t) => ({
   id: `tool:${t.slug}`,
   title: decode(t.title || t.slug),
-  url: `${BASE}tools/${t.slug}/`,
+  url: `${BASE_PATH}tools/${t.slug}/`,
   excerpt: decode(t.description || ''),
   text: strip(t.body || '').slice(0, 4000),
   cat: 'Tool',
@@ -111,4 +107,4 @@ const index = [...posts, ...pages, ...tools]
 
 mkdirSync('public', { recursive: true });
 writeFileSync('public/search-index.json', JSON.stringify(index));
-console.log(`search index: ${index.length} items (${posts.length} posts, ${pages.length} pages, ${tools.length} tools) -> ${ORIGIN}/search-index.json`);
+console.log(`search index: ${index.length} items (${posts.length} posts, ${pages.length} pages, ${tools.length} tools) -> ${LIVE_ORIGIN}/search-index.json`);

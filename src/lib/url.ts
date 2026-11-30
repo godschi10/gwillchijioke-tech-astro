@@ -13,5 +13,6 @@ export function url(path: string): string {
 /** Absolute URL for canonical / og:image / sitemap. */
 export function absUrl(path: string, site: URL | undefined): string {
   if (/^[a-z]+:\/\//i.test(path)) return path;
-  return new URL(url(path), site ?? 'https://godschi10.github.io').href;
+  if (!site) throw new Error('Astro.site is required; configure SITE_ORIGIN before building.');
+  return new URL(url(path), site).href;
 }

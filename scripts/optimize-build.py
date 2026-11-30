@@ -5,15 +5,26 @@ import html as htmlmod
 import os
 import re
 import sys
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape as xml_escape
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
-BASE = os.environ.get('BASE_PATH', '/gwillchijioke-tech-astro')
-SITE_ORIGIN = os.environ.get('SITE_ORIGIN', 'https://godschi10.github.io')
-LIVE_ORIGIN = SITE_ORIGIN.rstrip('/') + (BASE if BASE.startswith('/') else '/' + BASE)
-LIVE_ORIGIN = LIVE_ORIGIN.rstrip('/')
+_clean_base = os.environ.get('BASE_PATH', '/gwillchijioke-tech-astro').strip().strip('/')
+BASE = '/' + _clean_base + '/' if _clean_base else '/'
+SITE_ORIGIN = os.environ.get('SITE_ORIGIN', 'https://godschi10.github.io').rstrip('/')
+LIVE_ORIGIN = SITE_ORIGIN + ('' if BASE == '/' else BASE.rstrip('/'))
+COMMENTS_ORIGIN = (
+    os.environ.get('PUBLIC_COMMENTS_ORIGIN')
+    or os.environ.get('COMMENTS_ORIGIN')
+    or 'https://gwillchijioke.qzz.io'
+).rstrip('/')
+CMS_ORIGIN = (
+    os.environ.get('PUBLIC_CMS_ORIGIN')
+    or os.environ.get('CMS_ORIGIN')
+    or 'https://gwillchijioke.qzz.io'
+).rstrip('/')
+SITE_NAME = os.environ.get('SITE_NAME', 'G-will Chijioke')
 IMAGE_EXT = ('.jpg', '.jpeg', '.png')
 TWITTER_SCRIPT = re.compile(
     r'<script\b[^>]*src="https?://(?:platform\.x|platform\.twitter)\.com/widgets\.js"[^>]*>\s*</script>',
@@ -26,12 +37,13 @@ ATTR = re.compile(r'(\b(?:src|srcset)=")([^"]*)(")', re.I)
 def local_webp(url: str):
     """Return the .webp URL when a smaller local variant exists."""
     raw = url.strip()
-    if not raw.startswith(BASE + '/wp-content/uploads/'):
+    prefix = '/wp-content/uploads/' if BASE == '/' else BASE.rstrip('/') + '/wp-content/uploads/'
+    if not raw.startswith(prefix):
         return None
     clean = raw.split('?', 1)[0]
     if clean.lower().endswith('.webp') or not clean.lower().endswith(IMAGE_EXT):
         return None
-    rel = clean[len(BASE) + 1:]
+    rel = clean[len(BASE):].lstrip('/')
     original = DIST / rel
     candidate = DIST / (rel + '.webp')
     if not original.is_file() or not candidate.is_file():
@@ -45,6 +57,11 @@ def rewrite_img(tag: str):
     attrs = {m.group(1).lower().split('=')[0]: (m.group(2), m.group(3)) for m in ATTR.finditer(tag)}
     src = attrs.get('src', ('', ''))[0]
     srcset = attrs.get('srcset', ('', ''))[0]
+    # Captured media uses __SITE_ORIGIN__; localize it before the WebP lookup so
+    # both subdirectory and root deployments can still find the smaller twin.
+    base_root = BASE.rstrip('/')
+    src = src.replace('__SITE_ORIGIN__', base_root)
+    srcset = srcset.replace('__SITE_ORIGIN__', base_root)
     if not src and not srcset:
         return tag
 
@@ -198,8 +215,8 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             tag = unquote(parts[1]).replace('-', ' ').strip()
             page_m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
             suffix = (' - Page ' + page_m.group(1)) if page_m else ''
-            new_title = htmlmod.escape(tag.title() + ' tag archive' + suffix + ' | G-will Chijioke')
-            new_desc = htmlmod.escape('Browse every ' + tag + ' guide on tech.gwillchijioke.com, tested before publishing.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
+            new_title = htmlmod.escape(tag.title() + ' tag archive' + suffix + ' | ' + SITE_NAME)
+            new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ', tested before publishing.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
             html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
         PAGE_DESCRIPTIONS = {
@@ -244,22 +261,47 @@ def fix_avatar_alt(html: str) -> str:
 
 
 def rewrite_old_origin(html: str) -> str:
-    html = html.replace('https://gwillchijioke.qzz.io', LIVE_ORIGIN)
-    # The comments client still talks to WordPress. Keep its configured API
-    # origin on qzz.io after the general old-host rewrite above.
+    # Captured content now carries deployment tokens instead of the old CMS host.
+    html = html.replace('__SITE_ORIGIN_ENCODED__', quote(LIVE_ORIGIN, safe=''))
+    html = html.replace('__SITE_ORIGIN__', LIVE_ORIGIN)
+    # Comments stay on their configured origin even when the site moves. Protect
+    # the inline API config and the CSP block before rewriting old content URLs.
     html = re.sub(
         r'(const\s+apiOrigin\s*=\s*)"[^"]*"',
-        r'\1"https://gwillchijioke.qzz.io"',
+        r'\1"__COMMENTS_ORIGIN__"',
         html,
     )
-    # The CSP must keep the WordPress REST origin; the general old-host rewrite
-    # would otherwise point connect-src/form-action at the static Pages host.
     html = re.sub(
-        r'<meta http-equiv="Content-Security-Policy"[^>]*>',
-        lambda m: m.group(0).replace(LIVE_ORIGIN, 'https://gwillchijioke.qzz.io'),
+        r'(<meta\s+http-equiv="Content-Security-Policy"[^>]*>)',
+        lambda m: m.group(1).replace(COMMENTS_ORIGIN, '__COMMENTS_ORIGIN__'),
         html,
+        flags=re.I,
     )
+    old_origins = {
+        CMS_ORIGIN,
+        'https://gwillchijioke.qzz.io',
+        'https://www.gwillchijioke.qzz.io',
+    }
+    for old in old_origins:
+        if not old:
+            continue
+        html = html.replace(old, LIVE_ORIGIN)
+        html = html.replace(quote(old, safe=''), quote(LIVE_ORIGIN, safe=''))
+    html = html.replace('__COMMENTS_ORIGIN__', COMMENTS_ORIGIN)
     return html
+
+
+def write_headers():
+    """Substitute deployment values into the edge header template."""
+    path = DIST / '_headers'
+    if not path.is_file():
+        return
+    text = path.read_text(encoding='utf-8', errors='surrogateescape')
+    path.write_text(
+        text.replace('__COMMENTS_ORIGIN__', COMMENTS_ORIGIN),
+        encoding='utf-8',
+        errors='surrogateescape',
+    )
 
 
 def write_sitemap():
@@ -310,6 +352,7 @@ def main():
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')
         pages += 1
     write_sitemap()
+    write_headers()
     print(f'optimize-build: {pages} pages, {rewritten} image tags optimized, {twitter_removed} eager X widget(s) removed')
     return 0
 

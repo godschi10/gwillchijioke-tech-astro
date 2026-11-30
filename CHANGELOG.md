@@ -1,3 +1,12 @@
+## 0.9.4
+
+- Portable deployment config: `SITE_ORIGIN`, `BASE_PATH`, `PUBLIC_COMMENTS_ORIGIN`, `PUBLIC_CMS_ORIGIN` and `SITE_NAME` now flow through Astro, feeds, search, optimization and edge headers.
+- Fixed `BASE_PATH=/` root-domain builds. The search index no longer produces a protocol-relative base, and WebP optimization works at root.
+- Captured content now uses deployment tokens instead of absolute qzz URLs; generated links, media, share URLs and JSON-LD resolve to the active site.
+- Comments API origin, CSP and CORS are configurable; the optimizer no longer forces the old qzz origin.
+- Generated `robots.txt`, domain-neutral manifest/RSS/page titles, and Node/Python requirements documented.
+- Service worker v55.
+
 ## 0.9.3
 
 - Fixed the HTML sanitizer stripping SVG geometry and casing. `viewBox`, `preserveAspectRatio`, line coordinates, circle radii and rect dimensions are now preserved.

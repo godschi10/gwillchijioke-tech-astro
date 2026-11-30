@@ -1,8 +1,11 @@
 {
   "name": "gwill-tech-astro",
   "type": "module",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "private": true,
+  "engines": {
+    "node": ">=22.23.4"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "python3 scripts/redact-secrets.py && node scripts/gen-feeds.mjs && node scripts/gen-search-index.mjs && astro build && python3 scripts/optimize-build.py && node scripts/minify-js.mjs",

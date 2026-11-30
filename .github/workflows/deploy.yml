@@ -17,6 +17,12 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://godschi10.github.io' }}
+      BASE_PATH: ${{ vars.BASE_PATH || '/gwillchijioke-tech-astro' }}
+      PUBLIC_COMMENTS_ORIGIN: ${{ vars.PUBLIC_COMMENTS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
+      PUBLIC_CMS_ORIGIN: ${{ vars.PUBLIC_CMS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
+      SITE_NAME: ${{ vars.SITE_NAME || 'G-will Chijioke' }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
