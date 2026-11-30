@@ -1247,3 +1247,13 @@
 .comment.is-reply .comment-avatar-fallback {
   font-size: 10px;
 }
+
+/* Mobile touch floor: comment search and every comment action must be
+   reachable with a 44px target on phones and coarse-pointer tablets. */
+@media (max-width: 1023px), (max-width: 1024px) and (hover: none) {
+  .comments-close { min-height: 44px }
+  .comments-sort button { min-height: 44px; min-width: 44px }
+  .comments-search input { min-height: 44px; font-size: 16px }
+  .react-summary { min-height: 44px }
+  .comment-reply-link { min-height: 44px; padding: 8px 0 }
+}

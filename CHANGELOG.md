@@ -1,3 +1,10 @@
+## 0.9.11
+
+- Responsive audit fixes: 1024px coarse-pointer tablets now get the mobile drawer and split-tap submenus instead of the desktop hover nav.
+- Raised the brand link, category/tag badges, footer utility links, comment close/sort/reaction/reply controls and comment search to 44px targets.
+- Comment search is 16px; htaccess tool inputs and textareas are 16px with 12px field labels and 13px descriptions.
+- Added hero `srcset` and card `sizes` so phones download the 300px variant instead of the 1024px master.
+- Card excerpts are 14px on phones; documented the canonical responsive breakpoint contract in `docs/RESPONSIVE-BREAKPOINTS.md`.
 ## 0.9.10
 
 - Footer bottom utility links now share a two-column 44px grid on phones, preserving a compact footer while keeping the touch targets clear.

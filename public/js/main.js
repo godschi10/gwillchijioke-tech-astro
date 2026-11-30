@@ -222,7 +222,9 @@ Table of Contents
 		// need the split-tap accordion here to expand sub-menus.
 		return window.matchMedia( '(max-width: 767px)' ).matches ||
 			( window.matchMedia( '(min-width: 768px) and (max-width: 1023px)' ).matches &&
-			  ! window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches );
+			  ! window.matchMedia( '(hover: hover) and (pointer: fine)' ).matches ) ||
+			( window.matchMedia( '(min-width: 1024px) and (max-width: 1024px)' ).matches &&
+			  window.matchMedia( '(hover: none) and (pointer: coarse)' ).matches );
 	}
 
 	// Open/close a single item, closing siblings for a clean accordion.

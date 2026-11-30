@@ -893,6 +893,13 @@ body .card h3 a:hover { color: var(--c, var(--green)) }
 .badge-cat { background: var(--c-dim); border-color: var(--c-border); color: var(--c) }
 .badge-tag { background: var(--green-dim) !important; border-color: var(--green-border) !important; color: var(--green) !important }
 .filter-pills { gap: 8px; flex-wrap: wrap; display: flex; align-items: center }
+@media (max-width: 1023px), (max-width: 1024px) and (hover: none) {
+  a.badge { min-height: 44px }
+  .footer-bottom a { min-height: 44px; display: inline-flex; align-items: center }
+}
+@media (max-width: 767px) {
+  .card-excerpt { font-size: 14px }
+}
 
 /* ── 9a. Pill filter buttons ───────────────────────────────────────── */
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; min-height: 44px; border-radius: var(--r-pill); border: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--mid); background: var(--surface); transition: all .2s var(--ease-quick); cursor: pointer; white-space: nowrap; font-family: var(--font-mono) }
@@ -1000,7 +1007,7 @@ select:-webkit-autofill {
 @media (max-width: 767px) { .header-actions .gwill-bell { display: none } }
 
 /* ── 11a. Logo - Brand Spec ────────────────────────────────────────── */
-.logo { display: flex; align-items: center; font-family: var(--font-mono); font-weight: 800; font-size: 17px; text-decoration: none }
+.logo { display: flex; align-items: center; min-height: 44px; font-family: var(--font-mono); font-weight: 800; font-size: 17px; text-decoration: none }
 .logo .prompt { color: var(--green); text-shadow: 0 0 12px rgba(0, 255, 145, 0.5), 0 0 32px rgba(0, 255, 145, 0.2); transition: text-shadow 0.15s }
 @media (hover: hover) { .logo:hover .prompt { text-shadow: 0 0 16px rgba(0, 255, 145, 0.7), 0 0 40px rgba(0, 255, 145, 0.3) } }
 .logo .gap { display: inline-block; width: 0.4em; }
@@ -1173,6 +1180,16 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
   .site-nav { gap: 24px }
   .site-nav a { font-size: 12px }
   .hamburger { display: none }
+}
+/* 1024px touch tablets sit exactly above the drawer breakpoint. Keep the
+   desktop nav only for fine pointers; coarse pointers get the same drawer
+   and split-tap submenu as 768-1023px tablets. */
+@media (min-width: 1024px) and (max-width: 1024px) and (hover: none) and (pointer: coarse) {
+  .header-row { min-height: 56px; border-bottom: none; padding: 6px var(--sp-5) }
+  .header-row-2, .site-nav { display: none }
+  .hamburger { display: flex }
+  .logo { font-size: 15px }
+  .search-dropdown { top: 60px; width: min(480px, calc(100% - 24px)) }
 }
 
 /* ==========================================================================
