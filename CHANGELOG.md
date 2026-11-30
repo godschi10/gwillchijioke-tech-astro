@@ -1,3 +1,9 @@
+## 0.9.3
+
+- Fixed the HTML sanitizer stripping SVG geometry and casing. `viewBox`, `preserveAspectRatio`, line coordinates, circle radii and rect dimensions are now preserved.
+- Restores the mobile Menu hamburger, footer social icons, post share icons, author-box icons and every other sanitized SVG on the site.
+- Service worker v54.
+
 ## 0.9.2
 
 - Optional native X post now uses X's official widget renderer on demand. It calculates its own iframe height and keeps its dark theme, so no white band or dead space remains below the tweet.

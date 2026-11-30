@@ -11,7 +11,8 @@ const ALLOWED_TAGS = [
   'span', 'strong', 'sub', 'summary', 'sup', 'table', 'tbody', 'td', 'template',
   'textarea', 'tfoot', 'th', 'thead', 'time', 'tr', 'track', 'u', 'ul', 'var',
   'video', 'wbr', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon',
-  'g', 'defs', 'use', 'symbol',
+  'ellipse', 'g', 'defs', 'use', 'symbol', 'clippath', 'mask',
+  'lineargradient', 'radialgradient', 'stop',
 ];
 
 const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
@@ -30,9 +31,23 @@ const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
   input: ['type', 'name', 'placeholder', 'value', 'required', 'maxlength', 'autocomplete', 'id', 'class', 'aria-label'],
   button: ['type', 'class', 'aria-label', 'disabled', 'aria-expanded', 'aria-controls'],
   template: ['class', 'data-*'],
-  svg: ['viewBox', 'width', 'height', 'fill', 'stroke', 'class', 'aria-hidden', 'focusable', 'xmlns'],
-  path: ['d', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'],
-  use: ['href', 'xlink:href'],
+  svg: ['viewBox', 'preserveAspectRatio', 'version', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'fill-rule', 'clip-rule', 'opacity', 'class', 'aria-hidden', 'focusable', 'xmlns'],
+  path: ['d', 'fill', 'fill-rule', 'clip-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'opacity'],
+  line: ['x1', 'y1', 'x2', 'y2', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity'],
+  circle: ['cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width', 'stroke-opacity', 'opacity'],
+  ellipse: ['cx', 'cy', 'rx', 'ry', 'fill', 'stroke', 'stroke-width', 'stroke-opacity', 'opacity'],
+  rect: ['x', 'y', 'width', 'height', 'rx', 'ry', 'fill', 'stroke', 'stroke-width', 'stroke-opacity', 'opacity', 'class'],
+  polyline: ['points', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'],
+  polygon: ['points', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'],
+  g: ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'transform', 'class'],
+  defs: ['class'],
+  symbol: ['id', 'viewBox', 'preserveAspectRatio', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'class'],
+  use: ['href', 'xlink:href', 'x', 'y', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'class'],
+  clippath: ['id', 'class'],
+  mask: ['id', 'class'],
+  lineargradient: ['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits', 'gradientTransform', 'class'],
+  radialgradient: ['id', 'cx', 'cy', 'r', 'fx', 'fy', 'gradientUnits', 'gradientTransform', 'class'],
+  stop: ['offset', 'stop-color', 'stop-opacity'],
   option: ['value', 'selected'],
 };
 
@@ -61,6 +76,7 @@ export function sanitizeHtml(html: string | null | undefined): string {
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
     allowProtocolRelative: false,
     disallowedTagsMode: 'discard',
+    parser: { lowerCaseAttributeNames: false },
     transformTags: {
       iframe: (tagName, attribs) => {
         if (!allowedIframe(attribs.src || '')) {
