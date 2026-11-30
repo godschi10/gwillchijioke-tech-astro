@@ -1,3 +1,9 @@
+## 0.9.5
+
+- Store each post's WordPress comment ID explicitly in its JSON and prefer that value over scraping the captured `articleClass`.
+- Comments stay attached to the correct thread after a WordPress re-import or content migration.
+- Service worker v56.
+
 ## 0.9.4
 
 - Portable deployment config: `SITE_ORIGIN`, `BASE_PATH`, `PUBLIC_COMMENTS_ORIGIN`, `PUBLIC_CMS_ORIGIN` and `SITE_NAME` now flow through Astro, feeds, search, optimization and edge headers.
