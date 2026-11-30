@@ -19,6 +19,7 @@ Table of Contents
 
 	var STORAGE_KEY = 'cc';
 	var banner = document.getElementById( 'cookie' );
+	var lastFocus = document.activeElement;
 
 	if ( ! banner ) return;
 
@@ -45,6 +46,8 @@ Table of Contents
 	setTimeout( function () {
 		if ( banner ) {
 			banner.classList.add( 'show' );
+			var first = banner.querySelector( 'button' );
+			if ( first && document.activeElement === document.body ) first.focus();
 		}
 	}, 2000 );
 
@@ -61,6 +64,9 @@ Table of Contents
 
 	// ── 2. hideBanner ─────────────────────────────────────────
 	function hideBanner() {
+		if ( banner && banner.contains( document.activeElement ) && lastFocus && lastFocus.focus ) {
+			lastFocus.focus();
+		}
 		if ( banner ) {
 			banner.classList.remove( 'show' );
 			// Belt & braces: hard-hide after the 300ms slide-out so the

@@ -69,8 +69,13 @@ function allowedIframe(src: string): boolean {
   }
 }
 
+const sanitizeCache = new Map<string, string>();
+
 export function sanitizeHtml(html: string | null | undefined): string {
-  return sanitize(String(html || ''), {
+  const input = String(html || '');
+  const cached = sanitizeCache.get(input);
+  if (cached !== undefined) return cached;
+  const output = sanitize(input, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTRIBUTES,
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
@@ -92,11 +97,6 @@ export function sanitizeHtml(html: string | null | undefined): string {
       },
     },
   });
-}
-
-export function jsonLd(value: unknown): string {
-  return JSON.stringify(value)
-    .replace(/</g, '\\u003c')
-    .replace(/>/g, '\\u003e')
-    .replace(/&/g, '\\u0026');
+  if (sanitizeCache.size < 500) sanitizeCache.set(input, output);
+  return output;
 }

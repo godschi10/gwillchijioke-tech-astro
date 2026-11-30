@@ -1,0 +1,50 @@
+---
+// Shared navigation list. The desktop and mobile drawers render the same data
+// with different wrappers; the mobile split-button caret remains an explicit
+// button so the parent link stays keyboard-navigable.
+import { NAV } from '../data/site/nav';
+import { url } from '../lib/url';
+
+interface Props {
+  mode?: 'header' | 'mobile';
+  current?: string;
+}
+const { mode = 'header', current = '' } = Astro.props;
+const isActive = (href: string) => href === '/' ? current === '/' : current.startsWith(href);
+const itemId = (item: any) => String(item.classes.match(/menu-item-(\d+)/)?.[1] ?? 'x');
+---
+
+<ul class={mode === 'header' ? 'site-nav-list' : 'mno-list'}>
+  {
+    NAV.map((item) => (
+      <li class={item.classes}>
+        {mode === 'mobile' && item.children ? (
+          <div class="mno-parent">
+            <a href={url(item.href)} class={`nav-link${isActive(item.href) ? ' active' : ''}`}>{item.label}</a>
+            <button type="button" class="mno-caret" aria-expanded="false" aria-controls={`mno-sub-${itemId(item)}`}>
+              <svg class="nav-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9" /></svg>
+            </button>
+          </div>
+        ) : (
+          <a href={url(item.href)} class={`${mode === 'header' ? 'nav-link' : 'nav-link'}${isActive(item.href) ? ' active' : ''}`}>
+            {item.label}
+            {mode === 'header' && item.children && (
+              <span class="mno-caret">
+                <svg class="nav-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9" /></svg>
+              </span>
+            )}
+          </a>
+        )}
+        {item.children && (
+          <ul class="sub-menu" id={mode === 'mobile' ? `mno-sub-${itemId(item)}` : undefined}>
+            {item.children.map((child) => (
+              <li class={child.classes}>
+                <a href={url(child.href)} class="sub-link">{child.label}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    ))
+  }
+</ul>

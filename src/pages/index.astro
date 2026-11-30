@@ -1,15 +1,16 @@
 ---
 // Homepage — section order, class vocabulary and card grouping copied from the LIVE
 // served page (tech-truth/home.html): hero → ad → 5 category sections → filter grid →
-// newsletter → ad. Data comes from src/data/home.json (generated from the same capture).
+// newsletter → ad. Data comes from src/data/content/home.json (generated from the same capture).
 import Base from '../layouts/Base.astro';
 import HeroCarousel from '../components/HeroCarousel.astro';
 import Card from '../components/Card.astro';
 import AdSlot from '../components/AdSlot.astro';
 import AdSticky from '../components/AdSticky.astro';
 import NewsletterBand from '../components/NewsletterBand.astro';
-import home from '../data/home.json';
+import home from '../data/content/home.json';
 import { local } from '../lib/media';
+import { url } from '../lib/url';
 
 const { hero, sections, newsletter } = home as any;
 
@@ -108,5 +109,6 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
   <AdSlot variant="before-footer" />
 
   <AdSticky />
+  <script defer src={url('/js/hero-carousel.js')}></script>
 </Base>
 

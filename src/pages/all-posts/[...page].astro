@@ -1,15 +1,9 @@
 ---
 import CapturedPage from '../../components/CapturedPage.astro';
+import { allPostsPagePaths } from '../../lib/routes';
 
 export function getStaticPaths() {
-  const modules = import.meta.glob('../../data/pagination/all-posts-*.json', { eager: true });
-  return Object.values(modules).map((m: any) => {
-    const data = m.default ?? m;
-    return {
-      params: { page: data.route.replace(/^all-posts\//, '') },
-      props: { data },
-    };
-  });
+  return allPostsPagePaths();
 }
 
 const { data } = Astro.props as any;

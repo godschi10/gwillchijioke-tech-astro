@@ -1,10 +1,10 @@
 ---
-// Footer — generated. Markup lives in src/data/footer-html.ts, transcribed from the LIVE
+// Footer — generated. Markup lives in src/data/site/footer-html.ts, transcribed from the LIVE
 // served capture so icon paths, copy and class names stay byte-faithful.
 // Regenerate with: python3 scripts/gen-footer.py
 import { BASE_NS } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
-import { FOOTER_HTML } from '../data/footer-html';
+import FOOTER_HTML from '../data/site/footer.html?raw';
 const html = sanitizeHtml(FOOTER_HTML.replaceAll('%BASE%', BASE_NS));
 ---
 

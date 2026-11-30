@@ -45,10 +45,11 @@ const {
         aria-label="Email address for the newsletter"
         required
       />
-      <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
+      <button class="btn btn-primary nl-submit gwill-form__submit" type="submit" disabled aria-describedby="newsletter-hold">
         <span class="gwill-form__submit-text">Subscribe</span>
         <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing…</span>
       </button>
+      <span id="newsletter-hold" class="screen-reader-text">Newsletter signup is not available yet.</span>
       <div class="gwill-form__status" role="alert" aria-live="polite"></div>
     </form>
     <p class="nl-note">{note}</p>

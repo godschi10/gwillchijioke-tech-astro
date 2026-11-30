@@ -2,7 +2,8 @@
 // Hero carousel — ported from the LIVE served markup (tech-truth/home.html).
 // Slide anatomy, class names, aria roles and the inline category colour vars are the
 // theme's own. Autoplay/dots/arrows are driven by the theme's hero-carousel.js (added P1.2).
-import { local, localSrcset } from '../lib/media';
+import { local } from '../lib/media';
+import PostMedia from './PostMedia.astro';
 
 interface Slide {
   href: string;
@@ -25,7 +26,7 @@ interface Props {
 const { slides } = Astro.props;
 ---
 
-<section class="hero-carousel" id="hero-carousel" aria-label="Featured posts" aria-roledescription="carousel" aria-live="polite">
+<section class="hero-carousel" id="hero-carousel" aria-label="Featured posts" aria-roledescription="carousel">
   <div class="wrap">
     <div class="hc-track">
       {
@@ -38,20 +39,15 @@ const { slides } = Astro.props;
             aria-label={`Slide ${i + 1} of ${slides.length}`}
           >
             <div class="hc-media cat-tint has-img" style={s.style}>
-              {s.img && (
-                <img
-                  width="1024"
-                  height="683"
-                  src={local(s.img)}
-                  class="hc-img wp-post-image"
-                  alt={s.cat ? `${s.cat}: ${s.title}` : s.title}
-                  fetchpriority={i === 0 ? 'high' : 'auto'}
-                  loading={i === 0 ? 'eager' : 'lazy'}
-                  decoding="async"
-                  srcset={localSrcset(s.srcset || '') || undefined}
-                  sizes="(max-width: 1024px) 100vw, 1024px"
-                />
-              )}
+              <PostMedia
+                img={s.img}
+                srcset={s.srcset}
+                title={s.title}
+                cat={s.cat}
+                variant="hero"
+                priority={i === 0}
+                sizes="(max-width: 1024px) 100vw, 1024px"
+              />
               <div class="hc-scrim" aria-hidden="true" />
             </div>
             <div class="hc-body">
@@ -83,5 +79,6 @@ const { slides } = Astro.props;
       </button>
     </div>
     <div class="hc-progress" aria-hidden="true"><span class="hc-progress-fill"></span></div>
+    <div class="screen-reader-text" id="hc-live" aria-live="polite"></div>
   </div>
 </section>

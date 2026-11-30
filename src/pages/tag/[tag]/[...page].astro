@@ -1,15 +1,9 @@
 ---
 import CapturedPage from '../../../components/CapturedPage.astro';
+import { tagPagePaths } from '../../../lib/routes';
 
 export function getStaticPaths() {
-  const modules = import.meta.glob('../../../data/pagination/tag-*.json', { eager: true });
-  return Object.values(modules).map((m: any) => {
-    const data = m.default ?? m;
-    const match = String(data.route).match(/^tag\/([^/]+)\/(.+)$/);
-    const tag = match ? match[1] : 'android';
-    const page = match ? match[2] : 'page/2';
-    return { params: { tag, page }, props: { data } };
-  });
+  return tagPagePaths();
 }
 
 const { data } = Astro.props as any;

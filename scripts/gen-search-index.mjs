@@ -41,7 +41,7 @@ const pathFromCanonical = (canonical) => {
 
 const HIDDEN = /^(test(?:-\d+)?$|tested-and-working|pagination-playground|qa-mode-test)/i;
 
-const posts = list('src/data/posts')
+const posts = list('src/data/content/posts')
   .filter((p) => !HIDDEN.test(String(p.slug || '')) && !HIDDEN.test(String(p.title || '')))
   .map((p) => {
   const header = p.fragments?.header || '';
@@ -65,7 +65,7 @@ const posts = list('src/data/posts')
 
 const HIDDEN_PAGE = new Set(['search', 'notfound', 'all-posts', 'category-index', 'author-gwill', 'tag-android']);
 
-const pages = list('src/data/pages')
+const pages = list('src/data/content/pages')
   .filter((p) => p.canonical && !HIDDEN_PAGE.has(p.name) && !/\/search\/?$/.test(p.canonical))
   .map((p) => {
     const url = pathFromCanonical(p.canonical);
@@ -84,7 +84,7 @@ const pages = list('src/data/pages')
   })
   .filter(Boolean);
 
-const tools = list('src/data/tools').map((t) => ({
+const tools = list('src/data/content/tools').map((t) => ({
   id: `tool:${t.slug}`,
   title: decode(t.title || t.slug),
   url: `${BASE_PATH}tools/${t.slug}/`,

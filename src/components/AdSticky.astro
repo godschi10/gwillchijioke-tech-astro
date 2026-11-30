@@ -4,6 +4,7 @@
 // matching one and toggles `body.ad-sticky-visible`. With no creative promoted the bar is
 // display:none exactly like live.
 import AdSlot from './AdSlot.astro';
+import { url } from '../lib/url';
 ---
 
 <div class="ad-sticky" id="ad-sticky" role="region" aria-label="Advertisement">
@@ -16,3 +17,4 @@ import AdSlot from './AdSlot.astro';
     </div>
   </div>
 </div>
+<script defer src={url('/js/sticky-ad.js')}></script>

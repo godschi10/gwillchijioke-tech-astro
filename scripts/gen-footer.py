@@ -9,13 +9,13 @@ dies, so this transforms the captured bytes instead:
   - WP-only nonce attrs are dropped; nothing visual changes
 
 Outputs:
-  src/data/footer-html.ts   the markup as an exported string
+  src/data/site/footer-html.ts   the markup as an exported string
   src/components/Footer.astro  thin renderer
 """
 import re
 
 SRC = "/home/opc/work/tech-truth/footer-truth.html"
-TS = "/home/opc/work/tech-astro/src/data/footer-html.ts"
+TS = "/home/opc/work/tech-astro/src/data/site/footer-html.ts"
 ASTRO = "/home/opc/work/tech-astro/src/components/Footer.astro"
 
 html = open(SRC, encoding="utf-8", errors="replace").read().strip()
@@ -41,11 +41,11 @@ open(TS, "w", encoding="utf-8").write(
 
 open(ASTRO, "w", encoding="utf-8").write(
     """---
-// Footer — generated. Markup lives in src/data/footer-html.ts, transcribed from the LIVE
+// Footer — generated. Markup lives in src/data/site/footer-html.ts, transcribed from the LIVE
 // served capture so icon paths, copy and class names stay byte-faithful.
 // Regenerate with: python3 scripts/gen-footer.py
 import { BASE } from '../lib/url';
-import { FOOTER_HTML } from '../data/footer-html';
+import { FOOTER_HTML } from '../data/site/footer-html';
 const html = FOOTER_HTML.replaceAll('%BASE%', BASE);
 ---
 

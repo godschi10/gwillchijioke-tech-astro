@@ -11,9 +11,9 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import MobileTabBar from '../components/MobileTabBar.astro';
-import { SITE } from '../data/nav';
+import { SITE } from '../data/site/nav';
 import { url, absUrl } from '../lib/url';
-import { jsonLd } from '../lib/sanitize';
+import { jsonLd } from '../lib/json-ld';
 import { COMMENTS_ORIGIN } from '../lib/site-config';
 
 interface Props {
@@ -123,15 +123,10 @@ const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platf
 
 
     <!-- theme scripts, ported verbatim; deferred like the theme's own enqueue -->
-    <script is:inline defer src={url('/js/hero-carousel.js')}></script>
-    <script is:inline defer src={url('/js/main.js')}></script>
-    <script is:inline defer src={url('/js/cookie-consent-simple.js')}></script>
-    <script is:inline defer src={url('/js/code-copy.js')}></script>
-    <script is:inline defer src={url('/js/lightbox.js')}></script>
-    <script is:inline defer src={url('/js/reading-progress.js')}></script>
-    <script is:inline defer src={url('/js/sticky-ad.js')}></script>
-    <script is:inline defer src={url('/js/embed-facades.js')}></script>
-    <script is:inline defer src={url('/js/premium.js')}></script>
+    <script defer src={url('/js/main.js')}></script>
+    <script defer src={url('/js/cookie-consent-simple.js')}></script>
+    <script defer src={url('/js/premium.js')}></script>
+    <script defer src={url('/js/search-client.js')}></script>
     <script is:inline define:vars={{ searchIndexUrl: url('/search-index.json'), searchPageUrl: url('/search/') }}>
       window.GwillDropdown = {
         indexUrl: searchIndexUrl,
@@ -145,9 +140,9 @@ const csp = `default-src 'self'; script-src 'self' 'unsafe-inline' https://platf
         }
       };
     </script>
-    <script is:inline defer src={url('/js/search-dropdown.js')}></script>
-    <script is:inline defer src={url('/js/pwa.js')}></script>
-    <script is:inline defer src={url('/js/back-to-top.js')}></script>
+    <script defer src={url('/js/search-dropdown.js')}></script>
+    <script defer src={url('/js/pwa.js')}></script>
+    <script defer src={url('/js/back-to-top.js')}></script>
     <slot name="head" />
   </head>
   <body class={bodyClass}>

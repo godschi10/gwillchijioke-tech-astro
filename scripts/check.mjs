@@ -24,6 +24,36 @@ for (const file of walk(path.join(root, 'src/data'))) {
   catch (error) { failures++; console.error(`JSON FAIL ${path.relative(root, file)}: ${error.message}`); }
 }
 
+const dataFiles = walk(path.join(root, 'src/data')).filter((file) => file.endsWith('.json'));
+
+for (const file of dataFiles) {
+  const raw = fs.readFileSync(file, 'utf8');
+  if (file.endsWith(`${path.sep}ad-slots.json`) && /width=\\"auto\\"|height=\\"auto\\"/.test(raw)) {
+    failures++;
+    console.error(`IMG_DIM_FAIL ${path.relative(root, file)}: captured image uses auto dimensions`);
+  }
+  if (raw.includes('gwillchijioke.qzz.io')) {
+    failures++;
+    console.error(`OLD_ORIGIN_FAIL ${path.relative(root, file)}: old CMS origin remains in content`);
+  }
+}
+
+for (const dir of ['posts', 'tools']) {
+  const seen = new Set();
+  for (const file of dataFiles.filter((file) => file.includes(`${path.sep}${dir}${path.sep}`))) {
+    const value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const key = String(value.slug || '');
+    if (!key) {
+      failures++;
+      console.error(`SLUG_FAIL ${path.relative(root, file)}: missing slug`);
+    } else if (seen.has(key)) {
+      failures++;
+      console.error(`SLUG_DUP_FAIL ${dir}: ${key}`);
+    }
+    seen.add(key);
+  }
+}
+
 for (const file of walk(path.join(root, 'public/js'))) {
   if (!file.endsWith('.js')) continue;
   try { execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' }); }

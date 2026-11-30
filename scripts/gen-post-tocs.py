@@ -15,7 +15,7 @@ HEADING = re.compile(r'<h([23])\b[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>', re.S | r
 TAG = re.compile(r'<[^>]+>')
 
 updated = 0
-for filename in sorted(glob.glob('src/data/posts/*.json')):
+for filename in sorted(glob.glob('src/data/content/posts/*.json')):
     data = json.load(open(filename, encoding='utf-8'))
     frags = data.get('fragments') or {}
     body = frags.get('body') or ''

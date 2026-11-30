@@ -1,15 +1,9 @@
 ---
 import CapturedPage from '../../../components/CapturedPage.astro';
+import { authorPagePaths } from '../../../lib/routes';
 
 export function getStaticPaths() {
-  const modules = import.meta.glob('../../../data/pagination/author-*.json', { eager: true });
-  return Object.values(modules).map((m: any) => {
-    const data = m.default ?? m;
-    return {
-      params: { author: 'gwill', page: data.route.replace(/^author\/gwill\//, '') },
-      props: { data },
-    };
-  });
+  return authorPagePaths();
 }
 
 const { data } = Astro.props as any;

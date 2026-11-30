@@ -1,11 +1,10 @@
 ---
 import { url } from '../lib/url';
-import { COMMENTS_WP_ORIGIN } from '../data/comments';
+import { COMMENTS_WP_ORIGIN } from '../data/site/comments';
 import '../styles/comments.css';
 
 interface Props {
   postId: string | number;
-  postTitle?: string;
 }
 
 const { postId } = Astro.props;
@@ -105,4 +104,5 @@ const id = String(postId);
 <script is:inline define:vars={{ postId: id, apiOrigin: COMMENTS_WP_ORIGIN }}>
   window.__GWILL_COMMENTS__ = { postId: postId, apiOrigin: apiOrigin };
 </script>
-<script is:inline defer src={url('/js/comments.js')}></script>
+<script defer src={url('/js/comments-utils.js')}></script>
+<script defer src={url('/js/comments.js')}></script>

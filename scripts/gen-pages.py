@@ -27,7 +27,7 @@ PAGES = [
     ("search", "/home/opc/work/tech-truth/search.html"),
     ("notfound", "/home/opc/work/tech-truth/notfound.html"),
 ]
-OUTDIR = "/home/opc/work/tech-astro/src/data/pages"
+OUTDIR = "/home/opc/work/tech-astro/src/data/content/pages"
 os.makedirs(OUTDIR, exist_ok=True)
 ORIGIN = "https://gwillchijioke.qzz.io"
 

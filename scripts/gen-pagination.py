@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 
 HOST = "https://gwillchijioke.qzz.io"
-OUT = "/home/opc/work/tech-astro/src/data/pagination"
+OUT = "/home/opc/work/tech-astro/src/data/content/pagination"
 os.makedirs(OUT, exist_ok=True)
 CTX = ssl.create_default_context()
 CTX.check_hostname = False

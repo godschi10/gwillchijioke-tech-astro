@@ -4,19 +4,15 @@ import Base from '../layouts/Base.astro';
 import AdSlot from '../components/AdSlot.astro';
 import AdSticky from '../components/AdSticky.astro';
 import CommentSection from '../components/CommentSection.astro';
-import { BASE_NS, absUrl, url } from '../lib/url';
-import { jsonLd, sanitizeHtml } from '../lib/sanitize';
-import { SITE } from '../data/nav';
+import { BASE_NS, url } from '../lib/url';
+import { sanitizeHtml } from '../lib/sanitize';
+import { postPaths } from '../lib/routes';
+import { buildPostSchema } from '../lib/post-schema';
+import { SITE } from '../data/site/nav';
 import '../styles/share.css';
 
-// getStaticPaths is hoisted OUT of the component scope, so the glob must live inside it.
 export function getStaticPaths() {
-  const modules = import.meta.glob('../data/posts/*.json', { eager: true });
-  const ALL = Object.values(modules).map((m: any) => m.default ?? m);
-  // WP stores slugs URL-ENCODED (emoji posts carry %f0%9f…); Astro matches the DECODED path,
-  // so decode here or every emoji post 404s at generate time (NoMatchingStaticPathFound).
-  const dec = (s: string) => { try { return decodeURIComponent(s); } catch { return s; } };
-  return ALL.map((p: any) => ({ params: { slug: dec(p.slug) }, props: { post: p } }));
+  return postPaths();
 }
 
 const { post } = Astro.props as any;
@@ -25,31 +21,8 @@ const wpPostId = String(post.wpPostId || (String(articleClass || '').match(/post
 
 // Every fragment carries %BASE% placeholders; substitute once here.
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
-const clean = (s = '') => String(s)
-  .replace(/&amp;#0*39;/g, "'").replace(/&#0*39;/g, "'")
-  .replace(/&amp;apos;/g, "'").replace(/&amp;/g, '&')
-  .replace(/\u2014/g, ':').replace(/\u2013/g, '-');
-const published = (String(fragments.header || '').match(/itemprop="datePublished" content="([^"]+)"/) || [])[1];
-const modified = (String(fragments.header || '').match(/datetime="([^"]+)" itemprop="dateModified"/) || [])[1];
-const schemaCanonical = absUrl(canonical ? new URL(canonical, 'https://placeholder.invalid').pathname : `/${slug}/`, Astro.site);
-const schemaImage = ogImage ? absUrl(ogImage, Astro.site) : absUrl('/og-default-v3.png', Astro.site);
-const postSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'BlogPosting',
-  headline: clean(title),
-  description: clean(description || ''),
-  image: [schemaImage],
-  datePublished: published || undefined,
-  dateModified: modified || published || undefined,
-  author: { '@type': 'Person', name: 'G-will Chijioke', url: absUrl('/author/gwill/', Astro.site) },
-  publisher: {
-    '@type': 'Organization',
-    name: 'G-will Chijioke',
-    logo: { '@type': 'ImageObject', url: absUrl('/assets/brand/favicon.svg', Astro.site) },
-  },
-  mainEntityOfPage: { '@type': 'WebPage', '@id': schemaCanonical },
-  url: schemaCanonical,
-};
+const fallbackSlug = String(Astro.params.slug || post.slug || '');
+const { json: postSchemaJson } = buildPostSchema(post, Astro.site, fallbackSlug);
 ---
 
 <Base
@@ -59,7 +32,7 @@ const postSchema = {
   ogImage={ogImage || undefined}
   ogType="article"
   bodyClass="wp-singular post-template-default single single-post wp-theme-gwill-tech-theme gwill-sticky-header">
-  <script slot="head" type="application/ld+json" set:html={jsonLd(postSchema)} />
+  <script slot="head" type="application/ld+json" set:html={postSchemaJson} />
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <section class="section-sm">
     <div class="wrap">
@@ -96,11 +69,15 @@ const postSchema = {
       <Fragment set:html={f(fragments.authorBox)} />
       <Fragment set:html={f(fragments.postNav)} />
 
-      {wpPostId && <CommentSection postId={wpPostId} postTitle={title} />}
+      {wpPostId && <CommentSection postId={wpPostId} />}
     </div>
   </section>
 
   <AdSlot variant="before-footer" />
   <AdSticky />
-  <script is:inline defer src={url('/js/share.js')}></script>
+  <script defer src={url('/js/code-copy.js')}></script>
+  <script defer src={url('/js/lightbox.js')}></script>
+  <script defer src={url('/js/reading-progress.js')}></script>
+  <script defer src={url('/js/embed-facades.js')}></script>
+  <script defer src={url('/js/share.js')}></script>
 </Base>

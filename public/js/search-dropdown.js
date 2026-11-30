@@ -235,8 +235,8 @@ Table of Contents
 			indexPromise = Promise.resolve( fromStorage );
 			return indexPromise;
 		}
-		indexPromise = gwillFetch( INDEX_URL )
-			.then( function ( r ) { return r.json(); } )
+		var shared = window.GwillSearchClient || {};
+		indexPromise = ( shared.loadIndex ? shared.loadIndex( INDEX_URL ) : gwillFetch( INDEX_URL ).then( function ( r ) { return r.json(); } ) )
 			.then( function ( data ) {
 				if ( ! Array.isArray( data ) ) throw new Error( 'bad index' );
 				try {
@@ -687,7 +687,7 @@ Table of Contents
 		toks: toks,
 		smartMatch: smartMatch,
 		highlight: highlight,
-		escapeHtml: escapeHtml,
+		escapeHtml: ( window.GwillSearchClient || {} ).esc || escapeHtml,
 		catColor: catColor
 	};
 

@@ -3,7 +3,7 @@
 // Fixed to the viewport bottom on phones. Notifications are disabled until push ships.
 import { BASE_NS } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
-import { MOBILE_TABBAR_HTML } from '../data/mobile-tabbar-html';
+import MOBILE_TABBAR_HTML from '../data/site/mobile-tabbar.html?raw';
 const html = sanitizeHtml(MOBILE_TABBAR_HTML.replaceAll('%BASE%', BASE_NS));
 ---
 

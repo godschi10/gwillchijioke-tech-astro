@@ -52,8 +52,9 @@ The Comments bridge also accepts additional CORS origins through the `GWILL_COMM
 ## Structure
 
 - `src/pages/` — homepage, posts, archives, tools, search, static pages
-- `src/data/posts/` — captured post fragments and metadata
-- `src/data/pages/`, `src/data/taxonomies/`, `src/data/pagination/` — captured archives and pages
+- `src/data/content/` — captured posts, pages, taxonomies, pagination, tools and home data
+- `src/data/site/` — nav, footer, tab bar, ads and comment-origin config
+- `src/components/NavList.astro`, `src/components/PostMedia.astro` — shared desktop/mobile nav and post media
 - `src/styles/theme.css` — original theme stylesheet
 - `src/styles/premium-borders.css` — border treatment layer
 - `src/components/CommentSection.astro` — click-to-open discussion rail
@@ -61,6 +62,17 @@ The Comments bridge also accepts additional CORS origins through the `GWILL_COMM
 - `public/sw.js` — PWA service worker
 - `public/search-index.json` — generated search corpus
 - `server/gwill-static-comments.php` — WordPress bridge for guest comment submission; deployed separately to the WordPress mu-plugins directory
+
+| Script | Purpose | In `npm run build` |
+| --- | --- | --- |
+| `scripts/redact-secrets.py` | Removes credential-shaped strings from captured JSON | yes |
+| `scripts/gen-feeds.mjs` | Writes sitemap, RSS and robots from config | yes |
+| `scripts/gen-search-index.mjs` | Writes the static search corpus | yes |
+| `scripts/site-env.mjs` | Parses and validates deployment config | imported by config/check/build scripts |
+| `scripts/optimize-build.py` | WebP rewrite, metadata cleanup, sitemap, edge headers | yes |
+| `scripts/minify-js.mjs` | Minifies shipped public JS and CSS | yes |
+| `scripts/gen-*.py` | One-off capture/generation tools for new WordPress dumps | no |
+| `scripts/audits/*.cjs` | One-off QA probes against live/port | no |
 
 ## Capture and regeneration
 

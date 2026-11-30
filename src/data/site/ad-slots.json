@@ -30,11 +30,11 @@
   "sticky": [
     {
       "device": "desktop",
-      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-sticky-320x100-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"auto\" height=\"auto\"></div>"
+      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-sticky-320x100-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"320\" height=\"100\"></div>"
     },
     {
       "device": "tablet",
-      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-sticky-320x100-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"auto\" height=\"auto\"></div>"
+      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-sticky-320x100-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"320\" height=\"100\"></div>"
     },
     {
       "device": "mobile",
@@ -80,7 +80,7 @@
     },
     {
       "device": "mobile",
-      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-incontent-300x250-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"auto\" height=\"auto\"></div>"
+      "html": "<div class=\"gwill-ad-banner\"><img src=\"%BASE%/wp-content/uploads/2026/08/gwill-ad-incontent-300x250-1.jpg\" alt=\"Advertisement\" loading=\"lazy\" width=\"300\" height=\"250\"></div>"
     }
   ]
 }

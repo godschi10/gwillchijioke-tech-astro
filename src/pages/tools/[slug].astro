@@ -4,14 +4,11 @@ import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AdSticky from '../../components/AdSticky.astro';
 import { BASE_NS, url } from '../../lib/url';
+import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
 
 export function getStaticPaths() {
-  const mods = import.meta.glob('../../data/tools/*.json', { eager: true });
-  return Object.values(mods).map((m: any) => {
-    const d = m.default ?? m;
-    return { params: { slug: d.slug }, props: { data: d } };
-  });
+  return toolPaths();
 }
 
 const { data } = Astro.props as any;

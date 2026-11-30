@@ -4,7 +4,7 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { LIVE_ORIGIN, SITE_NAME } from './site-env.mjs';
 
-const postsDir = 'src/data/posts';
+const postsDir = 'src/data/content/posts';
 const posts = readdirSync(postsDir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(`${postsDir}/${f}`, 'utf8')))

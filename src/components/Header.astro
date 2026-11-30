@@ -5,13 +5,11 @@
 //
 // Notifications are parked until a real push backend exists. The bell is disabled.
 // owned by the vibe-comments push surface, which arrives in P3 with a Worker backend.
-import { NAV } from '../data/nav';
 import { url } from '../lib/url';
 import AdSlot from './AdSlot.astro';
+import NavList from './NavList.astro';
 
 const current = Astro.url.pathname;
-const isActive = (href: string) =>
-  href === '/' ? current === '/' : current.startsWith(href);
 ---
 
 <header class="site-header">
@@ -91,33 +89,7 @@ const isActive = (href: string) =>
 
   <nav class="header-row-2" aria-label="Primary navigation">
     <div class="site-nav">
-      <ul class="site-nav-list">
-        {
-          NAV.map((item) => (
-            <li class={item.classes}>
-              <a href={url(item.href)} class={`nav-link${isActive(item.href) ? ' active' : ''}`}>
-                {item.label}
-                {item.children && (
-                  <span class="mno-caret">
-                    <svg class="nav-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                      <polyline points="6 9 12 15 18 9" />
-                    </svg>
-                  </span>
-                )}
-              </a>
-              {item.children && (
-                <ul class="sub-menu">
-                  {item.children.map((c) => (
-                    <li class={c.classes}>
-                      <a href={url(c.href)} class="sub-link">{c.label}</a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))
-        }
-      </ul>
+      <NavList mode="header" current={current} />
     </div>
   </nav>
 </header>
@@ -135,35 +107,7 @@ const isActive = (href: string) =>
     </button>
   </div>
   <div class="mno-items">
-    <ul class="mno-list">
-      {
-        NAV.map((item) => (
-          <li class={item.classes}>
-            {item.children ? (
-              <div class="mno-parent">
-                <a href={url(item.href)} class={`nav-link${isActive(item.href) ? ' active' : ''}`}>{item.label}</a>
-                <button type="button" class="mno-caret" aria-expanded="false" aria-controls={`mno-sub-${item.classes.match(/menu-item-(\d+)/)?.[1] ?? 'x'}`}>
-                  <svg class="nav-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
-                </button>
-              </div>
-            ) : (
-              <a href={url(item.href)} class={`nav-link${isActive(item.href) ? ' active' : ''}`}>{item.label}</a>
-            )}
-            {item.children && (
-              <ul class="sub-menu" id={`mno-sub-${item.classes.match(/menu-item-(\d+)/)?.[1] ?? 'x'}`}>
-                {item.children.map((c) => (
-                  <li class={c.classes}>
-                    <a href={url(c.href)} class="sub-link">{c.label}</a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))
-      }
-    </ul>
+    <NavList mode="mobile" current={current} />
   </div>
   <div class="mno-bot">
     <AdSlot variant="menu" />

@@ -5,13 +5,13 @@ The theme fills each slot with `<template class="ad-variant" data-device="...">`
 markup (inc/ad-slots.php). Copying the creatives keeps the slots pixel-faithful instead of
 collapsing them, and the same shell accepts real ad code at deploy.
 
-Emits src/data/ad-slots.json keyed by variant: {templates:[{device, html}]}
+Emits src/data/site/ad-slots.json keyed by variant: {templates:[{device, html}]}
 """
 import json
 import re
 
 SOURCES = ["/home/opc/work/tech-truth/home.html", "/home/opc/work/tech-truth/post.html"]
-OUT = "/home/opc/work/tech-astro/src/data/ad-slots.json"
+OUT = "/home/opc/work/tech-astro/src/data/site/ad-slots.json"
 
 html = "\n".join(open(f, encoding="utf-8", errors="replace").read() for f in SOURCES)
 

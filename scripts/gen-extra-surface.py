@@ -19,8 +19,8 @@ import urllib.request
 HOST = "https://gwillchijioke.qzz.io"
 BASE = "https://127.0.0.1"
 ORIGIN = HOST
-PAGE_OUT = "/home/opc/work/tech-astro/src/data/pages"
-TAX_OUT = "/home/opc/work/tech-astro/src/data/taxonomies"
+PAGE_OUT = "/home/opc/work/tech-astro/src/data/content/pages"
+TAX_OUT = "/home/opc/work/tech-astro/src/data/content/taxonomies"
 os.makedirs(PAGE_OUT, exist_ok=True)
 os.makedirs(TAX_OUT, exist_ok=True)
 

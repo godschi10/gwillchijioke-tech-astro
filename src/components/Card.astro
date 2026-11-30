@@ -2,8 +2,9 @@
 // Card — ported from the LIVE served markup (tech-truth/home.html, `.card` blocks).
 // Element order, class names, inline category colour vars and the stretched-link
 // anatomy are the theme's own. Do not restyle.
-import { local, localSrcset } from '../lib/media';
+import { local } from '../lib/media';
 import { url } from '../lib/url';
+import PostMedia from './PostMedia.astro';
 
 interface CardData {
   href: string;
@@ -43,16 +44,14 @@ const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
     <div class={mediaClass} style={card.style}>
       {
         card.img ? (
-          <img
-            width="300"
-            height="169"
-            src={local(card.img)}
-            class="attachment-medium size-medium wp-post-image"
+          <PostMedia
+            img={card.img}
+            srcset={card.srcset}
+            title={card.title}
+            cat={card.badge}
             alt={card.title}
             style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"
-            loading="lazy"
-            decoding="async"
-            srcset={localSrcset(card.srcset || '') || undefined}
+            variant="card"
           />
         ) : (
           <span class="card-emoji" aria-hidden="true">{card.badge?.slice(0, 1) ?? ''}</span>

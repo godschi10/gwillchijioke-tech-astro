@@ -8,13 +8,13 @@ The served bytes are the oracle. Real markup facts this encodes:
     they must be carried through or every section loses its category tint
   - filter pills are <button class="pill"> with `on` marking the active one
 
-Emits src/data/home.json.
+Emits src/data/content/home.json.
 """
 import json
 import re
 
 SRC = "/home/opc/work/tech-truth/home.html"
-OUT = "/home/opc/work/tech-astro/src/data/home.json"
+OUT = "/home/opc/work/tech-astro/src/data/content/home.json"
 
 html = open(SRC, encoding="utf-8", errors="replace").read()
 

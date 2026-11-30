@@ -1,3 +1,13 @@
+## 0.9.6
+
+- Centralized route generation and validated captured JSON with Zod; duplicate slugs/routes now fail the build.
+- Split content data from site config, moved raw HTML fragments to `.html` files, and added strict TypeScript config.
+- Extracted shared nav/media components and removed dead component props.
+- Scoped client scripts to the pages that use them; comments helpers split into a utils module.
+- Added shared search client, disabled the unavailable newsletter form accessibly, moved carousel `aria-live` to a dedicated region, and restored cookie-banner focus.
+- Minified shipped CSS and added build gates for image dimensions and stale content origins.
+- Service worker v57.
+
 ## 0.9.5
 
 - Store each post's WordPress comment ID explicitly in its JSON and prefer that value over scraping the captured `articleClass`.

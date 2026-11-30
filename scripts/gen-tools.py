@@ -7,7 +7,7 @@ plus a per-tool CSS file. The theme enqueues `assets/css/tools-<slug>.css` and
 markup — no re-implementation of any tool's logic.
 
 Outputs:
-  src/data/tools/<slug>.json      captured main region (+title/desc)
+  src/data/content/tools/<slug>.json      captured main region (+title/desc)
   public/css/tools/<slug>.css     verbatim theme stylesheet
   public/js/tools/<slug>.js       verbatim theme script
 """
@@ -43,7 +43,7 @@ CSS_NAME = {
     "docker-compose-validator": "tools-docker-compose-validator-v1196.css",
 }
 
-OUTD = "/home/opc/work/tech-astro/src/data/tools"
+OUTD = "/home/opc/work/tech-astro/src/data/content/tools"
 os.makedirs(OUTD, exist_ok=True)
 os.makedirs("/home/opc/work/tech-astro/public/css/tools", exist_ok=True)
 os.makedirs("/home/opc/work/tech-astro/public/js/tools", exist_ok=True)

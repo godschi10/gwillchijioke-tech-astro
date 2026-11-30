@@ -4,18 +4,17 @@
 // The theme fills slots from inc/ad-slots.php with per-device <template class="ad-variant">
 // banners; scripts/sticky-ad.js promotes the matching one. Copying the creatives keeps the
 // slots faithful instead of collapsing them, and the same shell accepts new code at deploy.
-import adSlots from '../data/ad-slots.json';
+import adSlots from '../data/site/ad-slots.json';
 import { BASE_NS } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 
 interface Props {
   variant?: 'leaderboard' | 'before-footer' | 'menu' | 'sticky' | 'in-content' | 'sidebar';
-  filled?: boolean;
 }
-const { variant = 'leaderboard', filled = false } = Astro.props;
+const { variant = 'leaderboard' } = Astro.props;
 const templates = (adSlots as Record<string, { device: string; html: string }[]>)[variant] ?? [];
 const rendered = templates.map((t) => ({ device: t.device, html: sanitizeHtml(t.html.replaceAll('%BASE%', BASE_NS)) }));
-const classes = ['ad-slot', `ad-slot--${variant}`, filled ? 'ad-slot--filled' : ''].filter(Boolean).join(' ');
+const classes = ['ad-slot', `ad-slot--${variant}`].filter(Boolean).join(' ');
 ---
 
 <div class={classes}>

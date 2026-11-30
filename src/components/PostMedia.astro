@@ -1,0 +1,46 @@
+---
+// Shared captured-post media. Keeps Card and HeroCarousel identical in spirit
+// without duplicating img/srcset/loading logic.
+import { local, localSrcset } from '../lib/media';
+
+interface Props {
+  img?: string;
+  srcset?: string;
+  title: string;
+  cat?: string;
+  alt?: string;
+  style?: string;
+  variant?: 'card' | 'hero';
+  priority?: boolean;
+  sizes?: string;
+}
+const {
+  img,
+  srcset,
+  title,
+  cat,
+  alt,
+  style,
+  variant = 'card',
+  priority = false,
+  sizes,
+} = Astro.props;
+const isHero = variant === 'hero';
+const classes = isHero ? 'hc-img wp-post-image' : 'attachment-medium size-medium wp-post-image';
+---
+
+{img && (
+  <img
+    width={isHero ? 1024 : 300}
+    height={isHero ? 683 : 169}
+    src={local(img)}
+    class={classes}
+    alt={alt || (cat ? `${cat}: ${title}` : title)}
+    style={style}
+    fetchpriority={priority ? 'high' : 'auto'}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    srcset={localSrcset(srcset || '') || undefined}
+    sizes={sizes}
+  />
+)}

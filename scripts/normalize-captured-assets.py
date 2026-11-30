@@ -29,11 +29,11 @@ def walk(obj, key=""):
 
 changed = 0
 for pattern in (
-    "src/data/posts/*.json",
-    "src/data/pages/*.json",
-    "src/data/tools/*.json",
-    "src/data/taxonomies/*.json",
-    "src/data/pagination/*.json",
+    "src/data/content/posts/*.json",
+    "src/data/content/pages/*.json",
+    "src/data/content/tools/*.json",
+    "src/data/content/taxonomies/*.json",
+    "src/data/content/pagination/*.json",
 ):
     for filename in sorted(glob.glob(pattern)):
         data = json.load(open(filename, encoding="utf-8"))
