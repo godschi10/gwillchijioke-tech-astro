@@ -26,6 +26,7 @@ export const PageSchema = loose({
   body: z.string().optional(),
   bodyClass: z.string().optional(),
   status: z.enum(['published', 'draft']).default('published'),
+  noindex: z.boolean().optional().default(false),
 });
 
 export const TaxonomySchema = PageSchema;

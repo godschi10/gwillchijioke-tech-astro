@@ -20,10 +20,33 @@ const cleanName = path.startsWith('/author/')
     .replace(/\s*[-|]\s*G-will Chijioke.*$/i, '')
     .replace(/\s+tag archive$/i, '')
     .trim();
-const crumbs = path === '/' ? [] : [
+// Mirror the visible breadcrumb, not just Home + page name. Captured archive
+// pages use Home > All posts > Category [> Page N]; parsing the body keeps the
+// structured trail aligned with what a reader sees.
+const crumbSource = String(data.breadcrumb || data.body || '');
+const crumbNav = crumbSource.match(/<nav\b[^>]*class="[^"]*breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/i);
+const parsedCrumbs = [];
+if (crumbNav) {
+  for (const li of crumbNav[0].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const inner = li[1];
+    const href = inner.match(/<a\b[^>]*href="([^"]+)"/i);
+    const name = inner
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^>_\s*/, '');
+    if (!name) continue;
+    let crumbPath = href ? href[1].replace('%BASE%', '') : path;
+    if (/^https?:\/\//i.test(crumbPath)) crumbPath = new URL(crumbPath).pathname;
+    parsedCrumbs.push({ name, path: crumbPath });
+  }
+}
+const crumbs = path === '/' ? [] : (parsedCrumbs.length ? parsedCrumbs : [
   { name: 'Home', path: '/' },
   { name: cleanName, path },
-];
+]);
 const kind = path.startsWith('/author/')
   ? 'ProfilePage'
   : (path.startsWith('/category/') || path.startsWith('/tag/') || path.startsWith('/all-posts/') || path === '/tools/')

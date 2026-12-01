@@ -8,6 +8,7 @@ const postsDir = 'src/data/content/posts';
 const posts = readdirSync(postsDir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(`${postsDir}/${f}`, 'utf8')))
+  .filter((p) => !p.noindex)
   .sort((a, b) => (a.slug < b.slug ? 1 : -1));
 
 // Pages that exist as routes, in the live site's own URL shapes.

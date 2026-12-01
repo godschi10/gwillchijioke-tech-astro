@@ -7,7 +7,7 @@ import CommentSection from '../components/CommentSection.astro';
 import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 import { postPaths } from '../lib/routes';
-import { buildPostSchema } from '../lib/post-schema';
+import { buildPostSchema, cleanMetadata } from '../lib/post-schema';
 import { SITE } from '../data/site/nav';
 import '../styles/share.css';
 
@@ -39,10 +39,12 @@ const { json: postSchemaJson } = buildPostSchema(postForSchema, Astro.site, fall
 const categoryCrumb = String(fragments.breadcrumb || '').match(
   /<a href="%BASE%(\/category\/[^"]+)"[^>]*>([^<]+)<\/a>/i,
 );
-const fullTitle = `${title} - ${SITE.name}`;
+const headline = cleanMetadata(title);
+const seoHeadline = headline.replace(/[\u{1F300}-\u{1FAFF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim();
+const fullTitle = `${seoHeadline} - ${SITE.name}`;
 const seoTitle = fullTitle.length <= 60
   ? fullTitle
-  : (title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}\u2026`);
+  : (seoHeadline.length <= 60 ? seoHeadline : `${seoHeadline.slice(0, 59).trimEnd()}\u2026`);
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'All posts', path: '/all-posts/' },

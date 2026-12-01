@@ -190,6 +190,45 @@ def shorten(text: str, limit: int) -> str:
     return (cut or text[:limit - 1]).rstrip(' ,.;:') + '\u2026'
 
 
+def description_suffix(rel: Path | None) -> str:
+    if rel is None:
+        return 'Tested before publishing.'
+    parts = rel.parts
+    if parts and parts[0] == 'tools':
+        return 'Runs in your browser: free, private and no sign-up.'
+    if parts and parts[0] in ('category', 'tag'):
+        return 'Browse tested guides, code and honest trade-offs.'
+    if rel.name == 'index.html' and len(parts) == 1:
+        return 'Tested on real hardware before publishing.'
+    return 'The full guide covers setup, code and the trade-offs that matter.'
+
+
+def normalize_description(text: str, rel: Path | None) -> str:
+    """Return a complete 150-160 character description, never a mid-word ellipsis."""
+    text = clean_text(text)
+    had_ellipsis = text.endswith('\u2026') or text.endswith('...')
+    if had_ellipsis:
+        text = text.rstrip('.\u2026 ').strip()
+        # Drop the partial word left by the capture truncation.
+        if text and text[-1] not in '.!?':
+            text = text.rsplit(' ', 1)[0].rstrip(' ,;:')
+    if len(text) < 150:
+        text = (text.rstrip(' .,;:') + '. ' + description_suffix(rel)).strip()
+    if len(text) > 160:
+        cut = -1
+        for mark in ('. ', '? ', '! '):
+            pos = text.rfind(mark, 0, 161)
+            if pos > cut:
+                cut = pos + 1
+        if cut >= 150:
+            text = text[:cut].strip()
+        else:
+            text = text[:160].rsplit(' ', 1)[0].rstrip(' ,;:') + '.'
+    if len(text) < 150:
+        text = (text.rstrip(' .,;:') + '. ' + description_suffix(rel)).strip()
+    return text[:160]
+
+
 def clean_meta(html: str, rel: Path | None = None) -> str:
     def title_sub(m):
         title = clean_text(m.group(1))
@@ -208,7 +247,7 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
         key = re.search(r'\b(name|property)="([^"]+)"', tag, re.I).group(2).lower()
         text = clean_text(c.group(1))
         if 'description' in key:
-            text = shorten(text, 158)
+            text = normalize_description(text, rel)
         else:
             text = shorten(text, 65)
         return tag[:c.start(1)] + htmlmod.escape(text, quote=True) + tag[c.end(1):]
@@ -248,6 +287,10 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
                     d = d.rstrip(' .') + ' Page ' + page_no + '.'
                 return mm.group(1) + htmlmod.escape(d, quote=True) + mm.group(3)
             html = re.sub(r'(<meta\s+name="description"\s+content=")([^"]*)(")', add_page, html, count=1, flags=re.I)
+        # Route-specific descriptions and page numbers were applied after the
+        # first pass; normalize every description surface once more so all
+        # indexable pages land in the 150-160 character band.
+        html = META_TAG.sub(meta_sub, html)
         noindex_pages = {
             'test/index.html', 'test-2/index.html', 'test-3/index.html',
             'qa-mode-test-how-do-i-lazy-load-images-in-wordpress/index.html',
@@ -329,6 +372,24 @@ def rewrite_old_origin(html: str) -> str:
     return html
 
 
+def fix_pinterest_media(html: str) -> str:
+    """Point Pinterest's media= at the page's real OG image.
+
+    Captured share fragments carry media=/?gwill_og=NN, which returns HTML and
+    produces a broken pin. The OG meta tag is already the corrected image.
+    """
+    og = re.search(r'<meta\b[^>]*property="og:image"[^>]*content="([^"]+)"', html, re.I)
+    if not og:
+        return html
+    media = quote(htmlmod.unescape(og.group(1)), safe='')
+    return re.sub(
+        r'(pinterest\.com/pin/create/button/\?[^"]*?\bmedia=)[^&"]+',
+        lambda m: m.group(1) + media,
+        html,
+        flags=re.I,
+    )
+
+
 def write_headers():
     """Substitute deployment values into the edge header template."""
     path = DIST / '_headers'
@@ -354,15 +415,15 @@ def write_sitemap():
         canonical = re.search(r'<link\s+rel="canonical"\s+href="([^"]+)"', html, re.I)
         if canonical:
             published = re.search(r'"datePublished"\s*:\s*"([^"]+)"', html)
-            if published:
-                lastmod = published.group(1)[:10]
-            else:
-                lastmod = datetime.fromtimestamp(path.stat().st_mtime).strftime('%Y-%m-%d')
+            # Only emit a real content date. Build-time mtimes make every deploy
+            # look like a content change and are not a freshness signal.
+            lastmod = published.group(1)[:10] if published else ''
             urls[htmlmod.unescape(canonical.group(1))] = lastmod
     lines = []
     for u in sorted(urls):
         lastmod = urls[u]
-        lines.append(f'  <url><loc>{xml_escape(u)}</loc><lastmod>{lastmod}</lastmod></url>')
+        extra = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
+        lines.append(f'  <url><loc>{xml_escape(u)}</loc>{extra}</url>')
     body = '\n'.join(lines)
     (DIST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
@@ -422,6 +483,7 @@ def main():
         new_html = fix_avatar_alt(new_html)
         new_html = rewrite_old_origin(new_html)
         new_html = rewrite_root_links(new_html)
+        new_html = fix_pinterest_media(new_html)
         new_html = clean_meta(new_html, rel)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')

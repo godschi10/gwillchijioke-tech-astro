@@ -1,3 +1,13 @@
+## 0.9.18
+
+- SEO: About meta/OG/Twitter description now says 41 tested guides, not 240+; source and search index corrected.
+- SEO: BreadcrumbList now mirrors the visible trail on archive/tag/all-posts/author pagination (Home > All posts > Category > Page N), not just Home + page name.
+- SEO: noindex the five archives whose only posts are noindexed (`/category/ai/`, `/category/gutenberg/`, `/category/android/android-tutorials/`, `/tag/docker/`, `/tag/redis/`); sitemap 97 -> 92.
+- SEO: all 92 indexable descriptions normalized to 150-160 characters with no mid-word ellipsis; About description fixed at 160.
+- SEO: sitemap lastmod now emitted only for posts with a real datePublished (25/92), not build mtimes.
+- SEO: Pinterest share media points at the page OG image; WebSite SearchAction targets `/search/?s=`; RSS excludes noindexed posts.
+- SEO: remove emoji from the Android storage SEO title where it was forcing an ellipsis.
+
 ## 0.9.17
 
 - SEO: noindex all 15 posts under 400 words (including four demo captures and the 96-word case-study post); sitemap 109 -> 97. Content stays live for existing links but is not offered for indexing.

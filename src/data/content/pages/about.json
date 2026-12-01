@@ -1,7 +1,7 @@
 {
   "name": "about",
   "title": "About - G-will Chijioke",
-  "description": "G-will Chijioke — web developer and Android tester in Lagos. Four years, 240+ hands-on guides, every one tested on real hardware before publishing. Zero spon…",
+  "description": "G-will Chijioke is a web developer and Android tester in Lagos with four years of hands-on experience. Every guide is tested on real hardware before publishing.",
   "canonical": "/about/",
   "bodyClass": "wp-singular page-template page-template-page-about page-template-page-about-php page page-id-74 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">About</span></li>\n</ol>\n</nav>",

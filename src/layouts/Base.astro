@@ -80,7 +80,7 @@ const siteSchema = jsonLd({
   inLanguage: 'en',
   potentialAction: {
     '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}?s={search_term_string}` },
+    target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}search/?s={search_term_string}` },
     'query-input': 'required name=search_term_string',
   },
 });

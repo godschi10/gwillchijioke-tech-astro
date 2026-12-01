@@ -43,6 +43,8 @@
           u.searchParams.set('url', pageUrl);
         } else if (host === 'pinterest.com') {
           u.searchParams.set('url', pageUrl);
+          var ogImage = document.querySelector('meta[property="og:image"]');
+          if (ogImage && ogImage.content) u.searchParams.set('media', ogImage.content);
         }
         a.href = u.toString();
       } catch (e) { /* leave an unparseable third-party URL alone */ }
