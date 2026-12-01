@@ -895,7 +895,7 @@ body .card h3 a:hover { color: var(--c, var(--green)) }
 .filter-pills { gap: 8px; flex-wrap: wrap; display: flex; align-items: center }
 @media (max-width: 1023px), (max-width: 1024px) and (hover: none) {
   a.badge { min-height: 44px }
-  .footer-bottom a { min-height: 44px; display: inline-flex; align-items: center }
+  .footer-bottom > a { min-height: 44px; display: inline-flex; align-items: center }
 }
 @media (max-width: 767px) {
   .card-excerpt { font-size: 14px }
@@ -1543,7 +1543,7 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
 }
 
 /* ── 15d. Bottom bar ───────────────────────────────────────────────── */
-.footer-bottom { border-top: 1px solid var(--border); padding: 20px var(--sp-4); display: flex; justify-content: space-between; font-size: 12px; color: var(--dim2); flex-wrap: wrap; gap: 10px }
+.footer-bottom { border-top: 1px solid var(--border); padding: 20px var(--sp-4); display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--dim2); flex-wrap: wrap; gap: 10px }
 .footer-bottom a { color: var(--dim2); transition: color .15s }
 .footer-credit { white-space: nowrap }
 .footer-credit a { color: var(--green); font-weight: 600 }
@@ -1696,11 +1696,17 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
   /* ── 15u. "You are here" rail on touch - straight left border ───────*/
   .footer-col-links a.is-current { color: var(--green); background: var(--green-dim); box-shadow: inset 2px 0 0 var(--green); padding-left: 12px }
 
-  /* ── 15t. Bottom bar ────────────────────────────────────────────────*/
-  .footer-bottom { display: grid; grid-template-columns: 1fr 1fr; align-items: center; text-align: center; gap: 10px 12px; padding: 16px var(--sp-4) }
-  .footer-bottom > span { grid-column: 1 / -1 }
-  .footer-bottom a { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; width: 100% }
-  .footer-bottom span { font-size: 12px }
+  /* ── 15t. Bottom bar — match the WordPress stack: centred rows. ───── */
+  .footer-bottom { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 20px var(--sp-4) }
+  .footer-bottom > span { font-size: 12px }
+  .footer-bottom > a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    padding: 0 12px;
+  }
   @media (hover: hover) {
     .footer-bottom a:hover { border-color: var(--green-border); color: var(--green) }
   }

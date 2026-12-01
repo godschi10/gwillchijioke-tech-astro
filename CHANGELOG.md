@@ -1,3 +1,8 @@
+## 0.9.12
+
+- Restore the WordPress-style footer ending: one centred column for copyright, credit, Back to top and Back to home.
+- The credit link no longer inherits the full-width 44px footer-link rule, so "Designed & built by G-will Chijioke" stays on one centred line.
+- Back to top and Back to home keep 44px touch targets; desktop footer row stays a single aligned row.
 ## 0.9.11
 
 - Responsive audit fixes: 1024px coarse-pointer tablets now get the mobile drawer and split-tap submenus instead of the desktop hover nav.
