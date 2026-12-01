@@ -43,7 +43,7 @@ const id = String(postId);
     <div class="comments-toolbar" id="comments-toolbar" hidden>
       <label class="comments-search">
         <span class="screen-reader-text">Search comments</span>
-        <input id="comments-search" type="search" placeholder="Search comments…" autocomplete="off" />
+        <input id="comments-search" type="text" inputmode="search" enterkeyhint="search" placeholder="Search comments…" autocomplete="off" aria-label="Search comments" />
       </label>
       <div class="comments-sort" role="group" aria-label="Sort comments">
         <button type="button" data-sort="newest" class="is-active" aria-pressed="true">Newest</button>

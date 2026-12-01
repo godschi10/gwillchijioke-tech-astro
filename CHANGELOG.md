@@ -1,3 +1,10 @@
+## 0.9.14
+
+- Cross-browser audit fixes: Safari <15 card-thumbnail aspect-ratio fallback; Safari <16 overflow:clip fallback that preserves sticky headers.
+- Longhand top/right/bottom/left before the remaining bare `inset:0` rules (comment avatars, JSON highlight layer).
+- iOS: all tool text-like controls now 16px at ≤767px; the four native `type=search` fields use `type=text` + `inputmode`/`enterkeyhint` so iOS cannot inflate their height.
+- Lightbox uses `80dvh`/`70dvh` with `vh` fallbacks; bell on-state keeps a `--green-dim` fallback before `color-mix`.
+- Sanitizer preserves `enterkeyhint`, `spellcheck` and `autocapitalize` on captured tool inputs.
 ## 0.9.13
 
 - Fixed the WCAG 2.2 AA audit findings: captured `label[for]` survives sanitisation; remaining tool controls have explicit names.

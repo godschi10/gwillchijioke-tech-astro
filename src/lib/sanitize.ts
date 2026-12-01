@@ -29,7 +29,7 @@ const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
   track: ['src', 'kind', 'srclang', 'label', 'default'],
   form: ['action', 'method', 'role'],
   label: ['for'],
-  input: ['type', 'name', 'placeholder', 'value', 'required', 'maxlength', 'autocomplete', 'id', 'class', 'aria-label', 'checked', 'disabled', 'inputmode', 'min', 'max', 'step', 'pattern'],
+  input: ['type', 'name', 'placeholder', 'value', 'required', 'maxlength', 'autocomplete', 'id', 'class', 'aria-label', 'checked', 'disabled', 'inputmode', 'enterkeyhint', 'spellcheck', 'autocapitalize', 'min', 'max', 'step', 'pattern'],
   button: ['type', 'class', 'aria-label', 'disabled', 'aria-expanded', 'aria-controls'],
   template: ['class', 'data-*'],
   svg: ['viewBox', 'preserveAspectRatio', 'version', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'fill-rule', 'clip-rule', 'opacity', 'class', 'aria-hidden', 'focusable', 'xmlns'],

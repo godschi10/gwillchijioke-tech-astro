@@ -17,7 +17,7 @@ const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
 ---
 
-<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined}>
+<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page">
   <link slot="head" rel="stylesheet" href={cssHref} />
   <Fragment set:html={f(data.body)} />
   <AdSlot variant="before-footer" />
