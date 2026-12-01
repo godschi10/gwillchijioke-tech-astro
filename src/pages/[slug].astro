@@ -16,21 +16,49 @@ export function getStaticPaths() {
 }
 
 const { post } = Astro.props as any;
-const { title, fragments, articleClass, description, canonical, ogImage } = post;
+const { title, fragments, articleClass, description, canonical } = post;
 const wpPostId = String(post.wpPostId || (String(articleClass || '').match(/post-(\d+)/) || [])[1] || '');
 
 // Every fragment carries %BASE% placeholders; substitute once here.
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const fallbackSlug = String(Astro.params.slug || post.slug || '');
-const { json: postSchemaJson } = buildPostSchema(post, Astro.site, fallbackSlug);
+const canonicalPath = canonical
+  ? new URL(canonical, 'https://placeholder.invalid').pathname
+  : `/${fallbackSlug}/`;
+// Some captured og:image values are the WordPress ?gwill_og= endpoint, which
+// returns HTML rather than an image. Fall back to the article cover.
+const coverMatch = String(fragments.cover || '').match(/<img\b[^>]*\bsrc="([^"]+)"/i);
+const coverPath = coverMatch
+  ? coverMatch[1].replaceAll('%BASE%', BASE_NS).replace(BASE_NS, '')
+  : '';
+const effectiveOgImage = post.ogImage && !/[?&]gwill_og=/.test(post.ogImage)
+  ? post.ogImage
+  : (coverPath || '/og-default-v3.png');
+const postForSchema = { ...post, ogImage: effectiveOgImage };
+const { json: postSchemaJson } = buildPostSchema(postForSchema, Astro.site, fallbackSlug);
+const categoryCrumb = String(fragments.breadcrumb || '').match(
+  /<a href="%BASE%(\/category\/[^"]+)"[^>]*>([^<]+)<\/a>/i,
+);
+const fullTitle = `${title} - ${SITE.name}`;
+const seoTitle = fullTitle.length <= 60
+  ? fullTitle
+  : (title.length <= 60 ? title : `${title.slice(0, 59).trimEnd()}\u2026`);
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'All posts', path: '/all-posts/' },
+  ...(categoryCrumb ? [{ name: categoryCrumb[2].trim(), path: categoryCrumb[1] }] : []),
+  { name: title, path: canonicalPath },
+];
 ---
 
 <Base
-  title={`${title} - ${SITE.name}`}
+  title={seoTitle}
   description={description || undefined}
   canonical={canonical || undefined}
-  ogImage={ogImage || undefined}
+  ogImage={effectiveOgImage}
   ogType="article"
+  noindex={Boolean(post.noindex)}
+  breadcrumbs={crumbs}
   ldJson={[postSchemaJson]}
   bodyClass="wp-singular post-template-default single single-post wp-theme-gwill-tech-theme gwill-sticky-header">
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>

@@ -4,12 +4,33 @@ import Base from '../layouts/Base.astro';
 import AdSticky from '../components/AdSticky.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { BASE_NS } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
 import { sanitizeHtml } from '../lib/sanitize';
 
 interface Props {
   data: any;
+  noindex?: boolean;
 }
 const { data } = Astro.props;
+const path = String(data.canonical || '/');
+const cleanName = path.startsWith('/author/')
+  ? 'G-will Chijioke'
+  : String(data.title || '')
+    .replace(/\s*[-|]\s*G-will Chijioke.*$/i, '')
+    .replace(/\s+tag archive$/i, '')
+    .trim();
+const crumbs = path === '/' ? [] : [
+  { name: 'Home', path: '/' },
+  { name: cleanName, path },
+];
+const kind = path.startsWith('/author/')
+  ? 'ProfilePage'
+  : (path.startsWith('/category/') || path.startsWith('/tag/') || path.startsWith('/all-posts/') || path === '/tools/')
+    ? 'CollectionPage'
+    : 'WebPage';
+const schema = pageJson(kind, cleanName, path, Astro.site, String(data.description || ''));
+const noindex = Astro.props.noindex ?? Boolean(data.noindex);
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 // Some captures already end with their own before-footer ad, some don't (measured: adding
 // it unconditionally gave 2× on category/author and 0 on all-posts/tag). Render it only
@@ -17,7 +38,7 @@ const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_
 const hasBeforeFooter = (data.body || '').includes('ad-slot--before-footer');
 ---
 
-<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass={data.bodyClass}>
+<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} ldJson={schema ? [jsonLd(schema)] : []}>
   {/* the captured body already CONTAINS the breadcrumb — rendering data.breadcrumb too
       doubled it (bc=4 vs 2 on every list page) and inflated docH */}
   {/* the captured body already ends with its own before-footer ad — adding another

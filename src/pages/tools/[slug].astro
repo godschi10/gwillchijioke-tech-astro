@@ -6,6 +6,8 @@ import AdSticky from '../../components/AdSticky.astro';
 import { BASE_NS, url } from '../../lib/url';
 import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
+import { jsonLd } from '../../lib/json-ld';
+import { pageJson } from '../../lib/breadcrumbs';
 
 export function getStaticPaths() {
   return toolPaths();
@@ -15,9 +17,31 @@ const { data } = Astro.props as any;
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
+const rawTitle = String(data.title || data.slug);
+const brandless = rawTitle.replace(/\s*[-|]\s*G-will Chijioke.*$/i, '').trim();
+const seoTitle = rawTitle.length <= 60 ? rawTitle : (brandless.length <= 60 ? brandless : `${brandless.slice(0, 59).trimEnd()}\u2026`);
+const toolName = brandless;
+const toolPath = String(data.canonical || `/tools/${data.slug}/`);
+const toolSchema = pageJson('WebPage', toolName, toolPath, Astro.site, String(data.description || ''));
+const softwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: toolName,
+  url: new URL(url(toolPath), Astro.site).href,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+};
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Tools', path: '/tools/' },
+  { name: toolName, path: toolPath },
+];
+const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonLd(item));
 ---
 
-<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page">
+<Base title={seoTitle} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page" breadcrumbs={crumbs} ldJson={schemas}>
   <link slot="head" rel="stylesheet" href={cssHref} />
   <Fragment set:html={f(data.body)} />
   <AdSlot variant="before-footer" />

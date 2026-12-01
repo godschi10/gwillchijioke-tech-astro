@@ -12,6 +12,13 @@ This is the static build of my tech site on GitHub Pages. The WordPress content 
 - Comments read/write through the live WordPress REST API; WordPress remains the moderation backend
 - PWA manifest + service worker for installability and an offline shell
 
+## SEO contract
+
+- Every indexable page has one canonical URL under `https://godschi10.github.io/gwillchijioke-tech-astro/`.
+- `sitemap.xml` is generated from pages with a canonical and no `noindex`; search, 404, offline and demo/test posts are excluded.
+- BlogPosting JSON-LD carries dates, author, publisher and image; captured page types carry BreadcrumbList plus WebPage/CollectionPage/ProfilePage.
+- Captured root-relative links are base-prefixed at build time; a GitHub Pages project site must never emit `/contact/` for `/gwillchijioke-tech-astro/contact/`.
+
 ## Requirements
 
 - Node.js **22.23.4 or newer** (Astro 7 requires it)

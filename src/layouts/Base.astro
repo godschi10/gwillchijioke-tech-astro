@@ -16,6 +16,7 @@ import MobileTabBar from '../components/MobileTabBar.astro';
 import { SITE } from '../data/site/nav';
 import { url, absUrl } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
+import { breadcrumbJson, type Crumb } from '../lib/breadcrumbs';
 import { COMMENTS_ORIGIN, CMS_ORIGIN } from '../lib/site-config';
 
 interface Props {
@@ -26,6 +27,8 @@ interface Props {
   ogType?: string;
   bodyClass?: string;
   ldJson?: string[];
+  noindex?: boolean;
+  breadcrumbs?: Crumb[];
   preloadImage?: { href: string; imagesrcset?: string; imagesizes?: string };
 }
 
@@ -37,6 +40,8 @@ const {
   ogType = 'website',
   bodyClass = '',
   ldJson = [],
+  noindex = false,
+  breadcrumbs = [],
   preloadImage,
 } = Astro.props;
 
@@ -72,6 +77,7 @@ const siteSchema = jsonLd({
   '@type': 'WebSite',
   name: SITE.title,
   url: siteHome,
+  inLanguage: 'en',
   potentialAction: {
     '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}?s={search_term_string}` },
@@ -79,7 +85,12 @@ const siteSchema = jsonLd({
   },
 });
 const frameGuard = readFileSync('public/js/frame-guard.js', 'utf8');
-const scriptHashes = [frameGuard, orgSchema, siteSchema, ...ldJson].map(sh).join(' ');
+const breadcrumbsSchema = breadcrumbJson(breadcrumbs, site);
+const allLdJson = [
+  ...(breadcrumbsSchema ? [jsonLd(breadcrumbsSchema)] : []),
+  ...ldJson,
+].filter(Boolean);
+const scriptHashes = [frameGuard, orgSchema, siteSchema, ...allLdJson].map(sh).join(' ');
 const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CMS_ORIGIN} ${COMMENTS_ORIGIN} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
 ---
 
@@ -103,7 +114,7 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <link rel="preconnect" href="https://secure.gravatar.com" crossorigin />
 
     <title>{title}</title>
-    <meta name="robots" content="max-image-preview:large" />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
 
     <meta name="description" content={description} />
     <meta property="og:type" content={ogType} />
@@ -122,12 +133,12 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <meta name="twitter:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
 
     <link rel="alternate" type="application/rss+xml" title={`${SITE.title} » Feed`} href={url('/rss.xml')} />
-    <link rel="canonical" href={canonicalHref} />
+    {!noindex && <link rel="canonical" href={canonicalHref} />}
 
     <script type="application/ld+json" set:html={orgSchema} />
 
     <script type="application/ld+json" set:html={siteSchema} />
-    {ldJson.map((schema) => <script type="application/ld+json" set:html={schema} />)}
+    {allLdJson.map((schema) => <script type="application/ld+json" set:html={schema} />)}
 
     <link rel="icon" type="image/svg+xml" href={url('/assets/brand/favicon.svg')} />
     <link rel="apple-touch-icon" sizes="180x180" href={url('/assets/brand/apple-touch-icon.png')} />

@@ -13,6 +13,7 @@ export const PostSchema = loose({
   articleClass: z.string().optional(),
   wpPostId: z.union([z.string(), z.number()]).optional(),
   status: z.enum(['published', 'draft']).default('published'),
+  noindex: z.boolean().optional().default(false),
   fragments: fragments.default({}),
 });
 

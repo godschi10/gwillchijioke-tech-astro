@@ -15,8 +15,18 @@ export function cleanMetadata(value = ''): string {
 export function buildPostSchema(post: any, site: URL | undefined, fallbackSlug: string) {
   const fragments = post.fragments || {};
   const header = String(fragments.header || '');
-  const published = (header.match(/itemprop="datePublished" content="([^"]+)"/) || [])[1];
-  const modified = (header.match(/datetime="([^"]+)" itemprop="dateModified"/) || [])[1];
+  const published = (
+    header.match(/itemprop="datePublished"[^>]*datetime="([^"]+)"/i) ||
+    header.match(/datetime="([^"]+)"[^>]*itemprop="datePublished"/i) ||
+    header.match(/itemprop="datePublished"[^>]*content="([^"]+)"/i) ||
+    []
+  )[1];
+  const modified = (
+    header.match(/itemprop="dateModified"[^>]*datetime="([^"]+)"/i) ||
+    header.match(/datetime="([^"]+)"[^>]*itemprop="dateModified"/i) ||
+    header.match(/itemprop="dateModified"[^>]*content="([^"]+)"/i) ||
+    []
+  )[1];
   const slugPath = post.canonical
     ? new URL(post.canonical, 'https://placeholder.invalid').pathname
     : `/${fallbackSlug}/`;

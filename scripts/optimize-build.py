@@ -33,6 +33,7 @@ TWITTER_SCRIPT = re.compile(
     re.I,
 )
 IMG_TAG = re.compile(r'<img\b[^>]*>', re.I)
+HREF_ATTR = re.compile(r'(\bhref=")(/[^"]*)(")', re.I)
 ATTR = re.compile(r'(\b(?:src|srcset)=")([^"]*)(")', re.I)
 
 
@@ -217,14 +218,22 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             tag = unquote(parts[1]).replace('-', ' ').strip()
             page_m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
             suffix = (' - Page ' + page_m.group(1)) if page_m else ''
-            new_title = htmlmod.escape(tag.title() + ' tag archive' + suffix + ' | ' + SITE_NAME)
+            tag_label = tag.upper() if len(tag) <= 3 else tag.title()
+            new_title = htmlmod.escape(tag_label + ' tag archive' + suffix + ' | ' + SITE_NAME)
             new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ', tested before publishing.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
             html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
         PAGE_DESCRIPTIONS = {
-            'contact/index.html': 'Contact G-will Chijioke for web development, Android testing and technical consulting.',
-            'start-here/index.html': 'New here? Start with the guides, tools and topics that define this site.',
-            'author/gwill/index.html': 'G-will Chijioke is a web developer and Android tester in Lagos. Browse every guide.',
+            'contact/index.html': 'Contact G-will Chijioke for custom WordPress builds, Android testing, performance work and technical consulting. Replies personally.',
+            'start-here/index.html': 'New here? Start with the Android, web development and software guides, free tools and topics that define this site.',
+            'author/gwill/index.html': 'G-will Chijioke is a web developer and Android tester in Lagos. Browse every guide he has tested and published.',
+            'case-studies/index.html': 'Selected client work from G-will Chijioke: WordPress builds, performance recoveries and organic-growth projects.',
+            'category/index.html': 'Browse every category on G-will Chijioke: Android, web development, software engineering and Gutenberg.',
+            'category/android/index.html': 'Android guides tested on real devices: permissions, battery, storage and the settings that actually change daily use.',
+            'category/software/index.html': 'Software engineering guides: architecture, debugging, tooling and the practices that survive production.',
+            'category/web-dev/index.html': 'Web development guides: performance, accessibility, WordPress engineering and the modern browser platform.',
+            'category/ai/index.html': 'AI engineering guides: local models, edge inference, harnesses and the workflows that hold up beyond a demo.',
+            'category/gutenberg/index.html': 'Gutenberg guides: block patterns, theme.json, styling and the editor APIs that shape modern WordPress builds.',
         }
         if rel.as_posix() in PAGE_DESCRIPTIONS:
             desc = htmlmod.escape(PAGE_DESCRIPTIONS[rel.as_posix()], quote=True)
@@ -242,6 +251,8 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             'test/index.html', 'test-2/index.html', 'test-3/index.html',
             'qa-mode-test-how-do-i-lazy-load-images-in-wordpress/index.html',
             'pagination-playground-deep-thread-test/index.html',
+            'search/index.html',
+            '404.html',
         }
         if rel.as_posix() in noindex_pages:
             if '<meta name="robots"' not in html:
@@ -260,6 +271,24 @@ def fix_avatar_alt(html: str) -> str:
             return tag[:-1] + ' alt="G-will Chijioke">'
         return tag
     return IMG_TAG_ALT.sub(sub, html)
+
+
+def rewrite_root_links(html: str) -> str:
+    """Deploy base-prefix for captured root-relative hrefs.
+
+    WordPress captures contain /contact/, /category/x/ and / links. On a
+    GitHub Pages project site those resolve to the domain root, not the repo
+    subpath, and become 404s. Leave already-prefixed and external links alone.
+    """
+    if BASE == '/':
+        return html
+    def sub(m):
+        path = m.group(2)
+        if path.startswith('//') or path.startswith(BASE):
+            return m.group(0)
+        new_path = BASE if path == '/' else BASE.rstrip('/') + path
+        return m.group(1) + new_path + m.group(3)
+    return HREF_ATTR.sub(sub, html)
 
 
 def rewrite_old_origin(html: str) -> str:
@@ -382,6 +411,7 @@ def main():
         new_html = a11y_link_names(new_html)
         new_html = fix_avatar_alt(new_html)
         new_html = rewrite_old_origin(new_html)
+        new_html = rewrite_root_links(new_html)
         new_html = clean_meta(new_html, rel)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')

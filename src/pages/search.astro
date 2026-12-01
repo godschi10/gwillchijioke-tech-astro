@@ -6,9 +6,11 @@ import { url } from '../lib/url';
 ---
 
 <Base
-  title="Search guides - gwillchijioke.com"
-  description="Find a guide, tool or page."
+  title="Search guides - G-will Chijioke"
+  description="Search every guide, tool and page on G-will Chijioke."
   bodyClass="wp-page search-results wp-theme-gwill-tech-theme gwill-sticky-header"
+  noindex
+  breadcrumbs={[{ name: 'Home', path: '/' }, { name: 'Search', path: '/search/' }]}
 >
   <link slot="head" rel="stylesheet" href={url('/css/search-page.css')} />
 

@@ -1,6 +1,17 @@
+## 0.9.16
+
+- SEO: base-prefix captured root-relative links (`/contact/`, `/category/...`, `/search/`, `/disclaimer/`) so GitHub Pages no longer serves them as domain-root 404s; 41 broken internal links -> 0 real broken links.
+- SEO: noindex the search results, 404 and offline pages; remove the search page from the sitemap. Sitemap 114 -> 109 URLs.
+- SEO: noindex the four demo/test posts (`ai-post-1`, `deepseek-harness`, `gutenberg-elements-showcase`, image showcase) and remove them from the sitemap.
+- SEO: link the orphaned `/services/` page from the footer; every page now links to it.
+- Schema: BlogPosting now carries datePublished/dateModified from the captured header; BreadcrumbList is emitted server-side because captured inline JSON-LD was stripped by the sanitizer.
+- Schema: WebPage/CollectionPage/ProfilePage/Person on page types; SoftwareApplication on tool pages.
+- SEO: invalid `?gwill_og=` social images fall back to the article cover or the branded default; zero `gwill_og` OG URLs remain.
+- SEO: titles capped at 60 characters without a truncated brand suffix; unique descriptions retained; about page claim corrected from 240+ to the actual 41 guides.
+- Content: removed the Gutenberg demo's dead monthly-archive links from the rendered page.
 ## 0.9.15
 
-- Performance: inline the build CSS (no 127 KB render-blocking stylesheet), inline tool CSS and the clickjacking guard; add CSP hash for the inlined guard.
+- Performance: retained the external theme stylesheet after a live inline trial regressed home to 58 / 3.3 s TBT; inlined the clickjacking guard with its CSP hash.
 - Performance: preload the homepage hero image and article cover image from the real `srcset`/`sizes` candidates.
 - Performance: remove the initial hero fade so the first slide paints immediately; animate only slide changes.
 - Performance: register the service worker during idle rather than the load event.
