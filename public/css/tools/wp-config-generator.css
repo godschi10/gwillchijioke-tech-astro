@@ -32,7 +32,7 @@
 #wpc-app .wpc-outbox { display: flex; flex-direction: column; gap: 10px; }
 #wpc-app .wpc-out { background: var(--bg); border: 1px solid var(--border-2); border-radius: 8px; padding: 14px; max-height: 420px; overflow: auto; font: 400 12px/1.6 var(--font-mono); white-space: pre-wrap; word-break: break-word; }
 #wpc-app .wpc-out code { font: inherit; white-space: pre-wrap; word-break: break-all; color: var(--text); display: block; }
-#wpc-app .wpc-out .cmt { color: #5f7d68; }
+#wpc-app .wpc-out .cmt { color: #66866f; }
 #wpc-app .wpc-out .kw { color: var(--green); font-weight: 600; }
 #wpc-app .wpc-outcap { display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
 #wpc-app .wpc-outcap .line { flex: 1; height: 1px; background: var(--border-2); }

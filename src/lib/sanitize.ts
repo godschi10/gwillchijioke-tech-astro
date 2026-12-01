@@ -28,6 +28,7 @@ const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
   audio: ['src', 'controls', 'preload'],
   track: ['src', 'kind', 'srclang', 'label', 'default'],
   form: ['action', 'method', 'role'],
+  label: ['for'],
   input: ['type', 'name', 'placeholder', 'value', 'required', 'maxlength', 'autocomplete', 'id', 'class', 'aria-label', 'checked', 'disabled', 'inputmode', 'min', 'max', 'step', 'pattern'],
   button: ['type', 'class', 'aria-label', 'disabled', 'aria-expanded', 'aria-controls'],
   template: ['class', 'data-*'],

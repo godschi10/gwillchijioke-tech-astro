@@ -34,8 +34,11 @@ function detect(text){
 }
 function setMode(m){
   mode=m;
-  ['cfx-auto','cfx-apache','cfx-nginx'].forEach(function(id){ $(id).className=''; });
-  $(m==='auto'?'cfx-auto':(m==='apache'?'cfx-apache':'cfx-nginx')).className='cfx-on';
+  ['cfx-auto','cfx-apache','cfx-nginx'].forEach(function(id){
+    var on = id === (m==='auto'?'cfx-auto':(m==='apache'?'cfx-apache':'cfx-nginx'));
+    $(id).className = on ? 'cfx-on' : '';
+    $(id).setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
 }
 ['cfx-auto','cfx-apache','cfx-nginx'].forEach(function(id){
   $(id).addEventListener('click',function(){ setMode(id==='cfx-auto'?'auto':(id==='cfx-apache'?'apache':'nginx')); if(inp.value.trim())analyze(); });

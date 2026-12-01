@@ -1,3 +1,11 @@
+## 0.9.13
+
+- Fixed the WCAG 2.2 AA audit findings: captured `label[for]` survives sanitisation; remaining tool controls have explicit names.
+- Named the drawer submenu buttons; config language control is a labelled group with pressed states; comment sort exposes its selected state.
+- Skip link now focuses main; search Escape returns focus to the toggle; bottom-bar Menu exposes its dialog state; Notify's name includes its visible text.
+- Raised tool code-comment contrast to 4.82:1 and functional control borders to >=3:1 (`--border-control`).
+- Tool previews are labelled focusable regions; JSON's hidden highlight layer is no longer focusable; wp-config gained its H2.
+- Carousel dots are a labelled group with `aria-current`; the reaction picker has `aria-controls`, first-item focus and arrow keys; empty category badges are spans; every button has an explicit type.
 ## 0.9.12
 
 - Restore the WordPress-style footer ending: one centred column for copyright, credit, Back to top and Back to home.

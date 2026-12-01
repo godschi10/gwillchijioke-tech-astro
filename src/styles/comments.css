@@ -559,6 +559,8 @@
   text-transform: uppercase;
 }
 
+.comment-required { color: var(--green); margin-left: 2px }
+
 .comment-form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;

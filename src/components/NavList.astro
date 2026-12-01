@@ -21,7 +21,7 @@ const itemId = (item: any) => String(item.classes.match(/menu-item-(\d+)/)?.[1] 
         {mode === 'mobile' && item.children ? (
           <div class="mno-parent">
             <a href={url(item.href)} class={`nav-link${isActive(item.href) ? ' active' : ''}`}>{item.label}</a>
-            <button type="button" class="mno-caret" aria-expanded="false" aria-controls={`mno-sub-${itemId(item)}`}>
+            <button type="button" class="mno-caret" aria-label={`Toggle ${item.label} submenu`} aria-expanded="false" aria-controls={`mno-sub-${itemId(item)}`}>
               <svg class="nav-caret" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9" /></svg>
             </button>
           </div>

@@ -61,7 +61,9 @@ const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
     </div>
   </a>
   <div class="card-body">
-    {card.badge && <a href={local(card.catHref || '#')} class="badge badge-cat" style={card.style}>{card.badge}</a>}
+    {card.badge && (card.catHref
+      ? <a href={local(card.catHref)} class="badge badge-cat" style={card.style}>{card.badge}</a>
+      : <span class="badge badge-cat" style={card.style}>{card.badge}</span>)}
     <h3><a href={local(card.href)}>{card.title}</a></h3>
     {card.excerpt && <p class="card-excerpt">{card.excerpt}</p>}
     <div class="card-meta">

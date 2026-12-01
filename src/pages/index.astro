@@ -72,6 +72,7 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
             >
               {gridSection.filters.map((f: any) => (
                 <button
+                  type="button"
                   class={`pill${f.cat ? ' pill-cat' : ''}${f.active ? ' on' : ''}`}
                   data-filter={f.value}
                   style={f.style || undefined}

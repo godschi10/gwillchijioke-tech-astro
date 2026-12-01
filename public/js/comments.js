@@ -145,6 +145,21 @@
     statusEl.textContent = message || '';
   }
 
+  function markInvalid(field, statusId) {
+    if (!field) return;
+    field.setAttribute('aria-invalid', 'true');
+    if (statusId) field.setAttribute('aria-describedby', statusId);
+    field.focus();
+  }
+
+  function clearInvalid(fields) {
+    (fields || []).forEach(function (field) {
+      if (!field) return;
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    });
+  }
+
   function setExpanded(expanded) {
     state.opened = expanded;
     if (panel) panel.hidden = !expanded;
@@ -450,16 +465,16 @@
     form.innerHTML =
       '<div class="comment-reply-head">Reply to <strong>' + esc(author) + '</strong></div>' +
       '<div class="comment-form-row">' +
-        '<p><label>Name</label><input name="author" type="text" placeholder="Your name" autocomplete="name" maxlength="80" value="' + esc(nameEl ? nameEl.value : '') + '" /></p>' +
-        '<p><label>Email</label><input name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="120" value="' + esc(emailEl ? emailEl.value : '') + '" /></p>' +
+        '<p><label for="reply-' + esc(parentId) + '-name">Name <span class="comment-required" aria-hidden="true">*</span></label><input id="reply-' + esc(parentId) + '-name" name="author" type="text" placeholder="Your name" autocomplete="name" maxlength="80" required value="' + esc(nameEl ? nameEl.value : '') + '" /></p>' +
+        '<p><label for="reply-' + esc(parentId) + '-email">Email <span class="comment-required" aria-hidden="true">*</span></label><input id="reply-' + esc(parentId) + '-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" maxlength="120" required value="' + esc(emailEl ? emailEl.value : '') + '" /></p>' +
       '</div>' +
-      '<p><label>Reply</label><textarea name="comment" rows="3" maxlength="2000" placeholder="Write your reply…"></textarea></p>' +
+      '<p><label for="reply-' + esc(parentId) + '-comment">Reply <span class="comment-required" aria-hidden="true">*</span></label><textarea id="reply-' + esc(parentId) + '-comment" name="comment" rows="3" maxlength="2000" required placeholder="Write your reply…"></textarea></p>' +
       '<input class="gwill-hp" name="gwill_hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />' +
       '<div class="comment-reply-actions">' +
         '<button class="comment-reply-submit" type="submit">Post reply</button>' +
         '<button class="comment-reply-cancel" type="button">Cancel</button>' +
       '</div>' +
-      '<div class="comment-status" role="status" aria-live="polite"></div>';
+      '<div class="comment-status" id="reply-' + esc(parentId) + '-status" role="status" aria-live="polite"></div>';
 
     host.appendChild(form);
     var ta = form.querySelector('textarea');
@@ -478,9 +493,13 @@
       var hp = f.querySelector('[name="gwill_hp"]');
       status.className = 'comment-status';
       status.textContent = '';
-      if (name.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Add your name.'; return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.className = 'comment-status is-error'; status.textContent = 'That email doesn’t look right.'; return; }
-      if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; return; }
+      var rn = f.querySelector('[name="author"]');
+      var re = f.querySelector('[name="email"]');
+      var rc = f.querySelector('[name="comment"]');
+      [rn, re, rc].forEach(function (field) { if (field) { field.removeAttribute('aria-invalid'); field.removeAttribute('aria-describedby'); } });
+      if (name.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Add your name.'; markInvalid(rn, status.id); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.className = 'comment-status is-error'; status.textContent = 'That email doesn’t look right.'; markInvalid(re, status.id); return; }
+      if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; markInvalid(rc, status.id); return; }
       submit.disabled = true; submit.textContent = 'Posting…';
 
       fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {
@@ -545,8 +564,10 @@
       if (wrap === except) return;
       var picker = wrap.querySelector('.reaction-picker');
       var summary = wrap.querySelector('.react-summary');
+      var inside = picker && picker.contains(document.activeElement);
       if (picker) picker.hidden = true;
       if (summary) summary.setAttribute('aria-expanded', 'false');
+      if (inside && summary) summary.focus();
     });
   }
 
@@ -563,6 +584,8 @@
       if (!wasOpen) {
         picker.hidden = false;
         summary.setAttribute('aria-expanded', 'true');
+        var first = picker.querySelector('.react-option');
+        if (first) first.focus();
       }
       return;
     }
@@ -598,7 +621,21 @@
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closePickers();
+    if (e.key === 'Escape') { closePickers(); return; }
+    var option = e.target.closest && e.target.closest('.reaction-picker .react-option');
+    if (!option) return;
+    var picker = option.closest('.reaction-picker');
+    if (!picker) return;
+    var opts = Array.prototype.slice.call(picker.querySelectorAll('.react-option'));
+    var idx = opts.indexOf(option);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      var next = e.key === 'ArrowDown' ? (idx + 1) % opts.length : (idx - 1 + opts.length) % opts.length;
+      opts[next].focus();
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      opts[e.key === 'Home' ? 0 : opts.length - 1].focus();
+    }
   });
 
   if (searchEl) {
@@ -615,14 +652,28 @@
   sortButtons.forEach(function (button) {
     button.addEventListener('click', function () {
       state.sort = button.getAttribute('data-sort') || 'newest';
-      sortButtons.forEach(function (b) { b.classList.toggle('is-active', b === button); });
+      sortButtons.forEach(function (b) {
+        b.classList.toggle('is-active', b === button);
+        b.setAttribute('aria-pressed', b === button ? 'true' : 'false');
+      });
       renderThread();
     });
   });
 
   if (bodyEl && charCount) {
-    bodyEl.addEventListener('input', function () { charCount.textContent = String(bodyEl.value.length); });
+    bodyEl.addEventListener('input', function () {
+      charCount.textContent = String(bodyEl.value.length);
+      bodyEl.removeAttribute('aria-invalid');
+      bodyEl.removeAttribute('aria-describedby');
+    });
   }
+  [nameEl, emailEl].forEach(function (field) {
+    if (!field) return;
+    field.addEventListener('input', function () {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    });
+  });
 
   if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -633,9 +684,10 @@
     var honeypot = document.getElementById('gwill-hp');
 
     setStatus('', '');
-    if (name.length < 2) { setStatus('Add your name.', 'error'); nameEl && nameEl.focus(); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('That email doesn’t look right.', 'error'); emailEl && emailEl.focus(); return; }
-    if (body.length < 2) { setStatus('Write a comment first.', 'error'); bodyEl && bodyEl.focus(); return; }
+    clearInvalid([nameEl, emailEl, bodyEl]);
+    if (name.length < 2) { setStatus('Add your name.', 'error'); markInvalid(nameEl, 'comment-status'); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus('That email doesn’t look right.', 'error'); markInvalid(emailEl, 'comment-status'); return; }
+    if (body.length < 2) { setStatus('Write a comment first.', 'error'); markInvalid(bodyEl, 'comment-status'); return; }
 
     if (submitEl) { submitEl.disabled = true; submitEl.value = 'Posting…'; }
     fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {

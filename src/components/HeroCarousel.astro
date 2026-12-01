@@ -51,7 +51,9 @@ const { slides } = Astro.props;
               <div class="hc-scrim" aria-hidden="true" />
             </div>
             <div class="hc-body">
-              {s.cat && <a href={local(s.catHref || '#')} class="badge badge-cat" style={s.style}>{s.cat}</a>}
+              {s.cat && (s.catHref
+                ? <a href={local(s.catHref)} class="badge badge-cat" style={s.style}>{s.cat}</a>
+                : <span class="badge badge-cat" style={s.style}>{s.cat}</span>)}
               <h2 class="hc-title"><a href={local(s.href)}>{s.title}</a></h2>
               {s.deck && <p class="hc-deck">{s.deck}</p>}
               <div class="hc-meta">
@@ -69,7 +71,7 @@ const { slides } = Astro.props;
       <button type="button" class="hc-arrow" data-hc-prev aria-label="Previous featured post">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg>
       </button>
-      <div class="hc-dots" role="tablist" aria-label="Featured post slides"></div>
+      <div class="hc-dots" role="group" aria-label="Choose featured post"></div>
       <button type="button" class="hc-arrow" data-hc-next aria-label="Next featured post">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
       </button>

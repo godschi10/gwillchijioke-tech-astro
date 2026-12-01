@@ -66,6 +66,7 @@ Table of Contents
   --surface-2: #181c24;
   --border: #596276; /* ≥3:1 vs bg/surface - WCAG 1.4.11 non-text contrast */
   --border-2: #252836;
+  --border-control: #6b7a94; /* functional input boundary - 3.9:1 on surface-2, 4.28:1 on surface */
   --text: #e2e8f0;
   --mid: #8896aa;
   --dim: #7586a0;
@@ -3319,3 +3320,6 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   opacity: .45;
   cursor: not-allowed;
 }
+
+/* Accessibility: functional control boundaries (WCAG 1.4.11) */
+.site-main:focus { outline: none }

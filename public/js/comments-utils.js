@@ -100,13 +100,14 @@
         '</button>';
     }).join('');
 
+    var pickerId = 'reaction-picker-' + id;
     return '<div class="comment-reactions" data-comment-id="' + esc(id) + '">' +
       '<button type="button" class="react-summary" data-comment-id="' + esc(id) +
-        '" aria-haspopup="menu" aria-expanded="false" aria-label="' + aria + '">' +
+        '" aria-haspopup="menu" aria-expanded="false" aria-controls="' + pickerId + '" aria-label="' + aria + '">' +
         '<span class="react-stack">' + stack + '</span>' +
         '<span class="react-total">' + label + '</span>' +
       '</button>' +
-      '<div class="reaction-picker" role="menu" hidden>' + options + '</div>' +
+      '<div class="reaction-picker" id="' + pickerId + '" role="menu" hidden>' + options + '</div>' +
     '</div>';
   }
 

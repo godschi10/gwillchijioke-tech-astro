@@ -586,6 +586,10 @@ Table of Contents
 	// ── 30. closeOnly─────────────────────────────────────────
 	function closeOnly() {
 		close();
+		// Return the keyboard focus to the control that opened the search;
+		// without this, Escape drops focus on <body> and the next Tab starts
+		// from the top of the document.
+		if ( toggles[0] ) toggles[0].focus();
 	}
 
 	// v1.16.92 (King clarification): the in-field "x" clears ALL text
@@ -623,7 +627,7 @@ Table of Contents
 		input.addEventListener( 'keydown', function ( e ) {
 			if ( e.key === 'Escape' ) {
 				e.preventDefault();
-				close();
+				closeOnly();
 			}
 			if ( e.key === 'ArrowDown' ) {
 				e.preventDefault();

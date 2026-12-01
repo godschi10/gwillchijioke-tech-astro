@@ -462,6 +462,7 @@ Table of Contents
 	var scrollables = document.querySelectorAll( 'pre, code, .wp-block-code, figure.wp-block-table, .wp-block-table' );
 	scrollables.forEach( function ( el ) {
 		if ( el.hasAttribute( 'tabindex' ) ) { return; }
+		if ( el.closest( '[aria-hidden="true"]' ) ) { return; }
 		var cs = getComputedStyle( el );
 		var scrollsX = /auto|scroll/.test( cs.overflowX );
 		if ( scrollsX ) {

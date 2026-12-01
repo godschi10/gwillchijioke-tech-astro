@@ -46,9 +46,9 @@ const id = String(postId);
         <input id="comments-search" type="search" placeholder="Search comments…" autocomplete="off" />
       </label>
       <div class="comments-sort" role="group" aria-label="Sort comments">
-        <button type="button" data-sort="newest" class="is-active">Newest</button>
-        <button type="button" data-sort="oldest">Oldest</button>
-        <button type="button" data-sort="top">Top</button>
+        <button type="button" data-sort="newest" class="is-active" aria-pressed="true">Newest</button>
+        <button type="button" data-sort="oldest" aria-pressed="false">Oldest</button>
+        <button type="button" data-sort="top" aria-pressed="false">Top</button>
       </div>
     </div>
 
@@ -65,23 +65,23 @@ const id = String(postId);
 
       <form class="comment-form" id="comment-form" novalidate>
         <p class="comment-notes">
-          I read every comment before it goes live. Your email stays private.
+          I read every comment before it goes live. Your email stays private. All fields are required.
         </p>
 
         <div class="comment-form-row">
           <p>
-            <label for="comment-author">Name</label>
+            <label for="comment-author">Name <span class="comment-required" aria-hidden="true">*</span></label>
             <input id="comment-author" name="author" type="text" placeholder="Your name" autocomplete="name" required maxlength="80" />
           </p>
           <p>
-            <label for="comment-email">Email</label>
+            <label for="comment-email">Email <span class="comment-required" aria-hidden="true">*</span></label>
             <input id="comment-email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required maxlength="120" />
             <span class="comment-field-hint">For your avatar and moderation. Never published.</span>
           </p>
         </div>
 
         <p>
-          <label for="comment-content">Comment</label>
+          <label for="comment-content">Comment <span class="comment-required" aria-hidden="true">*</span></label>
           <textarea id="comment-content" name="comment" rows="5" placeholder="Write your comment…" required maxlength="2000"></textarea>
           <span class="comment-char-counter"><span id="comment-char-count">0</span> / 2000</span>
         </p>

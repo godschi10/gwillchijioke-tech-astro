@@ -68,7 +68,7 @@
 #ngxapp .out-cap {font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:10px}
 #ngxapp .preview {background:var(--bg);border:1px solid var(--border-2);border-radius:8px;padding:14px;max-height:420px;overflow:auto;font-size:12px;line-height:1.6}
 #ngxapp .preview code {font:inherit;white-space:pre-wrap;word-break:break-word;color:var(--text);display:block;overflow-wrap:anywhere}
-#ngxapp .preview .cmt {color:#5f7d68}
+#ngxapp .preview .cmt {color:#66866f}
 #ngxapp .preview .kw {color:var(--cyan);font-weight:600}
 #ngxapp .preview .brace {color:var(--green);font-weight:600}
 #ngxapp .preview .str {color:var(--amber)}

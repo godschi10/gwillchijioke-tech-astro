@@ -81,3 +81,13 @@ select,
 
 /* --- */
 
+
+
+/* Functional control boundaries must remain identifiable at 3:1 (WCAG 1.4.11).
+   Decorative panel edges stay on the quiet --border tokens above. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.ccx-breaking),
+select,
+textarea:not(.ccx-breaking) { border-color: var(--border-control) !important; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.ccx-breaking):focus,
+select:focus,
+textarea:not(.ccx-breaking):focus { border-color: var(--green) !important; }

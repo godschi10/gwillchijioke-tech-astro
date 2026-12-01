@@ -66,15 +66,14 @@ Table of Contents
 		var dot = document.createElement( 'button' );
 		dot.type = 'button';
 		dot.className = 'hc-dot' + ( i === 0 ? ' is-active' : '' );
-		dot.setAttribute( 'role', 'tab' );
-		dot.setAttribute( 'aria-selected', i === 0 ? 'true' : 'false' );
+		dot.setAttribute( 'aria-current', i === 0 ? 'true' : 'false' );
 		dot.setAttribute( 'aria-label', 'Go to slide ' + ( i + 1 ) );
 		dot.tabIndex = i === 0 ? 0 : -1;
 		dot.addEventListener( 'click', function () { goTo( i ); restart( true ); } );
 		dotsWrap.appendChild( dot );
 		dots.push( dot );
 	} );
-	dotsWrap.setAttribute( 'role', 'tablist' );
+	dotsWrap.setAttribute( 'role', 'group' );
 	dotsWrap.addEventListener( 'keydown', function ( event ) {
 		var next = null;
 		if ( event.key === 'ArrowRight' || event.key === 'ArrowDown' ) next = ( current + 1 ) % slides.length;
@@ -100,7 +99,7 @@ Table of Contents
 		dots.forEach( function ( dot, i ) {
 			var active = i === current;
 			dot.classList.toggle( 'is-active', active );
-			dot.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+			dot.setAttribute( 'aria-current', active ? 'true' : 'false' );
 			dot.tabIndex = active ? 0 : -1;
 		} );
 		startProgress();
