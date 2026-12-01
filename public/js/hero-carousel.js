@@ -93,7 +93,9 @@ Table of Contents
 		current = ( index + slides.length ) % slides.length;
 		slides.forEach( function ( slide, i ) {
 			var active = i === current;
+			var wasActive = slide.classList.contains( 'is-active' );
 			slide.classList.toggle( 'is-active', active );
+			slide.classList.toggle( 'is-entering', active && ! wasActive );
 			slide.setAttribute( 'aria-hidden', active ? 'false' : 'true' );
 		} );
 		dots.forEach( function ( dot, i ) {

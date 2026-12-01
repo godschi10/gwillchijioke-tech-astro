@@ -13,6 +13,18 @@ import { local } from '../lib/media';
 import { url } from '../lib/url';
 
 const { hero, sections, newsletter } = home as any;
+const firstHero = hero && hero[0];
+const webpSet = (set: string) => (set || '').split(',').map((part: string) => {
+  const [src, descriptor] = part.trim().split(/\s+/);
+  return `${url(src + '.webp')}${descriptor ? ' ' + descriptor : ''}`;
+}).join(', ');
+const preloadImage = firstHero && firstHero.img
+  ? {
+      href: url(firstHero.img + '.webp'),
+      imagesrcset: webpSet(firstHero.srcset),
+      imagesizes: '(max-width: 500px) 300px, (max-width: 1023px) 768px, 1024px',
+    }
+  : undefined;
 
 // Sections that carry the filter grid are the "across the blog" one (has filters, no viewAll).
 const catSections = sections.filter((s: any) => s.filters.length === 0);
@@ -21,6 +33,7 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
 
 <Base
   title="G-will Chijioke | Android & Web Engineering"
+  preloadImage={preloadImage}
   bodyClass="home wp-singular page-template-default page page-id-64 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header"
 >
   <h1 class="screen-reader-text">Android tutorials, web engineering and software guides</h1>

@@ -1,3 +1,9 @@
+## 0.9.15
+
+- Performance: inline the build CSS (no 127 KB render-blocking stylesheet), inline tool CSS and the clickjacking guard; add CSP hash for the inlined guard.
+- Performance: preload the homepage hero image and article cover image from the real `srcset`/`sizes` candidates.
+- Performance: remove the initial hero fade so the first slide paints immediately; animate only slide changes.
+- Performance: register the service worker during idle rather than the load event.
 ## 0.9.14
 
 - Cross-browser audit fixes: Safari <15 card-thumbnail aspect-ratio fallback; Safari <16 overflow:clip fallback that preserves sticky headers.

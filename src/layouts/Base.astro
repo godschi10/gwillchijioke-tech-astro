@@ -5,6 +5,7 @@
 // Fidelity law: this file reproduces the WordPress head; it does not improve on it.
 // theme.css is the byte-identical style.css imported ONCE so the original cascade holds.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import '../styles/fonts.css';
 import '../styles/theme.css';
 import '../styles/premium-borders.css';
@@ -25,6 +26,7 @@ interface Props {
   ogType?: string;
   bodyClass?: string;
   ldJson?: string[];
+  preloadImage?: { href: string; imagesrcset?: string; imagesizes?: string };
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   ogType = 'website',
   bodyClass = '',
   ldJson = [],
+  preloadImage,
 } = Astro.props;
 
 const site = Astro.site;
@@ -75,7 +78,8 @@ const siteSchema = jsonLd({
     'query-input': 'required name=search_term_string',
   },
 });
-const scriptHashes = [orgSchema, siteSchema, ...ldJson].map(sh).join(' ');
+const frameGuard = readFileSync('public/js/frame-guard.js', 'utf8');
+const scriptHashes = [frameGuard, orgSchema, siteSchema, ...ldJson].map(sh).join(' ');
 const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CMS_ORIGIN} ${COMMENTS_ORIGIN} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
 ---
 
@@ -91,9 +95,10 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
          edge _headers file when the site is served behind Cloudflare/Netlify. -->
     <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <script is:inline src={url('/js/frame-guard.js')}></script>
+    <script is:inline set:html={frameGuard}></script>
 
     <link rel="preload" href={url('/fonts/jetbrains-mono-latin-400.woff2')} as="font" type="font/woff2" crossorigin />
+    {preloadImage && <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.imagesrcset} imagesizes={preloadImage.imagesizes} fetchpriority="high" />}
     <link rel="dns-prefetch" href="https://secure.gravatar.com" />
     <link rel="preconnect" href="https://secure.gravatar.com" crossorigin />
 

@@ -14,11 +14,18 @@
   var swUrl = manifest ? new URL('sw.js', manifest.href).href : '/sw.js';
   var scope = manifest ? new URL('./', manifest.href).href : '/';
 
-  window.addEventListener('load', function () {
+  // Register after the first paint/idle, not in the load handler: the SW
+  // install/activate work is useful but must not compete with LCP/INP.
+  var register = function () {
     navigator.serviceWorker.register(swUrl, { scope: scope }).catch(function (err) {
       console.warn('PWA service worker registration failed:', err);
     });
-  });
+  };
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(register, { timeout: 3000 });
+  } else {
+    window.addEventListener('load', function () { setTimeout(register, 1500); });
+  }
 
   var installPromptAvailable = false;
   window.addEventListener('beforeinstallprompt', function () {

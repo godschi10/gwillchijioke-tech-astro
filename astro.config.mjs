@@ -11,6 +11,6 @@ export default defineConfig({
   site: SITE_ORIGIN,
   base: BASE_PATH,
   trailingSlash: 'always',
-  build: { assetsInlineLimit: 4096 },
+  build: { assetsInlineLimit: 4096, inlineStylesheets: 'always' },
   compressHTML: true
 });
