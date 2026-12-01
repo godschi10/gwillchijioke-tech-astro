@@ -1,3 +1,10 @@
+## 0.9.17
+
+- SEO: noindex all 15 posts under 400 words (including four demo captures and the 96-word case-study post); sitemap 109 -> 97. Content stays live for existing links but is not offered for indexing.
+- SEO: rebuild `/case-studies/` as a real portfolio hub with the law-firm challenge, strategy, four reported results and service/contact links.
+- SEO: expand tag archive descriptions from ~70 to ~146 characters; add `<lastmod>` to every sitemap URL (97/97).
+- SEO: keep the `noindex, follow` and self-canonical contract on the remaining 97 indexable routes.
+
 ## 0.9.16
 
 - SEO: base-prefix captured root-relative links (`/contact/`, `/category/...`, `/search/`, `/disclaimer/`) so GitHub Pages no longer serves them as domain-root 404s; 41 broken internal links -> 0 real broken links.

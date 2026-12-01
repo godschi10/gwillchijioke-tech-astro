@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from datetime import datetime, date
 from urllib.parse import quote, unquote
 from xml.sax.saxutils import escape as xml_escape
 
@@ -220,7 +221,7 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             suffix = (' - Page ' + page_m.group(1)) if page_m else ''
             tag_label = tag.upper() if len(tag) <= 3 else tag.title()
             new_title = htmlmod.escape(tag_label + ' tag archive' + suffix + ' | ' + SITE_NAME)
-            new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ', tested before publishing.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
+            new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ': practical tutorials, tested workflows and the details that hold up after the demo.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
             html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
         PAGE_DESCRIPTIONS = {
@@ -342,7 +343,7 @@ def write_headers():
 
 
 def write_sitemap():
-    urls = set()
+    urls = {}
     for path in DIST.rglob('index.html'):
         rel = path.relative_to(DIST)
         if 'wp-content' in rel.parts:
@@ -352,8 +353,17 @@ def write_sitemap():
             continue
         canonical = re.search(r'<link\s+rel="canonical"\s+href="([^"]+)"', html, re.I)
         if canonical:
-            urls.add(htmlmod.unescape(canonical.group(1)))
-    body = '\n'.join(f'  <url><loc>{xml_escape(u)}</loc></url>' for u in sorted(urls))
+            published = re.search(r'"datePublished"\s*:\s*"([^"]+)"', html)
+            if published:
+                lastmod = published.group(1)[:10]
+            else:
+                lastmod = datetime.fromtimestamp(path.stat().st_mtime).strftime('%Y-%m-%d')
+            urls[htmlmod.unescape(canonical.group(1))] = lastmod
+    lines = []
+    for u in sorted(urls):
+        lastmod = urls[u]
+        lines.append(f'  <url><loc>{xml_escape(u)}</loc><lastmod>{lastmod}</lastmod></url>')
+    body = '\n'.join(lines)
     (DIST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
