@@ -23,22 +23,12 @@ const wpPostId = String(post.wpPostId || (String(articleClass || '').match(/post
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const fallbackSlug = String(Astro.params.slug || post.slug || '');
 const { json: postSchemaJson } = buildPostSchema(post, Astro.site, fallbackSlug);
-const webpSet = (set: string) => (set || '').split(',').map((part: string) => {
-  const [src, descriptor] = part.trim().split(/\s+/);
-  return `${src + '.webp'}${descriptor ? ' ' + descriptor : ''}`;
-}).join(', ');
-const coverSource = String(fragments.cover || '').replaceAll('%BASE%', BASE_NS);
-const coverImg = coverSource.match(/<img[^>]*\bsrc="([^"]+)"[^>]*\bsrcset="([^"]+)"[^>]*\bsizes="([^"]*)"/i);
-const preloadImage = coverImg
-  ? { href: coverImg[1] + '.webp', imagesrcset: webpSet(coverImg[2]), imagesizes: coverImg[3] }
-  : undefined;
 ---
 
 <Base
   title={`${title} - ${SITE.name}`}
   description={description || undefined}
   canonical={canonical || undefined}
-  preloadImage={preloadImage}
   ogImage={ogImage || undefined}
   ogType="article"
   ldJson={[postSchemaJson]}
