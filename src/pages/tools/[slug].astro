@@ -3,7 +3,6 @@
 import Base from '../../layouts/Base.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import AdSticky from '../../components/AdSticky.astro';
-import { readFileSync } from 'node:fs';
 import { BASE_NS, url } from '../../lib/url';
 import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
@@ -16,11 +15,10 @@ const { data } = Astro.props as any;
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
-const toolCss = readFileSync(`public/css/tools/${data.slug}.css`, 'utf8');
 ---
 
 <Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page">
-  <style set:html={toolCss}></style>
+  <link slot="head" rel="stylesheet" href={cssHref} />
   <Fragment set:html={f(data.body)} />
   <AdSlot variant="before-footer" />
   <AdSticky />
