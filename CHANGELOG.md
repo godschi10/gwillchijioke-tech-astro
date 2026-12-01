@@ -1,3 +1,9 @@
+## 0.9.19
+
+- SEO: BreadcrumbList now parses the visible trail on every page type; 114/114 structured breadcrumb sets match the rendered names, including truncated archive/post labels.
+- SEO: tool breadcrumbs use the visible short tool label; no more full marketing title in the trail.
+- SEO: post SEO titles strip emoji and decoded entities before the 60-character cap, removing the misleading ellipsis on the Android storage guide.
+
 ## 0.9.18
 
 - SEO: About meta/OG/Twitter description now says 41 tested guides, not 240+; source and search index corrected.

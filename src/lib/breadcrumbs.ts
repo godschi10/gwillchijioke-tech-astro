@@ -47,3 +47,30 @@ export function pageJson(
   }
   return schema;
 }
+
+/** Parse the visible breadcrumb nav so JSON-LD names match the rendered trail. */
+export function parseCrumbs(html: string, currentPath: string): Crumb[] {
+  const nav = String(html || '').match(/<nav\b[^>]*class="[^"]*breadcrumb[^"]*"[^>]*>[\s\S]*?<\/nav>/i);
+  if (!nav) return [];
+  const crumbs: Crumb[] = [];
+  for (const match of nav[0].matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/gi)) {
+    const inner = match[1];
+    const href = inner.match(/<a\b[^>]*href="([^"]+)"/i);
+    const name = inner
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/&hellip;/g, '…')
+      .replace(/&#8217;/g, '’')
+      .replace(/&#039;|&apos;/g, "'")
+      .replace(/&amp;/g, '&')
+      .replace(/&gt;/g, '>')
+      .replace(/&lt;/g, '<')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^>_\s*/, '');
+    if (!name) continue;
+    let path = href ? href[1].replace('%BASE%', '') : currentPath;
+    if (/^https?:\/\//i.test(path)) path = new URL(path).pathname;
+    crumbs.push({ name, path });
+  }
+  return crumbs;
+}

@@ -7,7 +7,7 @@ import { BASE_NS, url } from '../../lib/url';
 import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
 import { jsonLd } from '../../lib/json-ld';
-import { pageJson } from '../../lib/breadcrumbs';
+import { pageJson, parseCrumbs } from '../../lib/breadcrumbs';
 
 export function getStaticPaths() {
   return toolPaths();
@@ -34,10 +34,11 @@ const softwareSchema = {
   isAccessibleForFree: true,
   offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
 };
-const crumbs = [
+const parsedCrumbs = parseCrumbs(String(data.body || ''), toolPath);
+const crumbs = parsedCrumbs.length ? parsedCrumbs : [
   { name: 'Home', path: '/' },
   { name: 'Tools', path: '/tools/' },
-  { name: toolName, path: toolPath },
+  { name: shortLabel, path: toolPath },
 ];
 const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonLd(item));
 ---

@@ -8,6 +8,7 @@ export const PostSchema = loose({
   url: z.string().optional(),
   canonical: z.string().optional(),
   title: z.string().min(1),
+  seoTitle: z.string().optional(),
   description: z.string().optional(),
   ogImage: z.string().optional(),
   articleClass: z.string().optional(),

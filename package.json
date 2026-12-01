@@ -1,7 +1,7 @@
 {
   "name": "gwill-tech-astro",
   "type": "module",
-  "version": "0.9.18",
+  "version": "0.9.19",
   "private": true,
   "engines": {
     "node": ">=22.23.4"
