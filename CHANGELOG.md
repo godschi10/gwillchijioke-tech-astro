@@ -1,3 +1,7 @@
+## 0.9.22
+
+- Indexing: the deployment is now deliberately non-indexed. Every HTML route emits `noindex, nofollow`; robots.txt disallows all crawlers; the sitemap is an empty valid urlset; RSS is no longer published; `_headers` carries `X-Robots-Tag`. Flip `src/data/site/indexing.ts` to re-enable indexing later.
+
 ## 0.9.21
 
 - Footer bottom bar: copyright + credit are now one meta group; Back to top + Back to home are one action group with a divider. On mobile the meta stacks cleanly and the two actions sit side by side instead of four loose centred rows.

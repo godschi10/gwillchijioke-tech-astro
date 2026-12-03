@@ -18,6 +18,7 @@ import { url, absUrl } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
 import { breadcrumbJson, type Crumb } from '../lib/breadcrumbs';
 import { COMMENTS_ORIGIN, CMS_ORIGIN } from '../lib/site-config';
+import { SITE_NOINDEX } from '../data/site/indexing';
 
 interface Props {
   title?: string;
@@ -40,11 +41,14 @@ const {
   ogType = 'website',
   bodyClass = '',
   ldJson = [],
-  noindex = false,
+  noindex: pageNoindex = false,
   breadcrumbs = [],
   preloadImage,
 } = Astro.props;
 
+// Site-wide switch wins over per-page props: while SITE_NOINDEX is true every
+// route is noindex, including the home page, tools and captured pages.
+const noindex = SITE_NOINDEX || pageNoindex;
 const site = Astro.site;
 if (!site) throw new Error('Astro.site is required; configure SITE_ORIGIN before building.');
 // Canonicalize captured WordPress URLs to THIS deployment. The old qzz.io
@@ -114,7 +118,7 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <link rel="preconnect" href="https://secure.gravatar.com" crossorigin />
 
     <title>{title}</title>
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large'} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'max-image-preview:large'} />
 
     <meta name="description" content={description} />
     <meta property="og:type" content={ogType} />
@@ -132,7 +136,6 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <meta name="twitter:image" content={ogImageAbs} />
     <meta name="twitter:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
 
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.title} » Feed`} href={url('/rss.xml')} />
     {!noindex && <link rel="canonical" href={canonicalHref} />}
 
     <script type="application/ld+json" set:html={orgSchema} />

@@ -298,11 +298,12 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             'search/index.html',
             '404.html',
         }
-        if rel.as_posix() in noindex_pages:
-            if '<meta name="robots"' not in html:
-                html = html.replace('</head>', '<meta name="robots" content="noindex, follow">\n</head>', 1)
-            else:
-                html = re.sub(r'(<meta\s+name="robots"[^>]*content=")[^"]*(")', r'\1noindex, follow\2', html, count=1, flags=re.I)
+        # Deployment-wide indexing switch: every HTML page is noindexed, even
+        # if the layout or a captured route missed it.
+        if '<meta name="robots"' not in html:
+            html = html.replace('</head>', '<meta name="robots" content="noindex, nofollow">\n</head>', 1)
+        else:
+            html = re.sub(r'(<meta\s+name="robots"[^>]*content=")[^"]*(")', r'\1noindex, nofollow\2', html, count=1, flags=re.I)
     return html
 
 
@@ -404,32 +405,13 @@ def write_headers():
 
 
 def write_sitemap():
-    urls = {}
-    for path in DIST.rglob('index.html'):
-        rel = path.relative_to(DIST)
-        if 'wp-content' in rel.parts:
-            continue
-        html = path.read_text(encoding='utf-8', errors='surrogateescape')
-        if NO_INDEX.search(html):
-            continue
-        canonical = re.search(r'<link\s+rel="canonical"\s+href="([^"]+)"', html, re.I)
-        if canonical:
-            published = re.search(r'"datePublished"\s*:\s*"([^"]+)"', html)
-            # Only emit a real content date. Build-time mtimes make every deploy
-            # look like a content change and are not a freshness signal.
-            lastmod = published.group(1)[:10] if published else ''
-            urls[htmlmod.unescape(canonical.group(1))] = lastmod
-    lines = []
-    for u in sorted(urls):
-        lastmod = urls[u]
-        extra = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
-        lines.append(f'  <url><loc>{xml_escape(u)}</loc>{extra}</url>')
-    body = '\n'.join(lines)
+    """Publish an empty sitemap: the whole deployment is noindexed."""
     (DIST / 'sitemap.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + body + '\n</urlset>\n', encoding='utf-8')
-    print(f'optimize-build: sitemap {len(urls)} urls')
+        '</urlset>\n', encoding='utf-8')
+    print('optimize-build: sitemap 0 urls (site-wide noindex)')
+
 
 def write_sw_build_id():
     """Replace the service-worker cache placeholder with a reproducible build ID."""

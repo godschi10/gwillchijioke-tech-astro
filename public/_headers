@@ -5,6 +5,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   Strict-Transport-Security: max-age=31536000
+  X-Robots-Tag: noindex, nofollow
 
 # HTML and unmatched routes: revalidate at the edge, keep a revalidation and
 # error window, but never serve a stale document straight from the browser.

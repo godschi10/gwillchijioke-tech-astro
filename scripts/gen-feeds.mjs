@@ -65,10 +65,10 @@ ${items}
 </rss>
 `;
 
-const robots = `User-agent: *\nAllow: /\n\nSitemap: ${abs('/sitemap.xml')}\n`;
+// Site is deliberately non-indexed. No sitemap is advertised and every crawler
+// is disallowed; the HTML also carries noindex, nofollow as a belt-and-braces.
+const robots = `User-agent: *\nDisallow: /\n`;
 
 mkdirSync('public', { recursive: true });
-writeFileSync('public/sitemap.xml', sitemap);
-writeFileSync('public/rss.xml', rss);
 writeFileSync('public/robots.txt', robots);
-console.log(`feeds: sitemap ${posts.length + STATIC_PATHS.length} urls, rss ${Math.min(posts.length, 30)} items -> ${LIVE_ORIGIN}`);
+console.log(`feeds: non-indexed build -> ${LIVE_ORIGIN} (no sitemap, no RSS)`);
