@@ -1,3 +1,7 @@
+## 0.9.21
+
+- Footer bottom bar: copyright + credit are now one meta group; Back to top + Back to home are one action group with a divider. On mobile the meta stacks cleanly and the two actions sit side by side instead of four loose centred rows.
+
 ## 0.9.20
 
 - Reading progress bar: fades out once it reaches 100%, and comes back if the reader scrolls up. Reduced-motion users get an instant hide instead of a fade.
