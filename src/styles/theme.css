@@ -3154,6 +3154,13 @@ mark, mark.search-term { background: rgba(0,255,145,.14); color: inherit; paddin
   pointer-events: none;
 }
 
+/* Fade out once the bar reaches 100%; reappears if the reader scrolls back. */
+.reading-progress, #reading-progress { transition: opacity .18s linear; }
+.reading-progress.is-complete, #reading-progress.is-complete { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress, #reading-progress { transition: none; }
+}
+
 /* ── 37o. Scroll-reveal (IntersectionObserver toggles .is-visible) ──── */
 .reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s var(--ease-out), transform .55s var(--ease-out); }
 .reveal.is-visible { opacity: 1; transform: none; }

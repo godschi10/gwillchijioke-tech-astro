@@ -1,3 +1,7 @@
+## 0.9.20
+
+- Reading progress bar: fades out once it reaches 100%, and comes back if the reader scrolls up. Reduced-motion users get an instant hide instead of a fade.
+
 ## 0.9.19
 
 - SEO: BreadcrumbList now parses the visible trail on every page type; 114/114 structured breadcrumb sets match the rendered names, including truncated archive/post labels.

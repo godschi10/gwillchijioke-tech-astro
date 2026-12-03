@@ -31,6 +31,10 @@
     var end = contentBottom() - window.innerHeight;
     var pc = end > 0 ? Math.min(1, Math.max(0, window.scrollY / end)) : 0;
     pb.style.transform = 'scaleX(' + pc + ')';
+    // The bar has done its job at 100%; fade it out so it does not sit as a
+    // permanent green stripe over the header/footer. Scrolling back up
+    // restores it because this class is toggled on every frame.
+    pb.classList.toggle('is-complete', pc >= 0.999);
   }
 
   function schedule() {
