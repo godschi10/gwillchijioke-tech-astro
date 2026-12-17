@@ -12,7 +12,7 @@ const ALLOWED_TAGS = [
   'textarea', 'tfoot', 'th', 'thead', 'time', 'tr', 'track', 'u', 'ul', 'var',
   'video', 'wbr', 'svg', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon',
   'ellipse', 'g', 'defs', 'use', 'symbol', 'clippath', 'mask',
-  'lineargradient', 'radialgradient', 'stop',
+  'lineargradient', 'radialgradient', 'stop', 'canvas', 'text',
 ];
 
 const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
@@ -33,6 +33,8 @@ const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
   button: ['type', 'class', 'aria-label', 'disabled', 'aria-expanded', 'aria-controls'],
   template: ['class', 'data-*'],
   svg: ['viewBox', 'preserveAspectRatio', 'version', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'fill-rule', 'clip-rule', 'opacity', 'class', 'aria-hidden', 'focusable', 'xmlns'],
+  canvas: ['width', 'height'],
+  text: ['x', 'y', 'dx', 'dy', 'text-anchor', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'fill', 'fill-opacity', 'opacity', 'transform', 'class', 'aria-hidden'],
   path: ['d', 'fill', 'fill-rule', 'clip-rule', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-opacity', 'opacity'],
   line: ['x1', 'y1', 'x2', 'y2', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-opacity'],
   circle: ['cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width', 'stroke-opacity', 'opacity'],

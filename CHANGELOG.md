@@ -1,3 +1,13 @@
+## 0.9.25
+
+- Tool audit follow-up (the King asked "are you sure" — and was right to). Deep verification found three more real QR-generator bugs the smoke test missed:
+  - The vendored `qrcode-generator.js` (MIT, Kazuhiko Arase) was never ported from the WordPress theme → `window.qrcode` undefined → the QR tool rendered a blank canvas. Restored `public/assets/js/vendor/qrcode-generator.js` and load it before the tool script on `qr-generator` only.
+  - `debounced` refreshed `renderQR` without re-reading the input — `state.value` stayed stale, so typing never changed the code. Now calls `rebuild()` (reads the active field, then renders).
+  - `FIELD_CONF` key `tel` did not match the handler name `phone` — selecting "Phone" crashed. Renamed to `phone`.
+  - Removed a stray `>` after the URL input (`value="">>` rendered a literal `>` in the page — present in the WP original too).
+- Sanitizer allow-list: added `canvas` and SVG `text` (with the attributes the fallback artwork uses) — both were being stripped, which had removed the `<canvas id="qr-canvas">` element and the `>_` + `gwillchijioke` text from every media-fallback card (406 `<text>` uses).
+- Verified: QR renders a genuine matrix on all 6 content types (each input → distinct pixel hash), EC/size controls update, PNG download works, stray `>` gone, fallback SVG text restored, 18/18 tools 0 console errors, axe CLEAN.
+
 ## 0.9.24
 
 - Sanitizer: sanitize-html v2.18.2 silently drops the boolean `hidden` attribute during allowedAttributes filtering (it keeps disabled/required/aria-hidden but not hidden). Captured tool markup uses `hidden` for progressive disclosure — empty output panes, status messages, panels that start closed. The strip left four empty visible boxes on serialize-unserialize and the same latent hazard on 12 other tools (45 attributes). Fixed at the root: a `*` transformTags hook stashes `hidden` onto `data-gwh` (which survives filtering) and the sanitizer restores it after. Runs on parsed attribs, so it never touches the word "hidden" inside attribute values or text.

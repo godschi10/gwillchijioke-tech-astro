@@ -48,5 +48,6 @@ const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonL
   <Fragment set:html={f(data.body)} />
   <AdSlot variant="before-footer" />
   <AdSticky />
+  {data.slug === 'qr-generator' && <script is:inline defer src={url('/assets/js/vendor/qrcode-generator.js')}></script>}
   <script is:inline defer src={jsSrc}></script>
 </Base>

@@ -50,7 +50,7 @@
     url:  { el: urlGroup,      input: 'input' },
     text: { el: textGroup,     input: 'textarea' },
     email:{ el: otherGroup,    input: 'input', ph: 'you@example.com | subject | message', hint: 'Email - type the address, then | subject | body' },
-    tel:  { el: otherGroup,    input: 'input', ph: '+234 801 234 5678', hint: 'Phone - the number as you would dial it' },
+    phone:{ el: otherGroup,    input: 'input', ph: '+234 801 234 5678', hint: 'Phone - the number as you would dial it' },
     wifi: { el: otherGroup,    input: 'input', ph: 'WPA2 | MyNetwork | MyPassword', hint: 'WiFi - security | network name (SSID) | password' },
     sms:  { el: otherGroup,    input: 'input', ph: '+234 801 234 5678 | Hi, here is your message', hint: 'SMS - the phone number | then the message' }
   };
@@ -250,7 +250,7 @@
 
   /* ---------- debounce for re-render ---------- */
   var debT = null;
-  function debounced() { if (debT) clearTimeout(debT); debT = setTimeout(renderQR, 120); }
+  function debounced() { if (debT) clearTimeout(debT); debT = setTimeout(rebuild, 120); }
 
   /* ---------- events ---------- */
   // Kind selector - swap the visible field + placeholder/hint per content type.
