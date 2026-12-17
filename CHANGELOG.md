@@ -1,3 +1,11 @@
+## 0.9.23
+
+- A11y: added accessible names to 4 empty author byline links (serious `link-name` violations cleared).
+- A11y: replaced nested `<main>` with `<div>` on 7 tool pages (21 `landmark-*` violations cleared).
+- A11y: removed invalid `role="button"` from 2 `<label>` drop zones (`aria-allowed-role`).
+- A11y: added screen-reader text to 1 empty table header (`empty-table-header`).
+- Audit: full 115-route sweep — 0 console errors, 0 page errors, 0 failed requests, 0 broken links; body-overflow finding confirmed false positive (inert fixed-position mobile nav drawer).
+
 ## 0.9.22
 
 - Indexing: the deployment is now deliberately non-indexed. Every HTML route emits `noindex, nofollow`; robots.txt disallows all crawlers; the sitemap is an empty valid urlset; RSS is no longer published; `_headers` carries `X-Robots-Tag`. Flip `src/data/site/indexing.ts` to re-enable indexing later.
