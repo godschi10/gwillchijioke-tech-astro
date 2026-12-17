@@ -1,3 +1,9 @@
+## 0.9.26
+
+- Tool audit round 2 — 10+ checks per tool across all 18 tools (load errors, axe, responsive overflow at 320/360/390/768/1280, labels, keyboard focus, field affordance, button names, interaction errors, happy path, variation, invalid input, reset). All 18 pass 10-12 checks each, 0 failures.
+- Fixed the one real finding: bulk-htaccess-redirect row inputs (`col-old`/`col-new`) had only placeholders, no accessible names — added aria-label "Old URL"/"New URL" and aria-label "Remove row" to the row delete button.
+- Harness: `scripts/tool-deep-audit.mjs` (repeatable 10-round per-tool audit) + JSON results in `/home/opc/work/audits/`.
+
 ## 0.9.25
 
 - Tool audit follow-up (the King asked "are you sure" — and was right to). Deep verification found three more real QR-generator bugs the smoke test missed:

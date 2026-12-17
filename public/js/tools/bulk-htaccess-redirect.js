@@ -93,9 +93,9 @@ function renderRows(){
     var sm=statusMeta(r.status);
     html+='<tr class="'+sm[0]+'">'
       +'<td class="su"><span class="stat-pill '+sm[0]+'" title="'+esc(statusText(r))+'">'+esc(sm[1])+'</span></td>'
-      +'<td><input class="cell col-old" data-id="'+r.id+'" value="'+esc(r.old)+'" placeholder="/old-url"></td>'
-      +'<td><input class="cell col-new" data-id="'+r.id+'" value="'+esc(r.next)+'" placeholder="/new-url"></td>'
-      +'<td class="su"><button class="rowdel" data-id="'+r.id+'" title="Remove">×</button></td>'
+      +'<td><input class="cell col-old" data-id="'+r.id+'" value="'+esc(r.old)+'" placeholder="/old-url" aria-label="Old URL"></td>'
+      +'<td><input class="cell col-new" data-id="'+r.id+'" value="'+esc(r.next)+'" placeholder="/new-url" aria-label="New URL"></td>'
+      +'<td class="su"><button class="rowdel" data-id="'+r.id+'" title="Remove" aria-label="Remove row">×</button></td>'
       +'</tr>';
   });
   rowsBody.innerHTML=html;
