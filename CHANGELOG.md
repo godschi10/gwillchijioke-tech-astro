@@ -1,3 +1,8 @@
+## 0.9.24
+
+- Sanitizer: sanitize-html v2.18.2 silently drops the boolean `hidden` attribute during allowedAttributes filtering (it keeps disabled/required/aria-hidden but not hidden). Captured tool markup uses `hidden` for progressive disclosure — empty output panes, status messages, panels that start closed. The strip left four empty visible boxes on serialize-unserialize and the same latent hazard on 12 other tools (45 attributes). Fixed at the root: a `*` transformTags hook stashes `hidden` onto `data-gwh` (which survives filtering) and the sanitizer restores it after. Runs on parsed attribs, so it never touches the word "hidden" inside attribute values or text.
+- Verified: serialize-unserialize `#out`/`#outmsg`/`#changed`/`#mb` now `display:none` on boot; all 18 tools re-tested — 0 console errors, no functional regressions; axe CLEAN on the affected tools; fix-flow (demo→fix) still emits corrected serialization.
+
 ## 0.9.23
 
 - A11y: added accessible names to 4 empty author byline links (serious `link-name` violations cleared).

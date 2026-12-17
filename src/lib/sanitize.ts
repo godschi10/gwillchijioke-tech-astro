@@ -76,7 +76,7 @@ export function sanitizeHtml(html: string | null | undefined): string {
   const input = String(html || '');
   const cached = sanitizeCache.get(input);
   if (cached !== undefined) return cached;
-  const output = sanitize(input, {
+  const staged = sanitize(input, {
     allowedTags: ALLOWED_TAGS,
     allowedAttributes: ALLOWED_ATTRIBUTES,
     allowedSchemes: ['http', 'https', 'mailto', 'tel'],
@@ -84,6 +84,21 @@ export function sanitizeHtml(html: string | null | undefined): string {
     disallowedTagsMode: 'discard',
     parser: { lowerCaseAttributeNames: false },
     transformTags: {
+      // sanitize-html v2.18.2 parses the boolean `hidden` attribute but then
+      // drops it during allowedAttributes filtering, even when `hidden` is on
+      // the allow-list (it keeps disabled/required/aria-hidden but not hidden).
+      // Captured tool/page markup relies on `hidden` for progressive disclosure
+      // (empty output panes, status messages, panels that start closed). Stash
+      // it on data-gwh — which survives filtering — and restore it below. This
+      // runs on the parsed attribs object, so it never touches the word
+      // "hidden" inside attribute values or text.
+      '*': (tagName, attribs) => {
+        if (Object.prototype.hasOwnProperty.call(attribs, 'hidden')) {
+          delete attribs.hidden;
+          attribs['data-gwh'] = '1';
+        }
+        return { tagName, attribs };
+      },
       iframe: (tagName, attribs) => {
         if (!allowedIframe(attribs.src || '')) {
           return { tagName: 'span', attribs: { 'aria-hidden': 'true' } };
@@ -98,6 +113,7 @@ export function sanitizeHtml(html: string | null | undefined): string {
       },
     },
   });
+  const output = staged.replace(/ data-gwh="1"/g, ' hidden');
   if (sanitizeCache.size < 500) sanitizeCache.set(input, output);
   return output;
 }
