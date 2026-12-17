@@ -5,12 +5,12 @@
  * keyboard, happy path, variation, invalid input, secondary control, actions.
  * Output: JSON array of {tool, checks:[{id,name,pass,detail}]}.
  */
-import { chromium } from 'playwright';
+import * as pw from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = 'http://127.0.0.1:8099/gwillchijioke-tech-astro';
 const AXE = readFileSync('/home/opc/node_modules/axe-core/axe.min.js', 'utf8');
-const OUT = '/home/opc/work/audits/tool-deep-audit.json';
+const OUT = process.env.OUT || '/home/opc/work/audits/tool-deep-audit.json';
 
 const TOOLS = ['apk-size-analyzer','bulk-htaccess-redirect','config-explainer','conventional-commits','cron-expression-generator','debug-log-analyzer','docker-compose-validator','htaccess-generator','htaccess-nginx-converter','image-compressor','json-formatter','nginx-config-generator','password-generator','qr-generator','schema-generator','serialize-unserialize','sqlite-mysql-converter','wp-config-generator'];
 
@@ -20,7 +20,7 @@ const vis = (p, id) => p.evaluate(i => { const e = document.getElementById(i); i
 
 async function common(browser, slug) {
   const checks = [];
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, bypassCSP: true, permissions: ['clipboard-read', 'clipboard-write'] });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, bypassCSP: true, permissions: CLIP_PERMS });
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push('PE:' + e.message.slice(0, 100))); page.on('console', m => { if (m.type() === 'error') errs.push('CE:' + m.text().slice(0, 100)); });
   await page.goto(`${BASE}/tools/${slug}/`, { waitUntil: 'networkidle', timeout: 30000 }).catch(e => errs.push('NAV:' + e.message.slice(0, 60)));
@@ -68,7 +68,7 @@ async function common(browser, slug) {
 async function runTool(browser, slug, spec) {
   const { checks } = await common(browser, slug);
   // specific checks run in a fresh context/page
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, bypassCSP: true, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, bypassCSP: true, permissions: CLIP_PERMS, acceptDownloads: true });
   const page = await ctx.newPage();
   const errs = []; page.on('pageerror', e => errs.push('PE:' + e.message.slice(0, 80))); page.on('console', m => { if (m.type() === 'error') errs.push('CE:' + m.text().slice(0, 80)); });
   await page.goto(`${BASE}/tools/${slug}/`, { waitUntil: 'networkidle' });
@@ -181,8 +181,12 @@ const SPECS = {
     const r = await p.evaluate(() => ({ hidden: document.getElementById('imc-results').hidden, txt: (document.getElementById('imc-results')?.textContent || '').trim().slice(0, 80), n: document.querySelectorAll('#imc-results > *').length }));
     add(c, 9, 'happy: compress PNG → results', !r.hidden && r.n > 0, JSON.stringify(r).slice(0, 120));
     const dl = p.waitForEvent('download', { timeout: 4000 }).catch(() => null);
-    await p.click('#imc-dlAll').catch(() => {}); const d = await dl;
-    add(c, 10, 'action: download works', !!d, d ? d.suggestedFilename() : 'no download event');
+    const newPage = p.context().waitForEvent('page', { timeout: 4000 }).catch(() => null);
+    await p.evaluate(() => document.getElementById('imc-dlAll').click()).catch(() => {});
+    const d = await dl; const pg = await newPage;
+    const got = d || pg;
+    add(c, 10, 'action: download works', !!got, d ? d.suggestedFilename() : (pg ? 'opened new tab: ' + pg.url().slice(-40) : 'no download event'));
+    if (pg) { await pg.close().catch(() => {}); await p.goto(BASE + '/tools/image-compressor/', { waitUntil: 'networkidle' }).catch(() => {}); }
     writeFileSync('/tmp/notimage.txt', 'hello');
     await p.setInputFiles('#imc-file', '/tmp/notimage.txt'); await p.waitForTimeout(600);
     const m = await p.evaluate(() => (document.getElementById('imc-msg')?.textContent || '').trim().slice(0, 80));
@@ -264,7 +268,9 @@ const SPECS = {
 };
 
 const results = [];
-const browser = await chromium.launch({ headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
+const BROWSER = process.env.BROWSER || 'chromium';
+const browser = await pw[BROWSER].launch(BROWSER === 'chromium' ? { headless: true, args: ['--no-sandbox', '--disable-dev-shm-usage'] } : { headless: true });
+const CLIP_PERMS = BROWSER === 'chromium' ? ['clipboard-read', 'clipboard-write'] : [];
 for (const slug of TOOLS) {
   process.stderr.write('audit: ' + slug + '\n');
   const checks = await runTool(browser, slug, SPECS[slug]);

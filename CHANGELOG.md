@@ -1,3 +1,10 @@
+## 0.9.27
+
+- Vision review (all 18 tools at 390 + 1280) + Firefox 10-round pass.
+- Fixed: bulk-htaccess-redirect review table on mobile — the 2 column inputs were 76px wide and truncated every URL. At ≤700px each row now stacks: status pill + delete on top, then full-width Old URL / New URL fields with visible labels; row spacing and input padding increased. Desktop layout unchanged.
+- Vision false positives verified against DOM and dismissed: full-page screenshot bottom-nav artifact, `→` misread as `₦`, empty textarea fields, ad placeholder duplicates.
+- Harness: browser-param (`BROWSER=firefox`), Chromium-only clipboard permission guard, Firefox webp new-tab download handling. Chromium pass 18/18 · 201 checks · 0 fails.
+
 ## 0.9.26
 
 - Tool audit round 2 — 10+ checks per tool across all 18 tools (load errors, axe, responsive overflow at 320/360/390/768/1280, labels, keyboard focus, field affordance, button names, interaction errors, happy path, variation, invalid input, reset). All 18 pass 10-12 checks each, 0 failures.

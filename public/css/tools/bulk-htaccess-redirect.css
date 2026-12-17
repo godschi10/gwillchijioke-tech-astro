@@ -107,3 +107,19 @@
   #brd .brd-rel-card:hover .brd-rel-name { color: var(--green); }
   #brd .brd-faq-item summary:hover { color: var(--green); }
 }
+
+/* v0.9.27 mobile: stack each review row so URL inputs are full-width (was 76px → unreadable) */
+@media (max-width: 700px) {
+  #brd table.rows thead { display: none; }
+  #brd table.rows, #brd table.rows tbody { display: block; width: 100%; }
+  #brd table.rows tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; padding: 10px 0; border-bottom: 1px solid var(--border-2); }
+  #brd table.rows td { display: block; border: 0; padding: 0; width: auto; }
+  #brd table.rows td.su { width: auto; text-align: left; display: flex; align-items: center; }
+  #brd table.rows td:nth-child(2), #brd table.rows td:nth-child(3) { grid-column: 1 / -1; }
+  #brd table.rows td:nth-child(2)::before { content: "Old URL"; }
+  #brd table.rows td:nth-child(3)::before { content: "New URL"; }
+  #brd table.rows td:nth-child(2)::before, #brd table.rows td:nth-child(3)::before { display: block; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); margin-bottom: 3px; }
+  #brd table.rows td:nth-child(4) { grid-column: 2; grid-row: 1; justify-self: end; align-self: center; justify-content: flex-end; }
+  #brd table.rows tr { padding: 14px 0; }
+  #brd .cell { padding: 10px 12px; }
+}
