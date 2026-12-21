@@ -37,7 +37,7 @@ export const NAV: NavItem[] = [
     ],
   },
   {
-    label: 'Web-Dev',
+    label: 'Web Dev',
     href: '/category/web-dev/',
     classes: 'menu-item menu-item-type-taxonomy menu-item-object-category menu-item-93',
   },
@@ -62,5 +62,5 @@ export const SITE = {
   name: 'G-will Chijioke',
   title: 'G-will Chijioke | Android & Web Engineering',
   description:
-    'Hands-on Android tutorials, web development and software engineering guides from G-will Chijioke, tested on real hardware before publishing.',
+    'Hands-on Android tutorials, web development and software engineering guides from G-will Chijioke, with the method stated in each one.',
 };

@@ -1,7 +1,7 @@
 {
   "name": "privacy",
   "title": "Privacy Policy - G-will Chijioke",
-  "description": "Privacy PolicyYour privacy matters. Comments When visitors leave comments on the site we collect the data shown in the comments form, and also the visitor&#039;s …",
+  "description": "What this site collects and why: comments, media, cookies and embedded content. Plus how long data is kept and the rights you have.",
   "canonical": "/privacy-policy/",
   "bodyClass": "privacy-policy wp-singular page-template page-template-page-privacy page-template-page-privacy-php page page-id-3 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">Privacy Policy</span></li>\n</ol>\n</nav>",

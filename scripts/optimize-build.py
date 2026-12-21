@@ -204,29 +204,25 @@ def description_suffix(rel: Path | None) -> str:
 
 
 def normalize_description(text: str, rel: Path | None) -> str:
-    """Return a complete 150-160 character description, never a mid-word ellipsis."""
+    """TA-4a: keep hand-written descriptions as written.
+
+    The old pass padded anything under 150 characters with template filler
+    ("The full guide covers setup, code and the trade-offs that matter.") and
+    cut the overflow mid-sentence, which is where the dangling "The full." and
+    the glued template descriptions came from. Now only over-long text is
+    trimmed, on a sentence boundary, ending with an ellipsis.
+    """
     text = clean_text(text)
-    had_ellipsis = text.endswith('\u2026') or text.endswith('...')
-    if had_ellipsis:
-        text = text.rstrip('.\u2026 ').strip()
-        # Drop the partial word left by the capture truncation.
-        if text and text[-1] not in '.!?':
-            text = text.rsplit(' ', 1)[0].rstrip(' ,;:')
-    if len(text) < 150:
-        text = (text.rstrip(' .,;:') + '. ' + description_suffix(rel)).strip()
-    if len(text) > 160:
-        cut = -1
-        for mark in ('. ', '? ', '! '):
-            pos = text.rfind(mark, 0, 161)
-            if pos > cut:
-                cut = pos + 1
-        if cut >= 150:
-            text = text[:cut].strip()
-        else:
-            text = text[:160].rsplit(' ', 1)[0].rstrip(' ,;:') + '.'
-    if len(text) < 150:
-        text = (text.rstrip(' .,;:') + '. ' + description_suffix(rel)).strip()
-    return text[:160]
+    if len(text) <= 160:
+        return text
+    cut = -1
+    for mark in ('. ', '? ', '! '):
+        pos = text.rfind(mark, 0, 161)
+        if pos > cut:
+            cut = pos + 1
+    if cut >= 80:
+        return text[:cut].strip()
+    return text[:159].rsplit(' ', 1)[0].rstrip(' ,;:') + '\u2026'
 
 
 def clean_meta(html: str, rel: Path | None = None) -> str:
@@ -258,11 +254,18 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             tag = unquote(parts[1]).replace('-', ' ').strip()
             page_m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
             suffix = (' - Page ' + page_m.group(1)) if page_m else ''
-            tag_label = tag.upper() if len(tag) <= 3 else tag.title()
-            new_title = htmlmod.escape(tag_label + ' tag archive' + suffix + ' | ' + SITE_NAME)
+            tag_label = 'DevOps' if tag == 'devops' else (tag.upper() if len(tag) <= 3 else tag.title())
+            page_label = (' \u2014 Page ' + page_m.group(1)) if page_m else ''
+            new_title = htmlmod.escape(tag_label + ' articles' + page_label + ' | ' + SITE_NAME)
             new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ': practical tutorials, tested workflows and the details that hold up after the demo.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
             html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
+        author_m = re.match(r'author/gwill/page/(\d+)/index\.html$', rel.as_posix())
+        if author_m:
+            # TA-4a: one brand, one separator: "Posts by G-will Chijioke — Page N"
+            new_title = htmlmod.escape('Posts by G-will Chijioke \u2014 Page ' + author_m.group(1))
+            html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
+            html = re.sub(r'(<meta\s+(?:property|name)="(?:og:title|twitter:title)"\s+content=")[^"]*(")', r'\1' + new_title + r'\2', html, flags=re.I)
         PAGE_DESCRIPTIONS = {
             'contact/index.html': 'Contact G-will Chijioke for custom WordPress builds, Android testing, performance work and technical consulting. Replies personally.',
             'start-here/index.html': 'New here? Start with the Android, web development and software guides, free tools and topics that define this site.',

@@ -1,3 +1,13 @@
+## 0.9.32
+
+- TA-4a (tech-astro audit, King order 2026-12-21): content truth + taxonomy mechanics that don't wait on the open content calls.
+- Tags pruned: the 12 single-post tags deleted (ai, api, cloudflare, docker, edge, hermes, kotlin, llama, redis, security, serverless, workers), chips + tag-cloud anchors stripped; 6 remain. Tag titles `Android articles | G-will Chijioke` (page N suffix), H1 `Android` (no #).
+- Author pages: `Posts by G-will Chijioke — Page N` (doubled brand gone). Category label `Web-Dev` → `Web Dev` everywhere (nav, footer, H1, chips, breadcrumbs, redirect stub).
+- One stats source (`src/lib/site-stats.ts`): `/about/` 41 guides published · 18 free tools · 4 years writing · 0 sponsored posts; `/all-posts/` 41 guides · 6 categories; every author page 41 guides · 6 categories · 4 years writing (was 37/43 and 1/2 years page-scoped; "N min of guides" row dropped).
+- `/about/` copy: H1 "What I've tested, and how I checked it.", new sub and rule paragraph; no "I test everything" / "31 devices tested". Disclaimer §03 now the conditional wording.
+- 14 hand-written descriptions; description pipeline no longer pads short text with template filler (18 dangling "The full." → 0); home/about/all-posts meta de-claimed.
+- Held for the King: the 24 templated posts (fabricated benchmarks, randomized categories — unpublish or rewrite), the 3 placeholders, emoji slugs/H1s, 3 single-post categories, archive page-1 split, read-time formula.
+
 ## 0.9.31
 
 - TA-3 (tech-astro audit): phone chrome, hierarchy, scanability and the services CTA — designer's spec, built.
