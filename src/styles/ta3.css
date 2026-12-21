@@ -1,0 +1,134 @@
+/* ==========================================================================
+   TA-3 — UI/UX build (designer phone spec, 390 baseline).
+   Loaded after theme.css + premium-borders.css so equal-specificity rules win.
+   Sections: A chrome · B type scale · C1 tools index · C2 archives + footer
+   · D services CTA.
+   ========================================================================== */
+
+/* ── A1 · one menu trigger on phones: header keeps logo + Search only ───── */
+@media (max-width: 767px) {
+  .site-header .hamburger { display: none !important; }
+}
+
+/* ── A2 · search overlay hint copy on phones ────────────────────────────── */
+.search-dropdown-footer .sd-foot-mob { display: none; }
+@media (max-width: 767px) {
+  .search-dropdown-footer .sd-foot-desk { display: none; }
+  .search-dropdown-footer .sd-foot-mob { display: inline; }
+}
+
+/* ── A3 · compact cookie bar on phones (<=140px tall, clears the tab bar) ─ */
+@media (max-width: 767px) {
+  #cookie {
+    padding: 12px 14px;
+    gap: 10px;
+    bottom: calc(var(--btm-tab-h) + 8px + env(safe-area-inset-bottom));
+  }
+  #cookie p { font-size: 12px; line-height: 1.4; max-width: none; }
+  #cookie .cookie-actions { width: 100%; max-width: none; gap: 8px; }
+  #cookie .btn { min-height: 44px; padding: 8px 10px; font-size: 13px; }
+}
+
+/* ── A7 · QR tool "Clear" (and any tool toolbar .btn-sm) is >=44px ──────── */
+.qr-btn--sm { min-height: 44px; min-width: 44px; }
+
+/* ── A8/A9 · card meta 12px floor; card title links >=44px ─────────────── */
+.card-meta { font-size: 12px; }
+.card h3 a { display: inline-block; min-height: 44px; }
+
+/* ── B · type scale: article H1 30px at <=480; featured title 26 / 32 ──── */
+@media (max-width: 480px) {
+  .article-header h1 { font-size: 30px; }
+  .hero-carousel .hc-title { font-size: 26px; }
+}
+@media (min-width: 768px) {
+  .hero-carousel .hc-title { font-size: 32px; }
+}
+
+/* ── C1 · /tools/ hub: filter + 3 labelled groups of compact rows ───────── */
+.tool-filter-wrap { margin-top: var(--sp-6); }
+.tool-filter {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  font-size: 16px;
+  font-family: var(--font-mono);
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-control, var(--border));
+  border-radius: var(--r);
+}
+.tool-filter-status { margin: 8px 0 0; font-size: 12px; color: var(--dim); min-height: 1px; }
+.tools-index { margin-top: var(--sp-4); }
+.tool-group { margin-top: var(--sp-5); }
+.tool-group[hidden] { display: none; }
+.tool-group__label {
+  margin: 0;
+  padding-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--dim);
+  border-bottom: 1px solid var(--border);
+}
+.tool-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+}
+.tool-row[hidden] { display: none; }
+.tool-row__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tool-row__name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-row__desc { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tool-row__chev { flex: 0 0 auto; font-size: 16px; line-height: 1; color: var(--dim); }
+.tool-row:hover .tool-row__name { color: var(--green); }
+.tool-empty { margin: var(--sp-5) 0 0; font-size: 14px; color: var(--mid); }
+.tool-empty[hidden] { display: none; }
+@media (max-width: 359px) {
+  .tool-row__desc { display: none; }
+}
+
+/* ── C2 · archives: compact rows on phones, pill fade, footer 2×2 ───────── */
+@media (max-width: 640px) {
+  .card:not(.card-lead) { display: flex; flex-direction: row; align-items: stretch; }
+  .card:not(.card-lead) > .card-link { flex: 0 0 96px; display: block; }
+  .card:not(.card-lead) .card-media { height: 96px; padding-top: 0; aspect-ratio: auto; border-radius: 0; }
+  .card:not(.card-lead) > .card-body { flex: 1 1 auto; min-width: 0; padding: 8px 12px; }
+  .card:not(.card-lead) .badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; height: 30px; min-height: 0; line-height: 18px; padding: 5px 10px; }
+  .card:not(.card-lead) .card-excerpt { display: none; }
+  .card:not(.card-lead) h3 { font-size: 16px; margin: 4px 0; }
+  .card:not(.card-lead) h3 a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card:not(.card-lead) .card-cta-link { display: none; }
+  .card:not(.card-lead) .card-meta { margin-bottom: 0; }
+}
+@media (max-width: 767px) {
+  .filter-pills {
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
+  }
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 12px 20px 16px; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+
+/* ── D · /services/ CTA band ─────────────────────────────────────────────── */
+.services-cta {
+  margin-top: var(--sp-10);
+  padding: 28px 24px;
+  border: 1px solid var(--green-border);
+  border-radius: var(--r-lg);
+  background: var(--green-dim);
+}
+.services-cta__title { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; color: var(--text); }
+.services-cta__line { font-size: 15px; line-height: 1.6; color: var(--mid); margin: 0 0 18px; max-width: 56ch; }
+.services-cta__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.services-cta__actions .btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ── bottom tab bar: Tools replaces the disabled Notify button (markup) ─── */
+/* (MobileTabBar.astro swaps the tab; nothing to style here.) */

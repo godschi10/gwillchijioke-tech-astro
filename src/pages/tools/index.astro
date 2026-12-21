@@ -1,6 +1,91 @@
 ---
+// TA-3: /tools/ hub — the captured 18-card grid (10,395px at 390) is replaced
+// at build time by a filter + three labelled groups of compact rows (~64px
+// each). The captured hero and the closing "Why these tools?" copy are kept
+// verbatim; only the section between the "3. tools grid" and "4. hub intro
+// copy" markers is swapped.
 import CapturedPage from '../../components/CapturedPage.astro';
 import data from '../../data/content/pages/tools.json';
+import { tools } from '../../lib/routes';
+import { url } from '../../lib/url';
+
+const GROUPS: { label: string; items: { slug: string; name: string }[] }[] = [
+  {
+    label: 'WordPress',
+    items: [
+      { slug: 'debug-log-analyzer', name: 'Debug Log Analyzer' },
+      { slug: 'htaccess-generator', name: '.htaccess Generator' },
+      { slug: 'wp-config-generator', name: 'wp-config.php Generator' },
+      { slug: 'nginx-config-generator', name: 'Nginx Config Generator' },
+      { slug: 'schema-generator', name: 'Schema / JSON-LD Generator' },
+      { slug: 'cron-expression-generator', name: 'Cron Expression Generator' },
+      { slug: 'bulk-htaccess-redirect', name: 'Bulk .htaccess Redirect Generator' },
+      { slug: 'config-explainer', name: '.htaccess / Nginx Config Explainer' },
+      { slug: 'htaccess-nginx-converter', name: '.htaccess → Nginx Converter' },
+    ],
+  },
+  {
+    label: 'Code & data',
+    items: [
+      { slug: 'json-formatter', name: 'JSON Formatter' },
+      { slug: 'sqlite-mysql-converter', name: 'SQLite ⇄ MySQL Converter' },
+      { slug: 'serialize-unserialize', name: 'PHP Serialize / Unserialize' },
+      { slug: 'docker-compose-validator', name: 'Docker Compose Validator' },
+      { slug: 'conventional-commits', name: 'Conventional Commits Helper' },
+    ],
+  },
+  {
+    label: 'Web & media',
+    items: [
+      { slug: 'image-compressor', name: 'Image Compressor & WebP Converter' },
+      { slug: 'qr-generator', name: 'QR Code Generator' },
+      { slug: 'password-generator', name: 'Password Generator' },
+      { slug: 'apk-size-analyzer', name: 'Site/APK Size Analyzer' },
+    ],
+  },
+];
+
+const bySlug = new Map((tools() as any[]).map((t) => [String(t.slug), t]));
+const esc = (s: unknown) =>
+  String(s ?? '')
+    .replace(/&(?![a-zA-Z#0-9]+;)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+const total = GROUPS.reduce((n, g) => n + g.items.length, 0);
+const groupHtml = GROUPS.map((g) => {
+  const rows = g.items
+    .map((it) => {
+      const t: any = bySlug.get(it.slug);
+      const desc = t ? String(t.description || '').replace(/&#038;/g, '&amp;') : '';
+      return `<a class="tool-row" href="${url(`/tools/${it.slug}/`)}" data-tool-row data-search="${esc(`${it.name} ${desc}`)}"><span class="tool-row__body"><span class="tool-row__name">${esc(it.name)}</span><span class="tool-row__desc">${esc(desc)}</span></span><span class="tool-row__chev" aria-hidden="true">›</span></a>`;
+    })
+    .join('\n');
+  return `<section class="tool-group" data-tool-group>
+<h2 class="tool-group__label">&gt;_ /${esc(g.label)}</h2>
+${rows}
+</section>`;
+}).join('\n');
+
+const section = `<!-- ═══ 3. tools index (TA-3): filter + ${total} rows in three groups ═══ -->
+<div class="tool-filter-wrap">
+<label class="screen-reader-text" for="tool-filter">Filter tools</label>
+<input type="search" id="tool-filter" class="tool-filter" placeholder="Filter ${total} tools&hellip;" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="tools-index">
+<p class="tool-filter-status" id="tool-filter-status" role="status" aria-live="polite"></p>
+</div>
+<div class="tools-index" id="tools-index">
+${groupHtml}
+</div>
+<p class="tool-empty" id="tool-empty" hidden>No tools match &ldquo;<span id="tool-empty-q"></span>&rdquo;. Try a shorter word.</p>
+`;
+
+const body = String((data as any).body || '');
+const a = body.indexOf('<!-- ═══ 3. tools grid');
+const b = body.indexOf('<!-- ═══ 4. hub intro copy');
+const patchedBody = a >= 0 && b > a ? `${body.slice(0, a)}${section}${body.slice(b)}` : body;
+const page = { ...(data as any), body: patchedBody };
 ---
 
-<CapturedPage data={data} />
+<CapturedPage data={page} />
+<script is:inline defer src={url('/js/tools-filter.js')}></script>

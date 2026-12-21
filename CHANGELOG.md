@@ -1,3 +1,14 @@
+## 0.9.31
+
+- TA-3 (tech-astro audit): phone chrome, hierarchy, scanability and the services CTA — designer's spec, built.
+- Chrome: one menu trigger on phones (header Search only; hamburger ≥768), search hint `Tap a result, or search for all results` (no Esc kbd on ≤767), compact cookie bar (<=140px, clears the bottom nav), dead bell removed, carousel dots not created ≤767, duplicate `>_` label removed above tool H1s, QR Clear 44px, 12px card meta with `·` (no double dots when author empty), 44px card title links.
+- Bottom tab bar: dead `Notify` tab replaced by `Tools` (`/tools/`), `aria-current="page"` on the active tab (Home · Categories · Tools · Menu).
+- Hierarchy: article H1 30px at ≤480; home featured title 26px (32px ≥768).
+- `/tools/` hub: 18 compact rows (69px) in three groups (WordPress 9 · Code & data 5 · Web & media 4) + live filter (46px `type=search`, "18 of 18" status) — main 2,271px, was ~10,395.
+- Archives: `/all-posts/` cards 123px rows (96px thumb, no excerpt, 2-line title clamp), pill row edge mask; footer 2-column grid (924px, was 1,613); 18+ links intact.
+- `/services/`: CTA band `Start a conversation →` (`/contact/`) + `See case studies →` (`/case-studies/`), 49px.
+- Copy: cookie sentence "analytics show me which guides get read." (no ads claim), footer tagline (was a placeholder riddle) → "Android, web engineering and the stack underneath both.", hub lede → "18 tools, including a JSON formatter.", home newsletter copy trimmed (single "No spam" line).
+
 ## 0.9.30
 
 - TA-6 site half: the contact + newsletter forms now submit to the gwill-tech-forms Worker instead of GitHub Pages' admin-ajax (405).

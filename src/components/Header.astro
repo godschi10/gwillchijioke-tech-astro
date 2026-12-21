@@ -24,20 +24,8 @@ const current = Astro.url.pathname;
         >
       </button>
 
-      <button
-        type="button"
-        class="icon-btn gwill-bell"
-        id="gwill-bell"
-        aria-label="Notifications coming soon"
-        title="Notifications are not available yet"
-        disabled
-        aria-disabled="true"
-      >
-        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-          ><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" /><path d="M13.73 21a2 2 0 0 1-3.46 0" /></svg
-        >
-      </button>
-
+      <!-- TA-3: header bell removed — notifications do not exist yet and the
+           dead 44px control sat in the main header at >=768. -->
       <!-- ═══ 1. mobile drawer ═══ -->
       <button class="hamburger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mob-nav" data-gwill-mobile-nav-toggle>
         <span></span><span></span><span></span>
@@ -82,7 +70,10 @@ const current = Astro.url.pathname;
       </form>
       <div class="search-results" id="search-results" role="listbox" aria-label="Search results"></div>
       <div class="screen-reader-text" id="search-status" role="status" aria-live="polite"></div>
-      <div class="search-dropdown-footer">Press <kbd>Enter</kbd> for full results or <kbd>Esc</kbd> to close</div>
+      <div class="search-dropdown-footer">
+        <span class="sd-foot-desk">Press <kbd>Enter</kbd> for full results or <kbd>Esc</kbd> to close</span>
+        <span class="sd-foot-mob">Tap a result, or search for all results</span>
+      </div>
     </div>
   </div>
 

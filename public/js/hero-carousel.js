@@ -61,8 +61,11 @@ Table of Contents
 	carousel.classList.add( 'hc-js' );
 
 	// ── 1. Dots───────────────────────────────────────────────────────
+	// TA-3: the dots row is display:none at <=767 (CSS) — don't create
+	// focusable "Go to slide" buttons on phones where they can never show.
 	var dots = [];
-	slides.forEach( function ( slide, i ) {
+	var dotsEnabled = ! ( window.matchMedia && window.matchMedia( '(max-width: 767px)' ).matches );
+	if ( dotsEnabled ) slides.forEach( function ( slide, i ) {
 		var dot = document.createElement( 'button' );
 		dot.type = 'button';
 		dot.className = 'hc-dot' + ( i === 0 ? ' is-active' : '' );
@@ -83,7 +86,7 @@ Table of Contents
 		else return;
 		event.preventDefault();
 		goTo( next );
-		dots[ next ].focus();
+		if ( dots[ next ] ) dots[ next ].focus();
 		restart( true );
 	} );
 

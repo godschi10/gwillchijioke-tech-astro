@@ -1,10 +1,22 @@
 ---
 // Mobile bottom tab bar — markup from the LIVE capture (section 35 of the theme).
-// Fixed to the viewport bottom on phones. Notifications are disabled until push ships.
+// TA-3: the disabled Notify tab was swapped for Tools (/tools/) and the active
+// tab now carries aria-current="page" (computed here from the route).
 import { BASE_NS } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 import MOBILE_TABBAR_HTML from '../data/site/mobile-tabbar.html?raw';
-const html = sanitizeHtml(MOBILE_TABBAR_HTML.replaceAll('%BASE%', BASE_NS));
+const html0 = sanitizeHtml(MOBILE_TABBAR_HTML.replaceAll('%BASE%', BASE_NS));
+const base = `${BASE_NS}/`;
+const here = Astro.url.pathname;
+const isActive = (href: string) => (href === base ? here === base : here.startsWith(href));
+let html = html0;
+for (const href of [`${base}`, `${base}category/`, `${base}tools/`]) {
+  if (!isActive(href)) continue;
+  html = html.replace(
+    `<a href="${href}" class="mtb-t"`,
+    `<a href="${href}" class="mtb-t on" aria-current="page"`,
+  );
+}
 ---
 
 <Fragment set:html={html} />

@@ -13,6 +13,11 @@ export function getStaticPaths() {
 
 const { data } = Astro.props as any;
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
+// TA-3: the captured tool body repeats the tool slug in a `>_ tools --label`
+// kicker right above the H1 (the breadcrumb already carries it) — strip it.
+const bodyNoKicker = String(data.body || '')
+  .replace(/<p class="label label-green">[^<]*&gt;_ tools --[^<]*<\/p>/i, '')
+  .replace(/<p class="label label-green">[^<]*>_ tools --[^<]*<\/p>/i, '');
 const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
 const rawTitle = String(data.title || data.slug);
@@ -43,7 +48,7 @@ const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonL
 
 <Base title={seoTitle} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page" breadcrumbs={crumbs} ldJson={schemas}>
   <link slot="head" rel="stylesheet" href={cssHref} />
-  <Fragment set:html={f(data.body)} />
+  <Fragment set:html={f(bodyNoKicker)} />
   {data.slug === 'qr-generator' && <script is:inline defer src={url('/assets/js/vendor/qrcode-generator.js')}></script>}
   <script is:inline defer src={jsSrc}></script>
 </Base>

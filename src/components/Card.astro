@@ -67,7 +67,8 @@ const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
     <h3><a href={local(card.href)}>{card.title}</a></h3>
     {card.excerpt && <p class="card-excerpt">{card.excerpt}</p>}
     <div class="card-meta">
-      <span>{card.author}</span><span>&middot;</span><span>{card.read}</span><span>&middot;</span><span>{card.dateText}</span>
+      {card.author && <><span>{card.author}</span><span>&middot;</span></>}
+      <span>{card.read}</span><span>&middot;</span><span>{card.dateText}</span>
     </div>
   </div>
 </div>
