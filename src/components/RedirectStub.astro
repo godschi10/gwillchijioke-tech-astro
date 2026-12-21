@@ -1,0 +1,32 @@
+---
+// TA-1: GitHub Pages cannot honour public/_redirects, so legacy URLs get a
+// static HTML stub instead: meta refresh + rel=canonical to the live target,
+// noindex (the stub itself is not content), plus a visible link for no-JS.
+import { url, absUrl } from '../lib/url';
+
+interface Props {
+  to: string;
+  title?: string;
+}
+const { to, title = 'Redirecting' } = Astro.props;
+const target = absUrl(to, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, follow" />
+    <meta http-equiv="refresh" content={`0; url=${url(to)}`} />
+    <link rel="canonical" href={target} />
+    <title>{title}</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0d0d0d; color: #e6e6e6; font: 16px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 24px; }
+      a { color: #22c55e; }
+    </style>
+  </head>
+  <body>
+    <p>This page has moved to <a href={url(to)}>{target}</a>.</p>
+  </body>
+</html>

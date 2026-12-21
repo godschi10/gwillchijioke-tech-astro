@@ -31,6 +31,8 @@ interface Props {
   noindex?: boolean;
   breadcrumbs?: Crumb[];
   preloadImage?: { href: string; imagesrcset?: string; imagesizes?: string };
+  prev?: string;
+  next?: string;
 }
 
 const {
@@ -44,6 +46,8 @@ const {
   noindex: pageNoindex = false,
   breadcrumbs = [],
   preloadImage,
+  prev,
+  next,
 } = Astro.props;
 
 // Site-wide switch wins over per-page props: while SITE_NOINDEX is true every
@@ -136,7 +140,12 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <meta name="twitter:image" content={ogImageAbs} />
     <meta name="twitter:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
 
-    {!noindex && <link rel="canonical" href={canonicalHref} />}
+    {/* TA-1: canonical is emitted even while SITE_NOINDEX is on — it is a URL
+        statement (which URL is the one for this content), not an indexability
+        instruction, so the flip does not depend on remembering to add it. */}
+    <link rel="canonical" href={canonicalHref} />
+    {prev && <link rel="prev" href={absUrl(prev, site)} />}
+    {next && <link rel="next" href={absUrl(next, site)} />}
 
     <script type="application/ld+json" set:html={orgSchema} />
 

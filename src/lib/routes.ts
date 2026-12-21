@@ -152,3 +152,44 @@ export function routeManifest() {
     tools: toolPaths().map((e) => e.params.slug),
   };
 }
+
+/** TA-1: pagination links and page numbering for archive pages (/…/page/N/). */
+export interface PaginationInfo {
+  page: number;
+  total: number;
+  prev?: string;
+  next?: string;
+}
+
+export function paginationInfo(path: string): PaginationInfo | null {
+  const clean = String(path || '');
+  const numsFor = (base: string) =>
+    pagination()
+      .map((d: any) => String(d.canonical || ''))
+      .filter((c: string) => c.startsWith(`${base}page/`))
+      .map((c: string) => Number((c.match(/page\/(\d+)\/$/) || [])[1] || 0))
+      .filter((n: number) => n > 0);
+  const m = clean.match(/^(.*\/)page\/(\d+)\/$/);
+  if (m) {
+    const base = m[1];
+    const page = Number(m[2]);
+    if (!(page > 1)) return null;
+    const total = Math.max(page, ...numsFor(base));
+    const prev = page === 2 ? base : `${base}page/${page - 1}/`;
+    const next = page < total ? `${base}page/${page + 1}/` : undefined;
+    return { page, total, prev, next };
+  }
+  // Page 1 of a paginated archive: link forward to page 2.
+  if (!clean.endsWith('/')) return null;
+  const nums = numsFor(clean);
+  if (!nums.length) return null;
+  return { page: 1, total: 1 + Math.max(...nums), next: `${clean}page/2/` };
+}
+
+/** "Page 2 of 5: <archive description>", capped at 160 chars on a word boundary. */
+export function pageNumberedDescription(description: string, page: number, total: number): string {
+  const base = String(description || '').replace(/^Page \d+ of \d+: /, '').trim();
+  const out = `Page ${page} of ${total}: ${base}`;
+  if (out.length <= 160) return out;
+  return `${out.slice(0, 159).replace(/\s+\S*$/, '')}…`;
+}

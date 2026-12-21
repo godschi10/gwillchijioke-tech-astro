@@ -7,6 +7,7 @@ import { BASE_NS } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
 import { pageJson, parseCrumbs } from '../lib/breadcrumbs';
 import { sanitizeHtml } from '../lib/sanitize';
+import { paginationInfo, pageNumberedDescription } from '../lib/routes';
 
 interface Props {
   data: any;
@@ -14,6 +15,12 @@ interface Props {
 }
 const { data } = Astro.props;
 const path = String(data.canonical || '/');
+// TA-1: paginated archives get rel=next/prev and a "Page N of M:" description
+// (pages 2+ previously repeated page 1's description verbatim).
+const pg = paginationInfo(path);
+const description = pg && pg.page > 1
+  ? pageNumberedDescription(String(data.description || ''), pg.page, pg.total)
+  : (data.description || undefined);
 const cleanName = path.startsWith('/author/')
   ? 'G-will Chijioke'
   : String(data.title || '')
@@ -39,7 +46,7 @@ const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_
 const hasBeforeFooter = (data.body || '').includes('ad-slot--before-footer');
 ---
 
-<Base title={data.title} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} ldJson={schema ? [jsonLd(schema)] : []}>
+<Base title={data.title} description={description} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} prev={pg?.prev} next={pg?.next} ldJson={schema ? [jsonLd(schema)] : []}>
   {/* the captured body already CONTAINS the breadcrumb — rendering data.breadcrumb too
       doubled it (bc=4 vs 2 on every list page) and inflated docH */}
   {/* the captured body already ends with its own before-footer ad — adding another

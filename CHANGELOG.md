@@ -1,3 +1,11 @@
+## 0.9.28
+
+- TA-1 (tech-astro audit, King order 2026-12-21): canonical + pagination meta + redirect stubs.
+- `<link rel="canonical">` now renders on every page (was gated off by the site-wide noindex flag): 116/116 built pages, from `data.canonical` or `Astro.url` against `Astro.site`, base-prefixed.
+- `rel="prev"` / `rel="next"` from the pagination manifest on all 28 paginated pages (all-posts 5 pages, author 5, 3 categories × 2, 6 tags × 2).
+- Page-numbered descriptions (`Page N of M: …`) for archive pages 2+; 0 duplicate descriptions across the build (was 5× /all-posts/ + 4× author).
+- Redirect stubs for legacy URLs that `_redirects` cannot serve on GitHub Pages: `/author/` → `/author/gwill/`, `/category/development/` → `/category/web-dev/` (meta refresh 0 + canonical + visible link + noindex, follow).
+
 ## 0.9.27
 
 - Vision review (all 18 tools at 390 + 1280) + Firefox 10-round pass.
