@@ -1,3 +1,10 @@
+## 0.9.33
+
+- King phone reports (2026-12-21): flat phone footer + landscape archive thumbnails (from kanban tasks t_49425caf, t_8a73b012).
+- Footer ≤767: card boxes gone (`.footer-col` border 0, bg none, padding 0); Explore + Legal in column 1, Site spanning column 2, Network full width — balanced columns, no dead boxes; NETWORK domains show in full (`scrollWidth == clientWidth` at 390 and 320); no `→` arrows on footer links; 44px rows, 14px type; footer height 883px (was 1,613 at TA-3, 1,118 at TA-4a).
+- Archive cards ≤767: thumbnail box 96×96 square → **112×63 (16:9)** (100×56 at ≤359) — matches the source art so `object-fit: cover` crops nothing on the surviving images; fallback tile shows the terminal-window SVG 78×44 centred; rows stay 123px; home cards and article hero untouched.
+- Verified: build 106 pages, `npm run check` OK, 0 overflow / 0 console errors at 390 and 320.
+
 ## 0.9.32
 
 - TA-4a (tech-astro audit, King order 2026-12-21): content truth + taxonomy mechanics that don't wait on the open content calls.

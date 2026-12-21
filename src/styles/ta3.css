@@ -107,14 +107,96 @@
   .card:not(.card-lead) h3 a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card:not(.card-lead) .card-cta-link { display: none; }
   .card:not(.card-lead) .card-meta { margin-bottom: 0; }
+  /* ── C2a · archive thumbs: 16:9 landscape box, centred in the row.
+     Source thumbs are 300x169 (16:9, 18 of 22) and 300x200 (3:2); the
+     96x96 square put cover on a 1:1 box (44% of a 16:9 width cropped) and
+     the site's card media is 16:9 everywhere else. Archive + blog bodies
+     only, so home-page cards keep their own geometry. ─────────────────── */
+  body.archive .card:not(.card-lead) > .card-link,
+  body.blog .card:not(.card-lead) > .card-link { flex: 0 0 112px; display: flex; align-items: center; }
+  body.archive .card:not(.card-lead) .card-media,
+  body.blog .card:not(.card-lead) .card-media { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+}
+/* ≤359 phones: 100px keeps the meta line on one row (text 162px at 320) */
+@media (max-width: 359px) {
+  body.archive .card:not(.card-lead) > .card-link,
+  body.blog .card:not(.card-lead) > .card-link { flex-basis: 100px; }
+}
+/* Legacy engines without aspect-ratio (Safari <15, Chrome <88, Firefox <89):
+   16:9 padding box + absolutely-filled img + centred fallback SVG
+   (same pattern as theme.css section 22b card-media). */
+@supports not (aspect-ratio: 16 / 9) {
+  body.archive .card:not(.card-lead) .card-media,
+  body.blog .card:not(.card-lead) .card-media { height: 0; padding-top: 56.25%; }
+  body.archive .card:not(.card-lead) .card-media > img,
+  body.blog .card:not(.card-lead) .card-media > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+  body.archive .card:not(.card-lead) .card-media .media-fallback,
+  body.blog .card:not(.card-lead) .card-media .media-fallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 }
 @media (max-width: 767px) {
   .filter-pills {
     -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
     mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
   }
-  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; padding: 12px 20px 16px; }
-  .footer-brand { grid-column: 1 / -1; }
+  /* ── C2b · phone footer: flat sections (no cards), Network spans the full
+     width so finance.gwillchijioke.com never clips; rows stay 44px. ─────── */
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px 16px;
+    padding: 12px 20px 20px;
+  }
+  .footer-brand {
+    grid-column: 1 / -1;
+    padding: 0 0 16px;
+    margin: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .footer-col {
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+    border: 0;
+    background: none;
+    border-radius: 0;
+  }
+  /* Phone placement: Explore + Legal stack in col 1 beside Site (col 2) — the
+     pair totals Site's height, so no dead space; Network (last) = full-width
+     row so finance.gwillchijioke.com sits on one line at 320/390. */
+  .footer-col:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+  .footer-col:nth-of-type(2) { grid-column: 2; grid-row: 2 / span 2; }
+  .footer-col:nth-of-type(3) { grid-column: 1; grid-row: 3; }
+  .footer-col:last-child { grid-column: 1 / -1; grid-row: 4; }
+  .footer-col-heading {
+    padding: 0 0 6px;
+    margin: 0 0 2px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--dim2);
+  }
+  .footer-col-links { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 2px 0 0; }
+  .footer-col-links a {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-width: 0; max-width: 100%;
+    min-height: 44px;
+    padding: 10px 2px;
+    font-size: 14px; line-height: 1.35;
+    border: 0; border-radius: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  /* designer: no → arrows on footer links (13 arrows is noise) */
+  .footer-col-links a::after { flex: 0 0 auto; content: none; }
+  @media (hover: hover) {
+    .footer-col-links a:hover { color: var(--green); background: transparent; padding-left: 2px; border-left: 0; }
+    .footer-col-links a:hover::after { color: var(--green); }
+  }
+}
+@media (max-width: 359px) {
+  /* 5 social icons fit on one row at 320: 5×44 + 4×10 = 260 <= 280 content */
+  .footer-social { gap: 10px; }
 }
 
 /* ── D · /services/ CTA band ─────────────────────────────────────────────── */
