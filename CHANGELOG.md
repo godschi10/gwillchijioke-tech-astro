@@ -1,3 +1,11 @@
+## 0.9.30
+
+- TA-6 site half: the contact + newsletter forms now submit to the gwill-tech-forms Worker instead of GitHub Pages' admin-ajax (405).
+- `public/js/forms.js` (new): one `submit` listener on `.gwill-form--routed` (contact) and `.nl-form` (newsletter); fetch JSON to `https://gwill-tech-forms.gwill.workers.dev/contact`; loading/success/429/400/network states in the existing `role="alert"` status node; button width frozen while loading.
+- `sanitize.ts` allow-list: `textarea`/`select` names survive (`name="gwill_message"`, `name="gwill_inquiry_type"`) — they had been dropped by sanitize-html, so the message and topic were never posted; topic sent as `topic` (worker accepts it).
+- CSP `connect-src` adds the forms worker origin; `FORMS_ORIGIN` in site-config (env-overridable).
+- Home newsletter band: the "Coming soon" hold removed (Subscribe enabled, hold copy gone) — same worker as the article bands.
+
 ## 0.9.29
 
 - TA-2 (tech-astro audit): dead ads removed; CLS fixed.

@@ -51,6 +51,12 @@ const ALLOWED_ATTRIBUTES: sanitize.IOptions['allowedAttributes'] = {
   lineargradient: ['id', 'x1', 'y1', 'x2', 'y2', 'gradientUnits', 'gradientTransform', 'class'],
   radialgradient: ['id', 'cx', 'cy', 'r', 'fx', 'fy', 'gradientUnits', 'gradientTransform', 'class'],
   stop: ['offset', 'stop-color', 'stop-opacity'],
+  // TA-6: sanitize-html drops attributes for tags without an allow-list, which
+  // is why the captured contact textarea and topic select reached the page with
+  // no `name` (the worker then answered missing-message). Keep their form
+  // attributes; the fetch handler still reads by name first, then by id.
+  textarea: ['name', 'rows', 'cols', 'required', 'placeholder', 'maxlength', 'spellcheck'],
+  select: ['name', 'required'],
   option: ['value', 'selected'],
 };
 

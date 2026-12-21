@@ -1,5 +1,7 @@
 ---
-// Newsletter band. Submission is on hold until a backend exists; never fake success.
+// Newsletter band. Submissions post to the gwill-tech-forms Worker via forms.js.
+// (v0.9.30: the home band's "Coming soon" hold is gone — the Worker endpoint is live,
+// same as the article newsletter forms.)
 import { url } from '../lib/url';
 
 interface Props {
@@ -27,7 +29,7 @@ const {
     <p class="nl-desc">{copy}</p>
   </div>
   <div class="nl-band-form">
-    <form class="nl-form gwill-form gwill-form--newsletter" method="post" data-p1-hold="newsletter" novalidate>
+    <form class="nl-form gwill-form gwill-form--newsletter" method="post" novalidate>
       <div class="gwill-honey" aria-hidden="true">
         <label for={`hp_home`}>Leave this blank</label>
         <input type="text" name="gwill_hp_gwill-nl-1" id="hp_home" tabindex="-1" autocomplete="off" />
@@ -45,11 +47,10 @@ const {
         aria-label="Email address for the newsletter"
         required
       />
-      <button class="btn btn-primary nl-submit gwill-form__submit" type="submit" disabled aria-describedby="newsletter-hold">
-        <span class="gwill-form__submit-text">Coming soon</span>
+      <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
+        <span class="gwill-form__submit-text">Subscribe</span>
         <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing…</span>
       </button>
-      <span id="newsletter-hold" class="screen-reader-text">Newsletter signup is coming soon.</span>
       <div class="gwill-form__status" role="alert" aria-live="polite"></div>
     </form>
     <p class="nl-note">{note}</p>

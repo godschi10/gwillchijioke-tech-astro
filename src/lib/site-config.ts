@@ -26,3 +26,11 @@ export const CMS_ORIGIN = origin(
 // Optional same-origin Pages Function path. Empty on GitHub Pages, where the
 // browser talks directly to the WordPress REST bridge.
 export const COMMENTS_API_PATH = clean(env.PUBLIC_COMMENTS_API_PATH);
+
+// TA-6: contact + newsletter worker (Cloudflare). Public origin; the submit
+// handler in public/js/forms.js POSTs JSON here and Base.astro adds it to the
+// CSP connect-src.
+export const FORMS_ORIGIN = origin(
+  env.PUBLIC_FORMS_ORIGIN || env.FORMS_ORIGIN,
+  'https://gwill-tech-forms.gwill.workers.dev',
+);
