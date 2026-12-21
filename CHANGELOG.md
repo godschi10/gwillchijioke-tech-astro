@@ -1,3 +1,12 @@
+## 0.9.29
+
+- TA-2 (tech-astro audit): dead ads removed; CLS fixed.
+- Removed `AdSticky` (5 mounts) and `AdSlot` (10 mounts), `public/js/sticky-ad.js`, `ad-slots.json`, the ad-slot data check; `stripAdSlots()` in `src/lib/sanitize.ts` now strips the 205 captured `<div class="ad-slot">` blocks from post/page/tool bodies.
+- `.ad-sticky-visible` body class gone; cookie/footer/bell offsets rebase to the bottom-tab height alone (cookie clears the bottom nav by 10px; footer padding-bottom 76px).
+- Residual CLS from the hero carousel controls (84px jump when `.hc-js` lands) reserved at first paint in `premium-borders.css`.
+- Disclaimer §02 now reads "This site does not currently run third-party ad networks."
+- Home CLS 0.0815 → 0.0000 at 390 (4× CPU, cache off); 0 `.ad-slot` in the built HTML; nav offsets and hero intact.
+
 ## 0.9.28
 
 - TA-1 (tech-astro audit, King order 2026-12-21): canonical + pagination meta + redirect stubs.

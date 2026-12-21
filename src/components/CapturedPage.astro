@@ -1,8 +1,6 @@
 ---
 // Renderer for a captured archive or landing page. Filters and pagination stay as captured markup.
 import Base from '../layouts/Base.astro';
-import AdSticky from '../components/AdSticky.astro';
-import AdSlot from '../components/AdSlot.astro';
 import { BASE_NS } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
 import { pageJson, parseCrumbs } from '../lib/breadcrumbs';
@@ -40,18 +38,10 @@ const kind = path.startsWith('/author/')
 const schema = pageJson(kind, cleanName, path, Astro.site, String(data.description || ''));
 const noindex = Astro.props.noindex ?? Boolean(data.noindex);
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
-// Some captures already end with their own before-footer ad, some don't (measured: adding
-// it unconditionally gave 2× on category/author and 0 on all-posts/tag). Render it only
-// when the captured body lacks one.
-const hasBeforeFooter = (data.body || '').includes('ad-slot--before-footer');
 ---
 
 <Base title={data.title} description={description} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} prev={pg?.prev} next={pg?.next} ldJson={schema ? [jsonLd(schema)] : []}>
   {/* the captured body already CONTAINS the breadcrumb — rendering data.breadcrumb too
       doubled it (bc=4 vs 2 on every list page) and inflated docH */}
-  {/* the captured body already ends with its own before-footer ad — adding another
-      produced 2× before-footer (measured) and +114px on category/author */}
   <Fragment set:html={f(data.body)} />
-  {!hasBeforeFooter && <AdSlot variant="before-footer" />}
-  <AdSticky />
 </Base>

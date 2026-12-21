@@ -1,8 +1,6 @@
 ---
 // Captured tool page. The tool brings its own CSS and JS.
 import Base from '../../layouts/Base.astro';
-import AdSlot from '../../components/AdSlot.astro';
-import AdSticky from '../../components/AdSticky.astro';
 import { BASE_NS, url } from '../../lib/url';
 import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
@@ -46,8 +44,6 @@ const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonL
 <Base title={seoTitle} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page" breadcrumbs={crumbs} ldJson={schemas}>
   <link slot="head" rel="stylesheet" href={cssHref} />
   <Fragment set:html={f(data.body)} />
-  <AdSlot variant="before-footer" />
-  <AdSticky />
   {data.slug === 'qr-generator' && <script is:inline defer src={url('/assets/js/vendor/qrcode-generator.js')}></script>}
   <script is:inline defer src={jsSrc}></script>
 </Base>

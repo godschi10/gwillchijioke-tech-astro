@@ -91,3 +91,15 @@ textarea:not(.ccx-breaking) { border-color: var(--border-control) !important; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.ccx-breaking):focus,
 select:focus,
 textarea:not(.ccx-breaking):focus { border-color: var(--green) !important; }
+
+/* TA-2 CLS: the hero carousel controls + progress bar were `display: none`
+   until hero-carousel.js added `.hc-js` after load, which grew the hero 84px
+   and pushed the first section down (home CLS 0.0504 at 390, the only shift
+   left after the sticky ad was removed). Reserve the space from first paint
+   with visibility instead; the script still controls visibility via .hc-js. */
+.hero-carousel .hc-controls { display: flex; visibility: hidden; }
+.hero-carousel .hc-progress { display: block; visibility: hidden; }
+.hero-carousel.hc-js .hc-controls,
+.hero-carousel.hc-js .hc-progress { visibility: visible; }
+.hero-carousel.hc-single .hc-controls,
+.hero-carousel.hc-single .hc-progress { display: none; }

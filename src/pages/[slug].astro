@@ -1,8 +1,6 @@
 ---
 // Single post. Captured fragments are sanitized, base-expanded and rendered in theme order.
 import Base from '../layouts/Base.astro';
-import AdSlot from '../components/AdSlot.astro';
-import AdSticky from '../components/AdSticky.astro';
 import CommentSection from '../components/CommentSection.astro';
 import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
@@ -90,8 +88,6 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
              Worker backend. The shell is deliberately absent rather than rendered dead. -->
       </div>
 
-      <AdSlot variant="leaderboard" />
-
       <!-- full-width surfaces, siblings of .article-layout (measured: 720 vs article 408) -->
       <Fragment set:html={f(fragments.share)} />
       <Fragment set:html={f(fragments.authorBox)} />
@@ -101,8 +97,6 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
     </div>
   </section>
 
-  <AdSlot variant="before-footer" />
-  <AdSticky />
   <script defer src={url('/js/code-copy.js')}></script>
   <script defer src={url('/js/lightbox.js')}></script>
   <script defer src={url('/js/reading-progress.js')}></script>

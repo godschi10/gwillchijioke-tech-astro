@@ -5,8 +5,6 @@
 import Base from '../layouts/Base.astro';
 import HeroCarousel from '../components/HeroCarousel.astro';
 import Card from '../components/Card.astro';
-import AdSlot from '../components/AdSlot.astro';
-import AdSticky from '../components/AdSticky.astro';
 import NewsletterBand from '../components/NewsletterBand.astro';
 import home from '../data/content/home.json';
 import { local } from '../lib/media';
@@ -40,8 +38,6 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
 
   <HeroCarousel slides={hero} />
 
-  <AdSlot variant="leaderboard" />
-
   {
     catSections.map((sec: any) => (
       <>
@@ -65,7 +61,6 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
             )}
           </div>
         </section>
-        <AdSlot variant="leaderboard" />
       </>
     ))
   }
@@ -120,9 +115,6 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
     </div>
   </section>
 
-  <AdSlot variant="before-footer" />
-
-  <AdSticky />
   <script defer src={url('/js/hero-carousel.js')}></script>
 </Base>
 

@@ -1,7 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import AdSlot from '../components/AdSlot.astro';
-import AdSticky from '../components/AdSticky.astro';
 import { url } from '../lib/url';
 ---
 
@@ -52,12 +50,8 @@ import { url } from '../lib/url';
       <div class="grid-3 search-page-grid" id="search-page-results"></div>
       <div class="screen-reader-text" id="search-page-status" role="status" aria-live="polite"></div>
 
-      <AdSlot variant="leaderboard" />
     </div>
   </section>
-
-  <AdSlot variant="before-footer" />
-  <AdSticky />
 
   <script is:inline defer src={url('/js/search-page.js')}></script>
 </Base>

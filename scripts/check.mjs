@@ -28,10 +28,6 @@ const dataFiles = walk(path.join(root, 'src/data')).filter((file) => file.endsWi
 
 for (const file of dataFiles) {
   const raw = fs.readFileSync(file, 'utf8');
-  if (file.endsWith(`${path.sep}ad-slots.json`) && /width=\\"auto\\"|height=\\"auto\\"/.test(raw)) {
-    failures++;
-    console.error(`IMG_DIM_FAIL ${path.relative(root, file)}: captured image uses auto dimensions`);
-  }
   if (raw.includes('gwillchijioke.qzz.io')) {
     failures++;
     console.error(`OLD_ORIGIN_FAIL ${path.relative(root, file)}: old CMS origin remains in content`);

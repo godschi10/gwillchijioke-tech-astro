@@ -74,8 +74,41 @@ function allowedIframe(src: string): boolean {
 
 const sanitizeCache = new Map<string, string>();
 
+/**
+ * TA-2: ads are removed site-wide (every captured slot was a dead stock image
+ * with no link). The captured bodies still carry the WordPress ad-slot
+ * markup, so strip each `<div class="ad-slot …">…</div>` block by div depth
+ * before sanitizing. Runs for every caller of sanitizeHtml (pages, posts,
+ * tools), so the markup cannot leak back in from a re-capture.
+ */
+export function stripAdSlots(html: string): string {
+  const s = String(html || '');
+  if (!s.includes('ad-slot')) return s;
+  const openRe = /<div\b[^>]*\bclass="[^"]*\bad-slot\b[^"]*"[^>]*>/gi;
+  let out = '';
+  let pos = 0;
+  let m: RegExpExecArray | null;
+  while ((m = openRe.exec(s))) {
+    const start = m.index;
+    if (start < pos) continue;
+    let depth = 1;
+    let i = start + m[0].length;
+    const tagRe = /<div\b[^>]*>|<\/div\s*>/gi;
+    tagRe.lastIndex = i;
+    let t: RegExpExecArray | null;
+    while (depth > 0 && (t = tagRe.exec(s))) {
+      depth += t[0].startsWith('</') ? -1 : 1;
+      i = tagRe.lastIndex;
+    }
+    out += s.slice(pos, start);
+    pos = i;
+    openRe.lastIndex = i;
+  }
+  return pos === 0 ? s : out + s.slice(pos);
+}
+
 export function sanitizeHtml(html: string | null | undefined): string {
-  const input = String(html || '');
+  const input = stripAdSlots(String(html || ""));
   const cached = sanitizeCache.get(input);
   if (cached !== undefined) return cached;
   const staged = sanitize(input, {
