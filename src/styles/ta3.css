@@ -98,8 +98,8 @@
 /* ── C2 · archives: compact rows on phones, pill fade, footer 2×2 ───────── */
 @media (max-width: 640px) {
   .card:not(.card-lead) { display: flex; flex-direction: row; align-items: stretch; }
-  .card:not(.card-lead) > .card-link { flex: 0 0 112px; display: flex; align-items: center; }
-  .card:not(.card-lead) .card-media { width: 100%; height: auto; padding-top: 0; aspect-ratio: 16 / 9; border-radius: 0; }
+  .card:not(.card-lead) > .card-link { flex: 0 0 112px; display: flex; align-items: stretch; align-self: stretch; }
+  .card:not(.card-lead) .card-media { width: 100%; height: 100%; flex: 1 1 auto; padding-top: 0; aspect-ratio: auto; border-radius: 0; }
   .card:not(.card-lead) > .card-body { flex: 1 1 auto; min-width: 0; padding: 8px 12px; }
   .card:not(.card-lead) .badge { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; height: 30px; min-height: 0; line-height: 18px; padding: 5px 10px; }
   .card:not(.card-lead) .card-excerpt { display: none; }
@@ -107,21 +107,23 @@
   .card:not(.card-lead) h3 a { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .card:not(.card-lead) .card-cta-link { display: none; }
   .card:not(.card-lead) .card-meta { margin-bottom: 0; }
-  /* ── C2a · compact thumbs: 16:9 landscape box, centred in the row.
-     Source thumbs are 300x169 (16:9, 18 of 22) and 300x200 (3:2); a
-     96x96 square put cover on a 1:1 box (44% of a 16:9 width cropped) and
-     the site's card media is 16:9 everywhere else. Applies to every
-     compact card on every page (home, archives, blog, search). ────────── */
+  /* ── C2a · compact thumbs: fill the whole left corner block.
+     3rd round (King): "square the image so that it has full fit of that
+     left corner". .card-link stretches to the row height and .card-media
+     fills it edge-to-edge (112x122 at 390, 100x~122 at <=359); the img is
+     absolutely inset:0 + object-fit:cover, and the SVG fallback stays
+     centred by .card-media's flex centring. The card's own
+     overflow:hidden + radius clips the left corners. ─────────────────────── */
 }
 /* ≤359 phones: 100px keeps the meta line on one row (text 162px at 320) */
 @media (max-width: 359px) {
   .card:not(.card-lead) > .card-link { flex-basis: 100px; }
 }
 /* Legacy engines without aspect-ratio (Safari <15, Chrome <88, Firefox <89):
-   16:9 padding box + absolutely-filled img + centred fallback SVG
-   (same pattern as theme.css section 22b card-media). */
+   the media box flex-stretches to the link's height anyway; drop the 16:9
+   padding hack so it fills the left corner the same way. */
 @supports not (aspect-ratio: 16 / 9) {
-  .card:not(.card-lead) .card-media { height: 0; padding-top: 56.25%; }
+  .card:not(.card-lead) .card-media { height: 100%; padding-top: 0; }
   .card:not(.card-lead) .card-media > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
   .card:not(.card-lead) .card-media .media-fallback { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
 }
@@ -207,3 +209,89 @@
 
 /* ── bottom tab bar: Tools replaces the disabled Notify button (markup) ─── */
 /* (MobileTabBar.astro swaps the tab; nothing to style here.) */
+
+/* ── C3 · phone footer v2 (designer spec, King: "footer looks cheap"):
+   signature block + quiet numbered index. Overrides C2b above at <=767 only;
+   desktop untouched. No boxes, no arrows, no >_ prompts, one divider. ───── */
+@media (max-width: 767px) {
+  .footer-grid { counter-reset: fsec; padding: 16px 20px 0; }
+
+  /* signature block */
+  .footer-brand { padding: 0; margin: 0; border-bottom: 0; }
+  .footer-brand .logo { font-size: 20px; font-weight: 800; padding: 0; border: 0; border-radius: 0; }
+  .footer-brand .logo .name { color: #e2e8f0; }
+  .footer-brand p { font-size: 13.5px; line-height: 1.55; color: #8896aa; max-width: 30ch; margin-top: 10px; }
+  .footer-social { margin-top: 16px; gap: 10px; }
+  .footer-social .icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(226, 232, 240, .14); }
+  .footer-social .icon-btn svg { width: 18px; height: 18px; }
+  .footer-social .icon-btn:hover,
+  .footer-social .icon-btn:focus-visible { border-color: var(--green); color: var(--green); }
+  .footer-brand::after { content: ""; display: block; height: 1px; background: rgba(240, 237, 230, .08); margin: 16px 0; }
+
+  /* sections: quiet numbered labels, no hairline, no prompt */
+  .footer-col { margin: 0 0 6px; }
+  .footer-col:last-child { margin-bottom: 0; }
+  .footer-col-heading {
+    border: 0;
+    padding: 0;
+    margin: 10px 0 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: rgba(136, 150, 170, .75);
+  }
+  .footer-col-heading .bc-prompt { display: none; }
+  .footer-col-heading::before {
+    counter-increment: fsec;
+    content: counter(fsec, decimal-leading-zero);
+    margin-right: 8px;
+  }
+
+  /* links: 16/600, 46px rows, 2-col grid; Network stays 1 col with ↗ */
+  .footer-col-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 0; }
+  /* section 01 fits one row: Android | Web Dev | Software (designer) */
+  .footer-col:nth-of-type(1) .footer-col-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer-col:last-child .footer-col-links { grid-template-columns: minmax(0, 1fr); }
+  .footer-col-links a {
+    display: flex; align-items: center; justify-content: flex-start; gap: 6px;
+    min-height: 46px;
+    padding: 8px 0;
+    font-size: 16px; font-weight: 600; line-height: 1.35;
+    color: #e2e8f0;
+    text-decoration: none;
+  }
+  .footer-col-links a::after { content: none; }
+  .footer-col-links a:hover { color: var(--green); }
+  .footer-col-links a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .footer-col:last-child .footer-col-links a::after {
+    content: "\2197"; /* ↗ external cue, Network only */
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: rgba(136, 150, 170, .75);
+  }
+
+  /* bottom: two-line meta + pill Back to top (no Back to home) */
+  .footer-bottom {
+    border-top: 0;
+    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+  }
+  .footer-meta { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .footer-meta > span { font-size: 11.5px; line-height: 1.5; color: #8896aa; }
+  .footer-actions { display: flex; align-items: center; }
+  .footer-actions a:not(.js-to-top) { display: none; }
+  .footer-actions a + a { border-left: 0; padding-left: 0; margin-left: 0; }
+  .footer-bottom .js-to-top {
+    min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+    padding: 0 14px;
+    border: 1px solid rgba(226, 232, 240, .14); border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: #e2e8f0;
+  }
+  .footer-bottom .js-to-top:hover,
+  .footer-bottom .js-to-top:focus-visible { color: var(--green); border-color: var(--green); }
+  .footer-bottom .js-to-top span { color: inherit; }
+}
+@media (max-width: 359px) {
+  .footer-col:nth-of-type(1) .footer-col-links { column-gap: 12px; }
+}

@@ -13,6 +13,8 @@ interface Props {
   variant?: 'card' | 'hero';
   priority?: boolean;
   sizes?: string;
+  imgW?: number;
+  imgH?: number;
 }
 const {
   img,
@@ -24,6 +26,8 @@ const {
   variant = 'card',
   priority = false,
   sizes,
+  imgW,
+  imgH,
 } = Astro.props;
 const isHero = variant === 'hero';
 const classes = isHero ? 'hc-img wp-post-image' : 'attachment-medium size-medium wp-post-image';
@@ -31,8 +35,8 @@ const classes = isHero ? 'hc-img wp-post-image' : 'attachment-medium size-medium
 
 {img && (
   <img
-    width={isHero ? 1024 : 300}
-    height={isHero ? 683 : 169}
+    width={isHero ? 1024 : (imgW ?? 300)}
+    height={isHero ? 683 : (imgH ?? 169)}
     src={local(img)}
     class={classes}
     alt={alt || (cat ? `${cat}: ${title}` : title)}

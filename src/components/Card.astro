@@ -52,7 +52,9 @@ const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
             alt={card.title}
             style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"
             variant="card"
-            sizes="(max-width: 500px) 300px, (max-width: 1023px) 352px, 376px"
+            sizes={card.lead ? '(max-width: 500px) 300px, (max-width: 1023px) 352px, 376px' : '112px'}
+            imgW={300}
+            imgH={card.img?.includes('-square-') ? 300 : 169}
           />
         ) : (
           /* TA-3b: one fallback for every compact card — the terminal-window

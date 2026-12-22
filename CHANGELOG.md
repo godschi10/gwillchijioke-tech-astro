@@ -1,3 +1,11 @@
+## 0.9.35
+
+- King 3rd report (2026-12-21): compact-card cover must fill the whole left corner; footer still read cheap.
+- Compact cards: `.card-media` now fills the `.card-link` block (112×121 at 390, 100×143 at 320) flush to the card's top, left and bottom edges — no centred 112×63 strip. Fallback SVG centred in the full block. Lead card, hero and article cover untouched.
+- Focal square assets for the two surviving covers: `gwill-cloudflare-worker-ai-square-300/600.jpg.webp` (crop centred ~30%) and `gwill-redis-vps-square-300/600.jpg.webp` (crop ~22%, left-aligned) — new filenames, originals untouched; compact cards use `sizes="112px"` + square srcset; leads keep 16:9.
+- Phone footer rebuilt as a signature block + quiet numbered index: wordmark 20px/800, tagline, 44px circular socials, one divider; `01 EXPLORE · 02 SITE · 03 LEGAL · 04 NETWORK` labels via CSS counters (no `>_`, no hairlines under labels); links 16px/600 at 46px rows in 2 columns (Explore 3-up on one row); Network single column with `↗`; `Back to top ↑` 44px pill, `Back to home` dropped; footer 832px (was 946).
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390 and 320.
+
 ## 0.9.34
 
 - King 2nd report (2026-12-21): compact card thumbs on the home feed were still square, and the phone footer still read disjointed.
