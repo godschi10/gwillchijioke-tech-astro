@@ -1,3 +1,10 @@
+## 0.9.34
+
+- King 2nd report (2026-12-21): compact card thumbs on the home feed were still square, and the phone footer still read disjointed.
+- Compact cards: the 16:9 thumb box (112×63 at 390, 100×56 ≤359) now applies to every `.card:not(.card-lead)` on every page — the `body.archive`/`body.blog` scoping is gone, home included. Fallback unified: home cards now render the same terminal-window SVG (`media-fallback`, 78×44) as the archive — `.card-emoji` letter tiles gone (11 → 0).
+- Phone footer: `.footer-grid` is a single full-width stack — brand block, then Explore (2-col), Site (2-col), Legal (2-col), Network single-column full-width (both domains on one line, `sw == cw`); 18px between sections, hairline under each `>_` label, no boxes, no arrows, 44px rows; 946px tall at 390 and 320.
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390 and 320.
+
 ## 0.9.33
 
 - King phone reports (2026-12-21): flat phone footer + landscape archive thumbnails (from kanban tasks t_49425caf, t_8a73b012).
