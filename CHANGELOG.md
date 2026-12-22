@@ -1,3 +1,13 @@
+## 0.9.37
+
+- AR-1 (article-page audit): article header restructure + small fixes.
+- Breadcrumb at ≤640 reduced to `Home › <Category>` (desktop keeps the full trail).
+- Two-tier article meta: 36px avatar + author 14px/700 on line 1; `Updated 19 Aug 2026 · 3 min read` at 12.5px dim on line 2 (title-case "Updated", no caps transform). Dek from `post.description` (16.5px/1.55, 3-line clamp) under the H1; skipped for the 24 template posts.
+- Cover image `:focus-visible` ring (2px green, inset shadow to survive the cover's clip); 44px bumps: prose social icons 40→44, tweet "View on X", file-block link, author-box link 41→44.
+- Showcase: read time 2→3 min (551 words); dangling `[1]` ref to `#fn-1` removed; BlogPosting headline/description spaced colon fixed (also in `post-schema.ts` / `optimize-build.py`); `og:image` + BlogPosting `image` → `circuit-board-1024x683.jpg.webp` (was a 105 KB 1013×675 JPEG).
+- `id="top"` added to the article top (harmless — `#top` is a valid HTML Standard fragment anyway).
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 320/390/768/1280.
+
 ## 0.9.36
 
 - King 4th footer report (2026-12-22, 360px phone): footer not arranged neatly.

@@ -18,8 +18,79 @@ const { post } = Astro.props as any;
 const { title, fragments, articleClass, description, canonical } = post;
 const wpPostId = String(post.wpPostId || (String(articleClass || '').match(/post-(\d+)/) || [])[1] || '');
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const escHtml = (value: string) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function formatPostDate(iso: string, fallbackText: string): string {
+  const isoMatch = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const month = MONTHS[Number(isoMatch[2]) - 1];
+    if (month) return `${Number(isoMatch[3])} ${month} ${isoMatch[1]}`;
+  }
+  const text = String(fallbackText || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const txtMatch = text.match(/([A-Za-z]{3,})\s+(\d{1,2}),?\s+(\d{4})/);
+  if (txtMatch) {
+    const idx = MONTHS.findIndex((m) => txtMatch[1].toLowerCase().startsWith(m.toLowerCase()));
+    if (idx >= 0) return `${Number(txtMatch[2])} ${MONTHS[idx]} ${txtMatch[3]}`;
+  }
+  return text;
+}
+
+// AR-1: two-tier meta (author row + Updated/date/read-time) and dek after the H1.
+function buildArticleHeader(raw: string, description: string): string {
+  let html = String(raw || '');
+  const metaMatch = html.match(/<div class="article-meta">([\s\S]*?)<\/div>/i);
+  if (metaMatch) {
+    const inner = metaMatch[1];
+    const avatar = (inner.match(/<img\b[^>]*>/i) || [''])[0];
+    const author = (inner.match(/<a\b[^>]*>[\s\S]*?<\/a>/i) || [''])[0];
+    const times = Array.from(inner.matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/gi))
+      .map((m) => ({ attrs: m[1], text: m[2] }));
+    const modified = times.find((t) => /itemprop=["']dateModified["']/i.test(t.attrs));
+    const published = times.find((t) => /itemprop=["']datePublished["']/i.test(t.attrs));
+    const metaPublished = inner.match(/<meta\b[^>]*itemprop=["']datePublished["'][^>]*content=["']([^"']+)["'][^>]*>/i);
+    const dateEntry = modified || published || null;
+    const attrDate = dateEntry
+      ? ((dateEntry.attrs.match(/datetime=["']([^"']+)["']/i) || [])[1] || '')
+      : (metaPublished ? metaPublished[1] : '');
+    const dateText = dateEntry
+      ? formatPostDate(attrDate, dateEntry.text)
+      : (metaPublished ? formatPostDate(metaPublished[1], '') : '');
+    const readTime = ((inner.match(/<span>\s*([^<]*\bmin read)\s*<\/span>/i) || [])[1] || '').trim();
+    const parts: string[] = [];
+    if (modified) parts.push('<span class="meta-updated">Updated</span>');
+    if (dateText) parts.push(`<time itemprop="${modified ? 'dateModified' : 'datePublished'}">${escHtml(dateText)}</time>`);
+    if (readTime) parts.push('<span class="meta-sep" aria-hidden="true">&middot;</span>', `<span>${escHtml(readTime)}</span>`);
+    const meta = `<div class="article-meta">`
+      + `<div class="article-meta__author">${avatar}${author}</div>`
+      + (parts.length ? `<div class="article-meta__line">${parts.join(' ')}</div>` : '')
+      + `</div>`;
+    html = html.replace(metaMatch[0], meta);
+  }
+  const plainDescription = cleanMetadata(description || '').trim();
+  const templateLine = /^This comprehensive guide covers\b/i.test(plainDescription);
+  if (plainDescription && !templateLine) {
+    html = html.replace(/<\/h1>/i, `</h1>\n<p class="article-dek">${escHtml(plainDescription)}</p>`);
+  }
+  return html;
+}
+
+// AR-1: drop footnote sup refs whose target id does not exist in the body.
+function stripDanglingFootnotes(raw: string): string {
+  const html = String(raw || '');
+  return html.replace(
+    /<sup\b[^>]*class="[^"]*\bfootnote-ref\b[^"]*"[^>]*>\s*<a\b[^>]*href="#([^"]+)"[^>]*>[\s\S]*?<\/a>\s*<\/sup>/gi,
+    (match, id) => {
+      const needle = id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp(`\\bid=["']${needle}["']`).test(html) ? match : '';
+    },
+  );
+}
+
 // Every fragment carries %BASE% placeholders; substitute once here.
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
+const headerHtml = buildArticleHeader(fragments.header, description);
+const bodyHtml = stripDanglingFootnotes(fragments.body);
 const fallbackSlug = String(Astro.params.slug || post.slug || '');
 const canonicalPath = canonical
   ? new URL(canonical, 'https://placeholder.invalid').pathname
@@ -60,7 +131,7 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
   ldJson={[postSchemaJson]}
   bodyClass="wp-singular post-template-default single single-post wp-theme-gwill-tech-theme gwill-sticky-header">
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
-  <section class="section-sm">
+  <section class="section-sm" id="top">
     <div class="wrap">
       <Fragment set:html={f(fragments.breadcrumb)} />
 
@@ -71,11 +142,11 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
           itemscope
           itemtype="https://schema.org/BlogPosting"
         >
-          <Fragment set:html={f(fragments.header)} />
+          <Fragment set:html={f(headerHtml)} />
           <Fragment set:html={f(fragments.cover)} />
           <Fragment set:html={f(fragments.caption)} />
           {fragments.tocMobile && <Fragment set:html={f(fragments.tocMobile)} />}
-          <Fragment set:html={f(fragments.body)} />
+          <Fragment set:html={f(bodyHtml)} />
           <Fragment set:html={f(fragments.tags)} />
 
           <Fragment set:html={f(fragments.nlBand)} />

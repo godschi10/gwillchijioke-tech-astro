@@ -295,3 +295,32 @@
   .footer-bottom .js-to-top span { color: inherit; }
 }
 
+/* ── AR-1 · article header: mobile breadcrumb, two-tier meta, dek ───────── */
+@media (max-width: 640px) {
+  /* Captured trail is Home / All posts / Category / Title. Keep Home › Category. */
+  .breadcrumb-list li:nth-child(2),
+  .breadcrumb-list li:nth-child(n+4) { display: none; }
+}
+.article-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.article-meta__author { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.article-meta__author a { color: var(--text); font-size: 14px; font-weight: 700; }
+.article-meta .avatar { width: 36px; height: 36px; }
+.article-meta__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
+.article-meta__line .meta-updated { color: var(--dim); font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: 0; }
+.article-meta__line time { font-family: inherit; }
+.article-meta__line .meta-sep { color: var(--dim2); }
+.article-dek { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; color: var(--mid); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* cover block image focus ring (matches gallery images; the inset shadow keeps
+   it visible inside .wp-block-cover's overflow:hidden clip) */
+.prose img.wp-block-cover__image-background:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; box-shadow: inset 0 0 0 2px var(--green); }
+
+/* 44px touch targets */
+.prose .social-icons a,
+.prose .wp-block-social-links .wp-social-link a { width: 44px; height: 44px; }
+.gwill-tweet-link { display: inline-flex; align-items: center; min-height: 44px; }
+.gwill-tweet-load,
+.gwill-tweet-back { min-height: 44px; padding: 10px 14px; }
+.prose .wp-block-file a:first-child { display: inline-flex; align-items: center; min-height: 44px; }
+.author-box__link { min-height: 44px; }
+

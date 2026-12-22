@@ -8,7 +8,7 @@ export function cleanMetadata(value = ''): string {
     .replace(/&#0*39;/g, "'")
     .replace(/&amp;apos;/g, "'")
     .replace(/&amp;/g, '&')
-    .replace(/\u2014/g, ':')
+    .replace(/\s*\u2014\s*/g, ': ')
     .replace(/\u2013/g, '-');
 }
 

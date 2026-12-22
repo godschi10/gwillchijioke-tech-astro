@@ -179,7 +179,7 @@ def clean_text(value: str) -> str:
     # Captured WP text is double-escaped in places (&amp;#039;). Decode twice,
     # normalize whitespace, and enforce the no-em-dash rule in metadata.
     text = htmlmod.unescape(htmlmod.unescape(value or ''))
-    text = text.replace('\u2014', ':').replace('\u2013', '-')
+    text = re.sub(r'\s*\u2014\s*', ': ', text).replace('\u2013', '-')
     return re.sub(r'\s+', ' ', text).strip()
 
 
