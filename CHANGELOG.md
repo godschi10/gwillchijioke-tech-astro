@@ -1,3 +1,9 @@
+## 0.9.36
+
+- King 4th footer report (2026-12-22, 360px phone): footer not arranged neatly.
+- Phone footer (≤767) is now one strict single-column grid: the 3-col Explore rule and the 2-col Site/Legal rule are gone — all four link lists are one column, every link at x=20 (same left edge as the 01–04 labels), 16px/600, 44px rows, no arrows. Label spacing 24px (first) / 18px above, 0 below. `.footer-actions { margin-left: auto }` keeps the `Back to top ↑` pill right-aligned when the bottom row wraps at 360/320. Hover `::after` arrow kill at equal specificity (no `→` on hover, Network `↗` kept).
+- Footer height 1002 (390) / 1048 (360, 320); desktop 1280 footer untouched. Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors.
+
 ## 0.9.35
 
 - King 3rd report (2026-12-21): compact-card cover must fill the whole left corner; footer still read cheap.

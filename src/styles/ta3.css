@@ -214,27 +214,26 @@
    signature block + quiet numbered index. Overrides C2b above at <=767 only;
    desktop untouched. No boxes, no arrows, no >_ prompts, one divider. ───── */
 @media (max-width: 767px) {
-  .footer-grid { counter-reset: fsec; padding: 16px 20px 0; }
+  .footer-grid { counter-reset: fsec; padding: 0 20px; }
 
   /* signature block */
   .footer-brand { padding: 0; margin: 0; border-bottom: 0; }
   .footer-brand .logo { font-size: 20px; font-weight: 800; padding: 0; border: 0; border-radius: 0; }
   .footer-brand .logo .name { color: #e2e8f0; }
-  .footer-brand p { font-size: 13.5px; line-height: 1.55; color: #8896aa; max-width: 30ch; margin-top: 10px; }
-  .footer-social { margin-top: 16px; gap: 10px; }
+  .footer-brand p { font-size: 13.5px; line-height: 1.55; color: #8896aa; max-width: 30ch; margin: 4px 0 0; }
+  .footer-social { margin-top: 6px; gap: 10px; }
   .footer-social .icon-btn { width: 44px; height: 44px; border-radius: 999px; border: 1px solid rgba(226, 232, 240, .14); }
   .footer-social .icon-btn svg { width: 18px; height: 18px; }
   .footer-social .icon-btn:hover,
   .footer-social .icon-btn:focus-visible { border-color: var(--green); color: var(--green); }
-  .footer-brand::after { content: ""; display: block; height: 1px; background: rgba(240, 237, 230, .08); margin: 16px 0; }
+  .footer-brand::after { content: ""; display: block; height: 1px; background: rgba(240, 237, 230, .08); margin: 10px 0; }
 
   /* sections: quiet numbered labels, no hairline, no prompt */
-  .footer-col { margin: 0 0 6px; }
-  .footer-col:last-child { margin-bottom: 0; }
+  .footer-col { margin: 0; }
   .footer-col-heading {
     border: 0;
     padding: 0;
-    margin: 10px 0 4px;
+    margin: 18px 0 0;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 1.6px;
@@ -242,26 +241,29 @@
     color: rgba(136, 150, 170, .75);
   }
   .footer-col-heading .bc-prompt { display: none; }
+  .footer-col:first-of-type .footer-col-heading { margin-top: 24px; }
   .footer-col-heading::before {
     counter-increment: fsec;
     content: counter(fsec, decimal-leading-zero);
     margin-right: 8px;
   }
 
-  /* links: 16/600, 46px rows, 2-col grid; Network stays 1 col with ↗ */
-  .footer-col-links { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; row-gap: 0; }
-  /* section 01 fits one row: Android | Web Dev | Software (designer) */
-  .footer-col:nth-of-type(1) .footer-col-links { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .footer-col:last-child .footer-col-links { grid-template-columns: minmax(0, 1fr); }
+  /* links: 16/600, 44px rows, ONE strict column on every section;
+     Network keeps its ↗ cue */
+  .footer-col-links { display: grid; grid-template-columns: minmax(0, 1fr); }
   .footer-col-links a {
     display: flex; align-items: center; justify-content: flex-start; gap: 6px;
-    min-height: 46px;
-    padding: 8px 0;
+    min-height: 44px;
+    padding: 6px 0;
     font-size: 16px; font-weight: 600; line-height: 1.35;
     color: #e2e8f0;
     text-decoration: none;
   }
   .footer-col-links a::after { content: none; }
+  /* theme has `.footer-col-links a:hover::after{content:"→"}` (0,2,2) — kill it
+     at equal specificity so no arrow returns on hover; Network's ↗ (0,3,2)
+     still wins its own rule. */
+  .footer-col-links a:hover::after { content: none; }
   .footer-col-links a:hover { color: var(--green); }
   .footer-col-links a:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
   .footer-col:last-child .footer-col-links a::after {
@@ -274,12 +276,12 @@
   /* bottom: two-line meta + pill Back to top (no Back to home) */
   .footer-bottom {
     border-top: 0;
-    padding: 16px 20px calc(16px + env(safe-area-inset-bottom));
-    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 6px 20px calc(16px + env(safe-area-inset-bottom));
+    display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px;
   }
-  .footer-meta { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .footer-meta { flex-direction: column; align-items: flex-start; gap: 0; }
   .footer-meta > span { font-size: 11.5px; line-height: 1.5; color: #8896aa; }
-  .footer-actions { display: flex; align-items: center; }
+  .footer-actions { display: flex; align-items: center; margin-left: auto; }
   .footer-actions a:not(.js-to-top) { display: none; }
   .footer-actions a + a { border-left: 0; padding-left: 0; margin-left: 0; }
   .footer-bottom .js-to-top {
@@ -292,6 +294,4 @@
   .footer-bottom .js-to-top:focus-visible { color: var(--green); border-color: var(--green); }
   .footer-bottom .js-to-top span { color: inherit; }
 }
-@media (max-width: 359px) {
-  .footer-col:nth-of-type(1) .footer-col-links { column-gap: 12px; }
-}
+
