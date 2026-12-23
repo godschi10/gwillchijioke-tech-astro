@@ -1,3 +1,12 @@
+## 0.9.50
+
+- TOOLS leg C — the upgrade completed across all 18 tools: console shell (badge row `IN-BROWSER` · `NO UPLOAD` · `OFFLINE AFTER 1ST VISIT`, `.console` card, 40px `>_ <slug> · local` bar) on every tool page; old bottom trust footer removed everywhere.
+- Related blocks → hub-style compact tiles (`>_ /related — N tools`, 174×107 tiles, 2-up + odd span) on the 11 tools that had one; FAQ restyled (`<details>` 48px summary, green `+`).
+- Image Compressor: `#imc-panel` settings now visible in the empty state (389px on load, stays visible after files); no clear control exists in the tool so no clear step.
+- Hub tidy: H1 mb 8, strip mt 6, search wrapper mt 12, chips bar mt 8, first band label mt 18 → flagship 625–788 at 390, `Open ›` row 750–773, 15px clear of the tab bar; CLS 0, sticky unchanged.
+- Band heads on the hub and tool related blocks: space added between label and count in the DOM (`/media 4 tools`, `/related — 4 tools`) so screen readers don't run them together.
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390/320.
+
 ## 0.9.49
 
 - TOOLS leg B — "the Console" shell on the 4 media tools (`image-compressor`, `qr-generator`, `password-generator`, `apk-size-analyzer`): 3-badge row under the description (`IN-BROWSER` · `NO UPLOAD` · `OFFLINE AFTER 1ST VISIT`, 24px, mono 10.5/700 green), console card (radius 16, `#0f1013`) with 40px title bar `>_ <slug>` + green dot + `local`, body 14px, restyled drop zone (solid border, 60px icon box), full-width 48px solid-green `Choose images` CTA, old bottom trust line removed.

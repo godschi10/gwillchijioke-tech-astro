@@ -51,7 +51,54 @@ const CONSOLE_ROOT: Record<string, string> = {
   'conventional-commits': 'ccx',
   'config-explainer': 'cfx',
 };
-const CONSOLE_SLUGS = new Set(['image-compressor', 'qr-generator', 'password-generator', 'apk-size-analyzer']);
+const CONSOLE_SLUGS = new Set(Object.keys(CONSOLE_ROOT));
+
+/* leg C — related blocks become hub-style compact cards. The icons are the
+   same 24-viewBox set the /tools/ hub uses, mapped by target tool slug. */
+const TOOL_ICONS: Record<string, string> = {
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 3 3"/><path d="M12 12V8"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M18 14h2v2M14 18h2M18 18h.01"/>',
+  key: '<circle cx="8" cy="16" r="3"/><path d="M10.2 13.8L20 4M16 8l3 3M13 11l2 2"/>',
+  apk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-4M12 15V9M16 15v-6"/>',
+  debug: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l2 2-2 2M12 13h5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  code: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2M13 9l-2 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  redirect: '<path d="M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  swap: '<path d="M8 4L4 8l4 4M4 8h13a3 3 0 0 1 3 3v1M16 20l4-4-4-4M20 16H7a3 3 0 0 1-3-3v-1"/>',
+  braces: '<path d="M9 4C7 4 7 6 7 8s-.5 3-2 4c1.5 1 2 2 2 4s0 4 2 4M15 4c2 0 2 2 2 4s.5 3 2 4c-1.5 1-2 2-2 4s0 4-2 4"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>',
+  compose: '<rect x="3" y="10" width="6" height="5" rx="1"/><rect x="9.5" y="10" width="6" height="5" rx="1"/><rect x="16" y="10" width="5" height="5" rx="1"/><rect x="6.5" y="4" width="6" height="5" rx="1"/><path d="M3 19h18"/>',
+  commit: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/>',
+};
+const SLUG_ICON: Record<string, string> = {
+  'image-compressor': 'image',
+  'qr-generator': 'qr',
+  'password-generator': 'key',
+  'apk-size-analyzer': 'apk',
+  'debug-log-analyzer': 'debug',
+  'htaccess-generator': 'shield',
+  'wp-config-generator': 'file',
+  'nginx-config-generator': 'server',
+  'schema-generator': 'code',
+  'cron-expression-generator': 'clock',
+  'bulk-htaccess-redirect': 'redirect',
+  'config-explainer': 'chat',
+  'htaccess-nginx-converter': 'swap',
+  'json-formatter': 'braces',
+  'sqlite-mysql-converter': 'db',
+  'serialize-unserialize': 'tree',
+  'docker-compose-validator': 'compose',
+  'conventional-commits': 'commit',
+};
+const iconSvg = (slug: string, size = 20) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TOOL_ICONS[SLUG_ICON[slug] || 'file'] || ''}</svg>`;
+const escAttr = (v: string) =>
+  String(v).replace(/&(?![a-zA-Z#0-9]+;)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const BADGES =
   '<div class="tool-badges">' +
   '<span class="tool-badge">IN-BROWSER</span>' +
@@ -107,21 +154,126 @@ function wrapConsole(src: string, rootId: string, slug: string): string {
   let bodyEnd = -1;
   for (const t of htmlTags(src, root.end)) {
     if (t.close) {
-      if (depth === 0) break;
+      if (depth === 0) { bodyEnd = t.start; break; } // root's own closing tag
       depth--;
-      if (depth === 0) { bodyEnd = t.end; break; }
     } else if (!t.selfClose && !VOID_TAGS.has(t.name)) {
       depth++;
     }
   }
-  if (bodyEnd < 0) return src;
+  if (bodyEnd < 0) bodyEnd = src.length; // captured body ends before closing the root (older tools)
+  // the related / FAQ blocks stay outside the card even when the captured root
+  // only closes after them (media + serialize pages)
+  const stopM = /<section\b[^>]*\bclass="(?:tool-band tool-band--related|tool-faq)\b/.exec(src.slice(root.end));
+  if (stopM) {
+    const stopAt = root.end + stopM.index;
+    if (stopAt < bodyEnd) bodyEnd = stopAt;
+  }
+  // close any wrapper elements the captured markup left open inside the card
+  // (older captures stop before closing their wrap div), then body + card.
+  const restStack: string[] = [];
+  for (const t of htmlTags(src.slice(root.end, bodyEnd))) {
+    if (VOID_TAGS.has(t.name)) continue;
+    if (t.close) {
+      const i = restStack.lastIndexOf(t.name);
+      if (i >= 0) restStack.length = i;
+    } else if (!t.selfClose) restStack.push(t.name);
+  }
+  const closeRest = restStack.reverse().map((n) => `</${n}>`).join('');
   const bar =
     '<div class="console"><div class="console__bar">' +
     `<span class="console__cmd"><span class="console__prompt">&gt;_</span><span class="console__slug">${slug}</span></span>` +
     '<span class="console__status"><span class="console__dot" aria-hidden="true"></span>local</span>' +
     '</div><div class="console__body">';
-  return src.slice(0, root.end) + bar + src.slice(root.end, bodyEnd) + '</div></div>' + src.slice(bodyEnd);
+  return src.slice(0, root.end) + bar + src.slice(root.end, bodyEnd) + closeRest + '</div></div>' + src.slice(bodyEnd);
 }
+
+/* leg C — the old bottom trust line is duplicated by the badge row ("one
+   statement, one place"): drop the captured `<footer class="…foot">`. */
+function dropTrustFooter(src: string): string {
+  for (const t of htmlTags(src)) {
+    if (t.close || t.name !== 'footer') continue;
+    const cm = /\bclass="([^"]*)"/.exec(t.raw);
+    if (!cm || !/(?:^|\s)(?:[a-z0-9]+-)?foot(?:\s|$)/.test(cm[1])) continue;
+    let depth = 1;
+    for (const u of htmlTags(src, t.end)) {
+      if (u.name !== 'footer') continue;
+      if (u.close) { depth--; if (depth === 0) return src.slice(0, t.start) + src.slice(u.end); }
+      else if (!u.selfClose) depth++;
+    }
+  }
+  return src;
+}
+
+// Find the first <section> whose class matches, with its balanced bounds.
+type SecSpan = { start: number; openEnd: number; closeStart: number; end: number; openRaw: string };
+function findSection(src: string, classRe: RegExp): SecSpan | null {
+  for (const t of htmlTags(src)) {
+    if (t.close || t.name !== 'section') continue;
+    const cm = /\bclass="([^"]*)"/.exec(t.raw);
+    if (!cm || !classRe.test(cm[1])) continue;
+    let depth = 1;
+    for (const u of htmlTags(src, t.end)) {
+      if (u.name !== 'section') continue;
+      if (u.close) { depth--; if (depth === 0) return { start: t.start, openEnd: t.end, closeStart: u.start, end: u.end, openRaw: t.raw }; }
+      else if (!u.selfClose) depth++;
+    }
+    return null;
+  }
+  return null;
+}
+function setClass(attrs: string, cls: string): string {
+  return /\bclass="[^"]*"/.test(attrs)
+    ? attrs.replace(/\bclass="[^"]*"/, `class="${cls}"`)
+    : `${attrs} class="${cls}"`;
+}
+
+/* Related tools → hub compact tiles (same .tool-band / .tool-card classes). */
+function rewriteRelated(src: string): string {
+  const s = findSection(src, /(?:^|\s)[a-z0-9]+-related(?:\s|$)/);
+  if (!s) return src;
+  const inner = src.slice(s.openEnd, s.closeStart);
+  const cards: string[] = [];
+  const anchorRe = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = anchorRe.exec(inner))) {
+    const block = m[0];
+    const openTag = /<a\b[^>]*>/i.exec(block)?.[0] || '';
+    const href = /\bhref="([^"]*)"/i.exec(openTag)?.[1] || '';
+    const name = /<span\b[^>]*class="[^"]*\b[a-z0-9]+-rel-name\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(block)?.[1]?.trim() || '';
+    const desc = /<span\b[^>]*class="[^"]*\b[a-z0-9]+-rel-desc\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(block)?.[1]?.trim() || '';
+    if (!href || !name) continue;
+    const local = href.replace(/^%BASE%/, '');
+    const tslug = /\/tools\/([^/?#"]+)/.exec(local)?.[1] || '';
+    const search = escAttr(`${name.replace(/<[^>]*>/g, '')} ${desc.replace(/<[^>]*>/g, '')}`);
+    cards.push(
+      `<a class="tool-card tool-card--icon" href="${href}" data-search="${search}">` +
+        `<span class="tool-card__top"><span class="tool-card__icon">${iconSvg(tslug, 20)}</span><span class="tool-card__chev" aria-hidden="true">›</span></span>` +
+        `<span class="tool-card__title">${name}</span>` +
+        `</a>`,
+    );
+  }
+  if (!cards.length) return src;
+  const labelId = /\baria-labelledby="([^"]+)"/i.exec(s.openRaw)?.[1] || '';
+  const idAttr = labelId ? ` id="${labelId}"` : '';
+  const aria = labelId ? ` aria-labelledby="${labelId}"` : '';
+  const band =
+    `<section class="tool-band tool-band--related"${aria}>\n` +
+    `<h2${idAttr} class="tool-band__head"><span class="tool-band__label"><span class="tool-band__prompt">&gt;_</span> /related</span> <span class="tool-band__count">\u2014 ${cards.length} tool${cards.length === 1 ? '' : 's'}</span></h2>\n` +
+    `<div class="tool-band__grid">\n${cards.join('\n')}\n</div>\n</section>`;
+  return src.slice(0, s.start) + band + src.slice(s.end);
+}
+
+/* FAQ rows → shared .tool-faq classes (per-tool FAQ CSS no longer matches). */
+function rewriteFaq(src: string): string {
+  const s = findSection(src, /(?:^|\s)[a-z0-9]+-faq(?:\s|$)/);
+  if (!s) return src;
+  let block = src.slice(s.start, s.end);
+  block = block.replace(/<section\b([^>]*)>/, (_m, attrs) => `<section${setClass(attrs, 'tool-faq')}>`);
+  block = block.replace(/<h2\b([^>]*)>/, (_m, attrs) => `<h2${setClass(attrs, 'tool-faq__head')}>`);
+  block = block.replace(/<details\b([^>]*)>/g, (_m, attrs) => `<details${setClass(attrs, 'tool-faq__item')}>`);
+  return src.slice(0, s.start) + block + src.slice(s.end);
+}
+
 function consoleBody(src: string, slug: string): string {
   if (!CONSOLE_SLUGS.has(slug)) return src;
   const rootId = CONSOLE_ROOT[slug];
@@ -133,6 +285,9 @@ function consoleBody(src: string, slug: string): string {
     html = html
       .replace('or tap to browse - PNG \u00b7 JPG \u00b7 WebP \u00b7 select several at once', 'or tap to browse \u2014 PNG \u00b7 JPG \u00b7 WebP \u00b7 batch')
       .replace('>Choose image(s)<', '>Choose images<');
+    // leg C: settings controls are visible upfront (empty state) — the JS
+    // only ever sets panel.hidden = false, it never hides it again.
+    html = html.replace(/(<section\b[^>]*\bid="imc-panel"[^>]*?)\s+hidden(?=[\s>])/i, '$1');
   } else if (slug === 'qr-generator') {
     html = dropByClass(html, 'qr-foot');
   } else if (slug === 'password-generator') {
@@ -142,6 +297,9 @@ function consoleBody(src: string, slug: string): string {
     // the reference drop zone ends in one solid green CTA (native label → input)
     html = html.replace('<input type="file" id="apk-file"', '<label class="apk-cta" for="apk-file">Choose APK</label><input type="file" id="apk-file"');
   }
+  html = dropTrustFooter(html);
+  html = rewriteRelated(html);
+  html = rewriteFaq(html);
   html = addBadges(html);
   html = wrapConsole(html, rootId, slug);
   return html;
