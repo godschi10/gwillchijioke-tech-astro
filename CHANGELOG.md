@@ -1,3 +1,12 @@
+## 0.9.46
+
+- Post meta: back to the EXACT original captured design (King: "still not identical to the images I shared"). The AR-1/v0.9.44/v0.9.45 meta rebuilds are removed.
+- `src/pages/[slug].astro` no longer restructures `.article-meta` — the captured markup renders as-is (avatar 32×32 with the theme's green ring + 3px halo, name link, `·`, `<time itemprop="dateModified"><span class="meta-updated">updated</span> August 11, 2026</time>`, `·`, `6 min read`); only the Gravatar size is bumped 52→80 (same 32px box).
+- `src/styles/ta3.css`: the t_8dd meta override block (22px avatar, 12px type, space-between, neutral ring, 10.5px UPDATED) is gone — theme.css's original rules apply again: `.article-meta { display:flex; align-items:center; gap:14px; font-size:13px }`, `.meta-updated` mono 11px/700 uppercase green, `.article-meta .avatar` 32px with green border + 0 0 0 3px green halo.
+- Date is the long form from the capture ("August 11, 2026"); posts without a modified date show the published date.
+- Kept from the earlier legs: the dek, the 2-segment mobile breadcrumb, and the plain `.article-meta` flex row on every viewport.
+- Build 106 pages, `npm run check` OK; 0 overflow at 390/360.
+
 ## 0.9.45
 
 - Post meta rebuilt as the old three-group spread row the King asked for: `[avatar 22] G-will Chijioke · UPDATED 11 Aug 2026 · 6 min read` — `.article-meta` is `display:flex; justify-content:space-between; nowrap; column-gap 6px`, three inline-flex groups (author / date / read) pinned left-centre-right.
