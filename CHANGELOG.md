@@ -1,3 +1,10 @@
+## 0.9.43
+
+- Entry meta byline (King: "looks ugly"): rebuilt as one aligned block. `.article-meta` is a 36px/1fr grid (col gap 10, row gap 3): avatar spans both rows centred; name 14/700 and the `Updated 11 Aug 2026 · 6 min read` line both start at x62 under the avatar column (was x16 under the avatar). Whole line 400 weight ("Updated" no longer 600).
+- Avatar: 36×36 attrs (were 32), Gravatar `s=80` (was 52), ring 1px neutral, `box-shadow:none` (kills the theme's 3px green glow), faint fill `rgba(226,232,240,.08)` for the pre-load state; fixed the duplicate-alt malformed `<img>` emitted by optimize-build's avatar patch.
+- Desktop now two-tier aligned too (was the same unscoped AR-1 column); post without an updated date reads `21 Jul 2026 · 3 min read`.
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors.
+
 ## 0.9.42
 
 - Dek clamp removed: `.article-dek` is now `display:block; overflow:visible; -webkit-line-clamp:unset` — the 160-char description cap keeps it bounded, so the standfirst runs its full sentence (4 lines / 102px at 390, 5 lines / 128px at 320 instead of clipping at 3 lines with an ellipsis).

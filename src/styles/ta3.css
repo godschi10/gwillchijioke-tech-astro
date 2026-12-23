@@ -301,12 +301,38 @@
   .breadcrumb-list li:nth-child(2),
   .breadcrumb-list li:nth-child(n+4) { display: none; }
 }
-.article-meta { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.article-meta__author { display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.3; }
-.article-meta__author a { color: var(--text); font-size: 14px; font-weight: 700; }
-.article-meta .avatar { width: 36px; height: 36px; }
-.article-meta__line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12.5px; line-height: 1.45; color: var(--dim); }
-.article-meta__line .meta-updated { color: var(--dim); font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: 0; }
+/* Entry meta: one aligned byline block. Avatar column (36px) + text column;
+   the name (row 1) and the date/read-time line (row 2) share the same left
+   edge, so the line sits directly under the name, never under the avatar. */
+.article-meta {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 3px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--mid);
+}
+.article-meta__author { display: contents; }
+.article-meta__author a {
+  grid-column: 2; grid-row: 1; justify-self: start;
+  color: var(--text); font-size: 14px; font-weight: 700; line-height: 1.3;
+}
+.article-meta .avatar {
+  grid-column: 1; grid-row: 1 / span 2; align-self: center; justify-self: start;
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(226, 232, 240, .08);
+  border: 1px solid rgba(226, 232, 240, .14);
+  box-shadow: none;
+  object-fit: cover;
+}
+.article-meta__line {
+  grid-column: 2; grid-row: 2; min-width: 0;
+  display: flex; flex-wrap: wrap; align-items: center;
+  column-gap: 4px; row-gap: 2px;
+  font-size: 12.5px; line-height: 1.45; color: var(--dim);
+}
+.article-meta__line .meta-updated { color: var(--dim); font-family: inherit; font-size: 12.5px; font-weight: 400; letter-spacing: 0; text-transform: none; margin-right: 0; }
 .article-meta__line time { font-family: inherit; }
 .article-meta__line .meta-sep { color: var(--dim2); }
 .article-dek { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; color: var(--mid); display: block; overflow: visible; -webkit-line-clamp: unset; -webkit-box-orient: initial; }

@@ -381,9 +381,11 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
 def fix_avatar_alt(html: str) -> str:
     def sub(m):
         tag = m.group(0)
-        if re.search(r'\balt="[^"]+"', tag, re.I):
+        if re.search(r'\balt=', tag, re.I):
             return tag
         if 'gravatar.com' in tag or re.search(r'\bclass="[^"]*avatar', tag, re.I):
+            if tag.endswith('/>'):
+                return tag[:-2].rstrip() + ' alt="G-will Chijioke" />'
             return tag[:-1] + ' alt="G-will Chijioke">'
         return tag
     return IMG_TAG_ALT.sub(sub, html)

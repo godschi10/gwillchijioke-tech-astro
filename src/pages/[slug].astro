@@ -44,7 +44,12 @@ function buildArticleHeader(raw: string, description: string): string {
   const metaMatch = html.match(/<div class="article-meta">([\s\S]*?)<\/div>/i);
   if (metaMatch) {
     const inner = metaMatch[1];
-    const avatar = (inner.match(/<img\b[^>]*>/i) || [''])[0];
+    // AR-5: avatar markup — 36px attrs to match the CSS box, s=80 for a crisp
+    // 36px circle at DPR2 (captured tag carried width/height 32 and s=52).
+    const avatar = (inner.match(/<img\b[^>]*>/i) || [''])[0]
+      .replace(/([?&;]s=)52\b/, '$180')
+      .replace(/\bwidth="\d+"/, 'width="36"')
+      .replace(/\bheight="\d+"/, 'height="36"');
     const author = (inner.match(/<a\b[^>]*>[\s\S]*?<\/a>/i) || [''])[0];
     const times = Array.from(inner.matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/gi))
       .map((m) => ({ attrs: m[1], text: m[2] }));
