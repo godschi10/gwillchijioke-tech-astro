@@ -1,7 +1,7 @@
 {
   "name": "tools",
-  "title": "Free Online Tools - JSON Formatter &#038; More - G-will Chijioke",
-  "description": "Free, fast, private online tools for developers and Android users - JSON formatter and more, all running in your browser.",
+  "title": "Free Online Tools: Image, QR, JSON & More - G-will Chijioke",
+  "description": "Compress images, generate QR codes, format JSON and 15 more free browser tools — nothing uploaded.",
   "canonical": "/tools/",
   "bodyClass": "wp-singular page-template page-template-page-tools page-template-page-tools-php page page-id-461 page-parent wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">Tools</span></li>\n</ol>\n</nav>",

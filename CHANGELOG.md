@@ -1,3 +1,11 @@
+## 0.9.48
+
+- TOOLS leg A — `/tools/` hub rebuilt as the media-first Arsenal: hero strip `>_ 18 tools · 4 media · 0 uploads · free`, search (48px, aria-label "Search tools") in flow, chips row (44px, `All 18 · Media 4 · WordPress 9 · Code & data 5`) as the only sticky row (top 57, 61px band), bands in order `>_ /media` → `>_ /wordpress` → `>_ /code & data` → "Why these tools?".
+- Media band on top: flagship Image Compressor & WebP Converter 358×156 (green gradient, `>_ webp · jpg · png · batch`, `Open ›`), QR + Password 174×132 tiles, APK Size Analyzer wide 358×92 (renamed from "Site/APK Size Analyzer"). Other groups: icon cards 174×104, no descriptions; 18 inline SVG icons.
+- Filter: `data-cat` on cards, chips `aria-pressed`, combined query+chip predicate; four status strings; empty state names the active chip (`No Media tools match “json”. Clear the Media filter or try another word.`).
+- Head: `<title>` "Free Online Tools: Image, QR, JSON & More - G-will Chijioke" (59), meta description 97 chars, CollectionPage JSON-LD follows the same strings, `&#038;` fixed.
+- Build 106 pages, `npm run check` OK; hub 11.0 KB gz, 0 new requests, 0 overflow, CLS 0.
+
 ## 0.9.47
 
 - Post meta: the original mobile values from the King's 720@2x screenshots — at ≤767 `.article-meta { font-size: 12px; gap: 11px }` (theme.css's 13px/14px are the desktop values). 360 plain-date post → one line, block 32px, read edge 338.9 (5.1px slack); 360 updated post → 43px wrapped groups; 320 plain 43px / updated 64.8px; desktop 1280 stays 13/14. Avatar 32 with green ring + halo, mono 11px green UPDATED caps, long dates, s=80, guard intact.

@@ -1,46 +1,87 @@
 ---
-// TA-3: /tools/ hub — the captured 18-card grid (10,395px at 390) is replaced
-// at build time by a filter + three labelled groups of compact rows (~64px
-// each). The captured hero and the closing "Why these tools?" copy are kept
-// verbatim; only the section between the "3. tools grid" and "4. hub intro
-// copy" markers is swapped.
+// TA-3 / TOOLS leg A — /tools/ hub, media-first "Arsenal".
+// The captured 18-card grid is replaced at build time by a search field (in
+// flow) + a sticky category chip row + three bands of tiles (media first,
+// then WordPress, then Code & data). The captured hero and the closing
+// "Why these tools?" copy are kept verbatim; only the section between the
+// "3. tools grid" and "4. hub intro copy" markers is swapped, plus a mono
+// stats strip inserted under the hero intro.
 import CapturedPage from '../../components/CapturedPage.astro';
 import data from '../../data/content/pages/tools.json';
 import { tools } from '../../lib/routes';
 import { url } from '../../lib/url';
 
-const GROUPS: { label: string; items: { slug: string; name: string }[] }[] = [
+type Variant = 'flagship' | 'media' | 'apk' | 'icon';
+type Item = { slug: string; name: string; icon: string; variant?: Variant; job?: string; meta?: string };
+type GroupKey = 'media' | 'wordpress' | 'code';
+type Group = { key: GroupKey; label: string; items: Item[] };
+
+// 18 inline SVG icons (24x24 viewBox, 1.5 stroke, round caps, currentColor).
+const ICONS: Record<string, string> = {
+  image: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 3 3"/><path d="M12 12V8"/>',
+  qr: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M18 14h2v2M14 18h2M18 18h.01"/>',
+  key: '<circle cx="8" cy="16" r="3"/><path d="M10.2 13.8L20 4M16 8l3 3M13 11l2 2"/>',
+  apk: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 15v-4M12 15V9M16 15v-6"/>',
+  debug: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l2 2-2 2M12 13h5"/>',
+  shield: '<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+  server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+  code: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2M13 9l-2 6"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  redirect: '<path d="M4 9h13M13 5l4 4-4 4M20 15H7M11 11l-4 4 4 4"/>',
+  chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+  swap: '<path d="M8 4L4 8l4 4M4 8h13a3 3 0 0 1 3 3v1M16 20l4-4-4-4M20 16H7a3 3 0 0 1-3-3v-1"/>',
+  braces: '<path d="M9 4C7 4 7 6 7 8s-.5 3-2 4c1.5 1 2 2 2 4s0 4 2 4M15 4c2 0 2 2 2 4s.5 3 2 4c-1.5 1-2 2-2 4s0 4-2 4"/>',
+  db: '<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/>',
+  tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>',
+  compose: '<rect x="3" y="10" width="6" height="5" rx="1"/><rect x="9.5" y="10" width="6" height="5" rx="1"/><rect x="16" y="10" width="5" height="5" rx="1"/><rect x="6.5" y="4" width="6" height="5" rx="1"/><path d="M3 19h18"/>',
+  commit: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/>',
+};
+
+// Media is the first band (King's ask). Copy for the descriptions lives in
+// each tool's JSON (data-search); the visible job lines are per-tile here.
+const GROUPS: Group[] = [
   {
+    key: 'media',
+    label: 'Media',
+    items: [
+      {
+        slug: 'image-compressor',
+        name: 'Image Compressor & WebP Converter',
+        icon: 'image',
+        variant: 'flagship',
+        job: 'Compress, resize and convert images to WebP, JPEG or PNG — in batches.',
+        meta: 'webp · jpg · png · batch',
+      },
+      { slug: 'qr-generator', name: 'QR Code Generator', icon: 'qr', variant: 'media', job: 'QR codes for links, WiFi, text, email or SMS.' },
+      { slug: 'password-generator', name: 'Password Generator', icon: 'key', variant: 'media', job: 'Random passwords + honest strength meter.' },
+      { slug: 'apk-size-analyzer', name: 'APK Size Analyzer', icon: 'apk', variant: 'apk', job: 'Drop an .apk — see dex, native libs, res and assets by size.' },
+    ],
+  },
+  {
+    key: 'wordpress',
     label: 'WordPress',
     items: [
-      { slug: 'debug-log-analyzer', name: 'Debug Log Analyzer' },
-      { slug: 'htaccess-generator', name: '.htaccess Generator' },
-      { slug: 'wp-config-generator', name: 'wp-config.php Generator' },
-      { slug: 'nginx-config-generator', name: 'Nginx Config Generator' },
-      { slug: 'schema-generator', name: 'Schema / JSON-LD Generator' },
-      { slug: 'cron-expression-generator', name: 'Cron Expression Generator' },
-      { slug: 'bulk-htaccess-redirect', name: 'Bulk .htaccess Redirect Generator' },
-      { slug: 'config-explainer', name: '.htaccess / Nginx Config Explainer' },
-      { slug: 'htaccess-nginx-converter', name: '.htaccess → Nginx Converter' },
+      { slug: 'debug-log-analyzer', name: 'Debug Log Analyzer', icon: 'debug' },
+      { slug: 'htaccess-generator', name: '.htaccess Generator', icon: 'shield' },
+      { slug: 'wp-config-generator', name: 'wp-config.php Generator', icon: 'file' },
+      { slug: 'nginx-config-generator', name: 'Nginx Config Generator', icon: 'server' },
+      { slug: 'schema-generator', name: 'Schema / JSON-LD Generator', icon: 'code' },
+      { slug: 'cron-expression-generator', name: 'Cron Expression Generator', icon: 'clock' },
+      { slug: 'bulk-htaccess-redirect', name: 'Bulk .htaccess Redirect Generator', icon: 'redirect' },
+      { slug: 'config-explainer', name: '.htaccess / Nginx Config Explainer', icon: 'chat' },
+      { slug: 'htaccess-nginx-converter', name: '.htaccess → Nginx Converter', icon: 'swap' },
     ],
   },
   {
+    key: 'code',
     label: 'Code & data',
     items: [
-      { slug: 'json-formatter', name: 'JSON Formatter' },
-      { slug: 'sqlite-mysql-converter', name: 'SQLite ⇄ MySQL Converter' },
-      { slug: 'serialize-unserialize', name: 'PHP Serialize / Unserialize' },
-      { slug: 'docker-compose-validator', name: 'Docker Compose Validator' },
-      { slug: 'conventional-commits', name: 'Conventional Commits Helper' },
-    ],
-  },
-  {
-    label: 'Web & media',
-    items: [
-      { slug: 'image-compressor', name: 'Image Compressor & WebP Converter' },
-      { slug: 'qr-generator', name: 'QR Code Generator' },
-      { slug: 'password-generator', name: 'Password Generator' },
-      { slug: 'apk-size-analyzer', name: 'Site/APK Size Analyzer' },
+      { slug: 'json-formatter', name: 'JSON Formatter', icon: 'braces' },
+      { slug: 'sqlite-mysql-converter', name: 'SQLite ⇄ MySQL Converter', icon: 'db' },
+      { slug: 'serialize-unserialize', name: 'PHP Serialize / Unserialize', icon: 'tree' },
+      { slug: 'docker-compose-validator', name: 'Docker Compose Validator', icon: 'compose' },
+      { slug: 'conventional-commits', name: 'Conventional Commits Helper', icon: 'commit' },
     ],
   },
 ];
@@ -53,37 +94,90 @@ const esc = (s: unknown) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
+const svg = (key: string, size: number) =>
+  `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[key] || ''}</svg>`;
+
 const total = GROUPS.reduce((n, g) => n + g.items.length, 0);
-const groupHtml = GROUPS.map((g) => {
-  const rows = g.items
-    .map((it) => {
-      const t: any = bySlug.get(it.slug);
-      const desc = t ? String(t.description || '').replace(/&#038;/g, '&amp;') : '';
-      return `<a class="tool-row" href="${url(`/tools/${it.slug}/`)}" data-tool-row data-search="${esc(`${it.name} ${desc}`)}"><span class="tool-row__body"><span class="tool-row__name">${esc(it.name)}</span><span class="tool-row__desc">${esc(desc)}</span></span><span class="tool-row__chev" aria-hidden="true">›</span></a>`;
-    })
-    .join('\n');
-  return `<section class="tool-group" data-tool-group>
-<h2 class="tool-group__label">&gt;_ /${esc(g.label)}</h2>
+const mediaCount = (GROUPS.find((g) => g.key === 'media') as Group).items.length;
+
+const card = (g: Group, it: Item) => {
+  const t: any = bySlug.get(it.slug);
+  const desc = t ? String(t.description || '').replace(/&#038;/g, '&amp;') : '';
+  const href = url(`/tools/${it.slug}/`);
+  const search = esc(`${it.name} ${desc}`);
+  const attrs = `href="${href}" data-tool-row data-cat="${g.key}" data-search="${search}"`;
+  const v = it.variant || 'icon';
+  if (v === 'flagship') {
+    return `<a class="tool-card tool-card--flagship" ${attrs}>
+<span class="tool-card__head"><span class="tool-card__icon tool-card__icon--lg">${svg(it.icon, 26)}</span><span class="tool-card__title">${esc(it.name)}</span></span>
+<span class="tool-card__job">${esc(it.job || '')}</span>
+<span class="tool-card__foot"><span class="tool-card__meta"><span class="tool-card__prompt">&gt;_</span> ${esc(it.meta || '')}</span><span class="tool-card__open">Open ›</span></span>
+</a>`;
+  }
+  if (v === 'media') {
+    return `<a class="tool-card tool-card--media" ${attrs}>
+<span class="tool-card__top"><span class="tool-card__icon tool-card__icon--md">${svg(it.icon, 20)}</span><span class="tool-card__chev" aria-hidden="true">›</span></span>
+<span class="tool-card__title">${esc(it.name)}</span>
+<span class="tool-card__job">${esc(it.job || '')}</span>
+</a>`;
+  }
+  if (v === 'apk') {
+    return `<a class="tool-card tool-card--apk" ${attrs}>
+<span class="tool-card__icon tool-card__icon--md">${svg(it.icon, 20)}</span>
+<span class="tool-card__body"><span class="tool-card__title">${esc(it.name)}</span><span class="tool-card__job">${esc(it.job || '')}</span></span>
+<span class="tool-card__chev" aria-hidden="true">›</span>
+</a>`;
+  }
+  return `<a class="tool-card tool-card--icon" ${attrs}>
+<span class="tool-card__top"><span class="tool-card__icon">${svg(it.icon, 20)}</span><span class="tool-card__chev" aria-hidden="true">›</span></span>
+<span class="tool-card__title">${esc(it.name)}</span>
+</a>`;
+};
+
+const bandHtml = GROUPS.map((g) => {
+  const rows = g.items.map((it) => card(g, it)).join('\n');
+  return `<section class="tool-band tool-band--${g.key}" data-tool-group data-cat="${g.key}">
+<h2 class="tool-band__head"><span class="tool-band__label"><span class="tool-band__prompt">&gt;_</span> /${esc(g.label.toLowerCase())}</span><span class="tool-band__count">${g.items.length} tool${g.items.length === 1 ? '' : 's'}</span></h2>
+<div class="tool-band__grid">
 ${rows}
+</div>
 </section>`;
 }).join('\n');
 
-const section = `<!-- ═══ 3. tools index (TA-3): filter + ${total} rows in three groups ═══ -->
-<div class="tool-filter-wrap">
-<label class="screen-reader-text" for="tool-filter">Filter tools</label>
-<input type="search" id="tool-filter" class="tool-filter" placeholder="Filter ${total} tools&hellip;" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="tools-index">
+const chipHtml = [
+  `<button type="button" class="tool-chip" data-tool-chip="all" data-chip-label="All" aria-pressed="true">All<span class="tool-chip__n">${total}</span></button>`,
+  ...GROUPS.map(
+    (g) =>
+      `<button type="button" class="tool-chip" data-tool-chip="${g.key}" data-chip-label="${esc(g.label)}" aria-pressed="false">${esc(g.label)}<span class="tool-chip__n">${g.items.length}</span></button>`,
+  ),
+].join('\n');
+
+const section = `<!-- ═══ 3. tools index (TOOLS leg A): search + sticky chips + 3 bands, media first ═══ -->
+<div class="tool-search">
+<label class="screen-reader-text" for="tool-filter">Search tools</label>
+<svg class="tool-search__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input type="search" id="tool-filter" class="tool-filter" placeholder="Search ${total} tools&hellip;" aria-label="Search tools" inputmode="search" autocomplete="off" spellcheck="false" aria-controls="tools-index">
+</div>
+<div class="tool-chips-bar">
+<div class="tool-chips" role="group" aria-label="Filter by category">
+${chipHtml}
+</div>
+</div>
 <p class="tool-filter-status" id="tool-filter-status" role="status" aria-live="polite"></p>
-</div>
 <div class="tools-index" id="tools-index">
-${groupHtml}
+${bandHtml}
 </div>
-<p class="tool-empty" id="tool-empty" hidden>No tools match &ldquo;<span id="tool-empty-q"></span>&rdquo;. Try a shorter word.</p>
+<p class="tool-empty" id="tool-empty" hidden><span id="tool-empty-q"></span> <span id="tool-empty-hint"></span></p>
 `;
 
-const body = String((data as any).body || '');
-const a = body.indexOf('<!-- ═══ 3. tools grid');
-const b = body.indexOf('<!-- ═══ 4. hub intro copy');
-const patchedBody = a >= 0 && b > a ? `${body.slice(0, a)}${section}${body.slice(b)}` : body;
+// Hero stats strip goes right under the captured intro paragraph (H1/intro stay verbatim).
+const strip = `<p class="tools-strip"><span class="tools-strip__prompt">&gt;_</span> ${total} tools · ${mediaCount} media · 0 uploads · free</p>`;
+const introRe = /(<p style="font-size:17px;color:var\(--mid\);line-height:1\.7;max-width:56ch">[\s\S]*?<\/p>)/;
+const rawBody = String((data as any).body || '');
+const withStrip = introRe.test(rawBody) ? rawBody.replace(introRe, `$1\n${strip}`) : rawBody;
+const a = withStrip.indexOf('<!-- ═══ 3. tools grid');
+const b = withStrip.indexOf('<!-- ═══ 4. hub intro copy');
+const patchedBody = a >= 0 && b > a ? `${withStrip.slice(0, a)}${section}${withStrip.slice(b)}` : withStrip;
 const page = { ...(data as any), body: patchedBody };
 ---
 

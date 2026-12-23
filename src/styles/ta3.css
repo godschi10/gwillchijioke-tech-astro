@@ -45,55 +45,288 @@
   .hero-carousel .hc-title { font-size: 32px; }
 }
 
-/* ── C1 · /tools/ hub: filter + 3 labelled groups of compact rows ───────── */
-.tool-filter-wrap { margin-top: var(--sp-6); }
+/* ── C1 · /tools/ hub: media-first "Arsenal" (search, sticky chips, bands) ── */
+.tools-strip {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.tools-strip__prompt { color: var(--green); }
+
+.tool-search { position: relative; margin-top: var(--sp-6); }
+.tool-search__icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: var(--dim);
+  pointer-events: none;
+}
 .tool-filter {
   width: 100%;
-  min-height: 46px;
-  padding: 10px 14px;
-  font-size: 16px;
-  font-family: var(--font-mono);
+  height: 48px;
+  padding: 0 14px 0 40px;
+  font-size: 15px;
   color: var(--text);
-  background: var(--surface);
-  border: 1px solid var(--border-control, var(--border));
-  border-radius: var(--r);
+  background: rgba(255, 255, 255, .03);
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 12px;
+  -webkit-appearance: none;
+  appearance: none;
 }
-.tool-filter-status { margin: 8px 0 0; font-size: 12px; color: var(--dim); min-height: 1px; }
-.tools-index { margin-top: var(--sp-4); }
-.tool-group { margin-top: var(--sp-5); }
-.tool-group[hidden] { display: none; }
-.tool-group__label {
-  margin: 0;
-  padding-bottom: 8px;
+.tool-filter::placeholder { color: var(--dim); opacity: 1; }
+.tool-filter:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+/* Sticky band = the chips row ONLY (44 + 8 + 8 + 1 = 61px). Search stays in flow. */
+.tool-chips-bar {
+  position: -webkit-sticky;
+  position: sticky;
+  top: 57px;
+  z-index: 40;
+  margin-top: 12px;
+  padding: 8px 0;
+  background: rgba(13, 13, 13, .92);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(240, 237, 230, .08);
+}
+.tool-chips { display: flex; align-items: center; gap: 6px; }
+.tool-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  border: 1px solid rgba(240, 237, 230, .12);
+  background: rgba(255, 255, 255, .03);
+  color: var(--mid);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.tool-chip__n { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; opacity: .7; }
+.tool-chip[aria-pressed="true"] {
+  background: rgba(0, 255, 145, .10);
+  border-color: rgba(0, 255, 145, .45);
+  color: var(--green);
+}
+.tool-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* Phone widths: the four pills must fit the 358px row at 390 (fallback fonts
+   run wider than Roboto), so tighten the pill side pad and gap a notch. */
+@media (max-width: 430px) {
+  .tool-chips { gap: 4px; }
+  .tool-chip { padding: 0 8px; }
+}
+/* Horizontal scroll + right fade when the row does not fit (<=359 always, and
+   anywhere a wider fallback font overflows — tools-filter.js sets the class). */
+.tool-chips--scroll {
+  overflow-x: auto;
+  padding-right: 16px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0, 0, 0, 0));
+  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0, 0, 0, 0));
+}
+.tool-chips--scroll::-webkit-scrollbar { display: none; }
+@media (max-width: 359px) {
+  .tool-chips {
+    overflow-x: auto;
+    padding-right: 16px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0, 0, 0, 0));
+    mask-image: linear-gradient(90deg, #000 calc(100% - 28px), rgba(0, 0, 0, 0));
+  }
+  .tool-chips::-webkit-scrollbar { display: none; }
+}
+
+.tool-filter-status {
+  margin: 10px 0 0;
   font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
+  font-size: 11.5px;
+  line-height: 1.4;
   color: var(--dim);
-  border-bottom: 1px solid var(--border);
 }
-.tool-row {
+.tools-index { margin-top: 0; }
+.tool-band[hidden] { display: none; }
+.tool-band .tool-band__head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-  min-height: 64px;
-  padding: 8px 4px;
-  border-bottom: 1px solid var(--border);
-  text-decoration: none;
-  color: inherit;
+  margin: 24px 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0;
+  color: var(--green);
 }
-.tool-row[hidden] { display: none; }
-.tool-row__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.tool-row__name { font-size: 15px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tool-row__desc { font-size: 13px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tool-row__chev { flex: 0 0 auto; font-size: 16px; line-height: 1; color: var(--dim); }
-.tool-row:hover .tool-row__name { color: var(--green); }
+.tool-band__prompt { color: var(--green); }
+.tool-band .tool-band__count { font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--dim); }
+
+.tool-band__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tool-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 104px;
+  padding: 12px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.tool-card[hidden] { display: none; }
+.tool-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.tool-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--green);
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(240, 237, 230, .08);
+}
+.tool-card__icon svg { width: 20px; height: 20px; }
+.tool-card__icon--lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: rgba(0, 255, 145, .10);
+  border: 1px solid rgba(0, 255, 145, .22);
+}
+.tool-card__icon--lg svg { width: 26px; height: 26px; }
+.tool-card__icon--md {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(0, 255, 145, .08);
+  border: 1px solid rgba(0, 255, 145, .18);
+}
+.tool-card__chev {
+  flex: 0 0 auto;
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 120ms ease;
+}
+.tool-card__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.tool-card__job {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+/* Plain icon cards (WordPress, Code & data): icon top-left, name bottom-left. */
+.tool-card--icon { justify-content: space-between; }
+.tool-card--icon > .tool-card__title { margin-top: auto; padding-top: 10px; }
+
+/* Media band: flagship compressor. */
+.tool-card--flagship {
+  grid-column: 1 / -1;
+  min-height: 156px;
+  padding: 14px;
+  border-radius: 18px;
+  border-color: var(--green-border);
+  background: linear-gradient(160deg, rgba(0, 255, 145, .12), rgba(0, 255, 145, .03) 38%, rgba(255, 255, 255, .015));
+}
+.tool-card__head { display: flex; align-items: center; gap: 12px; }
+.tool-card--flagship .tool-card__title { flex: 1 1 auto; font-size: 19px; line-height: 1.2; }
+.tool-card--flagship .tool-card__job { margin-top: 8px; font-size: 13.5px; line-height: 1.45; }
+.tool-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.tool-card__meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tool-card__prompt { color: var(--green); }
+.tool-card__open { font-size: 13px; font-weight: 700; color: var(--green); white-space: nowrap; }
+
+/* Media band: QR + Password tiles. */
+.tool-card--media { min-height: 132px; }
+.tool-card--media .tool-card__title { margin-top: 10px; }
+.tool-card--media .tool-card__job { margin-top: 5px; }
+
+/* Media band: APK size analyzer — full-width horizontal tile. */
+.tool-card--apk {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  padding: 14px;
+}
+.tool-card--apk .tool-card__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.tool-card--apk .tool-card__title { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.tool-card--apk .tool-card__job { font-size: 12.5px; }
+
+/* Odd last card in a band spans both columns ("no lone blocks"). */
+.tool-band:not(.tool-band--media) .tool-band__grid > .tool-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* Surface interaction: hover + tap. */
+.tool-card:active { border-color: rgba(0, 255, 145, .35); transform: scale(.985); }
+.tool-card:active .tool-card__chev { transform: translateX(3px); }
+@media (hover: hover) {
+  .tool-card:hover { border-color: rgba(0, 255, 145, .35); transform: scale(.985); }
+  .tool-card:hover .tool-card__chev { transform: translateX(3px); }
+}
+.tool-card:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media (min-width: 768px) {
+  .tool-band__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .tool-card--media { grid-column: span 2; }
+  .tool-card--flagship .tool-card__title { font-size: 22px; }
+}
+
 .tool-empty { margin: var(--sp-5) 0 0; font-size: 14px; color: var(--mid); }
 .tool-empty[hidden] { display: none; }
-@media (max-width: 359px) {
-  .tool-row__desc { display: none; }
-}
 
 /* ── C2 · archives: compact rows on phones, pill fade, footer 2×2 ───────── */
 @media (max-width: 640px) {
