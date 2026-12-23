@@ -1,4 +1,8 @@
 {
+  "featured": {
+    "slug": "cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients",
+    "excerpt": "Cloudflare's REST endpoint isn't OpenAI-compatible - a 50-line bridge worker fixes it."
+  },
   "hero": [
     {
       "href": "/gutenberg-elements-showcase/",

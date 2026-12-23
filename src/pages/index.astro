@@ -1,28 +1,81 @@
 ---
-// Homepage — section order, class vocabulary and card grouping copied from the LIVE
-// served page (tech-truth/home.html): hero → ad → 5 category sections → filter grid →
-// newsletter → ad. Data comes from src/data/content/home.json (generated from the same capture).
+// Homepage — static featured hero → stat strip → latest rail → category sections →
+// filter grid → newsletter. Hero data comes from the post record for the featured
+// slug (title, fragments.cover, byline). held.json is build-time only: it keeps the
+// withheld slugs out of the latest rail and never reaches the client bundle.
+import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
-import HeroCarousel from '../components/HeroCarousel.astro';
 import Card from '../components/Card.astro';
 import NewsletterBand from '../components/NewsletterBand.astro';
 import home from '../data/content/home.json';
+import heldSlugs from '../data/content/held.json';
+import { posts } from '../lib/routes';
+import { siteStats } from '../lib/site-stats';
+import { parsePostByline } from '../lib/post-meta';
+import { cleanMetadata } from '../lib/post-schema';
 import { local } from '../lib/media';
 import { url } from '../lib/url';
 
-const { hero, sections, newsletter } = home as any;
-const firstHero = hero && hero[0];
-const webpSet = (set: string) => (set || '').split(',').map((part: string) => {
-  const [src, descriptor] = part.trim().split(/\s+/);
-  return `${url(src + '.webp')}${descriptor ? ' ' + descriptor : ''}`;
-}).join(', ');
-const preloadImage = firstHero && firstHero.img
-  ? {
-      href: url(firstHero.img + '.webp'),
-      imagesrcset: webpSet(firstHero.srcset),
-      imagesizes: '(max-width: 500px) 300px, (max-width: 1023px) 768px, 1024px',
-    }
+const { featured, sections, newsletter } = home as any;
+const held = new Set<string>((heldSlugs as string[]) || []);
+const allPosts = posts() as any[];
+
+const featuredPost = allPosts.find((p: any) => p.slug === featured?.slug);
+if (!featuredPost) throw new Error(`Homepage featured post not found: ${featured?.slug}`);
+const featuredHref = local(String(featuredPost.canonical || featuredPost.url || `/${featuredPost.slug}/`));
+const heroTitle = cleanMetadata(featuredPost.title);
+const catSlug = (String(featuredPost.articleClass || '').match(/\bcategory-([a-z0-9-]+)\b/) || [])[1] || '';
+const catLabel = catSlug.replace(/-/g, ' ').toUpperCase();
+const byline = parsePostByline(String(featuredPost.fragments?.header || ''));
+
+// Hero cover from the post's own 16:9 cover fragment. The srcset keeps the 768w
+// step (Cloudflare 10.5 KB webp at 390); optimize-build resolves the same .webp
+// twins, so the preload imagesrcset must be built from the same list.
+const HERO_SIZES = '(max-width: 420px) 358px, (max-width: 1200px) 100vw, 1200px';
+const coverHtml = String(featuredPost.fragments?.cover || '');
+const coverTag = (coverHtml.match(/<img\b[^>]*>/i) || [''])[0];
+const coverAttr = (name: string) => (coverTag.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) || [])[1] || '';
+const coverCandidates = coverAttr('srcset')
+  .replaceAll('%BASE%', '')
+  .split(',')
+  .map((part: string) => {
+    const [path, desc] = part.trim().split(/\s+/);
+    return { path: path || '', desc: desc || '' };
+  })
+  .filter((c: any) => c.path);
+const webpTwin = (p: string) => {
+  const rel = p.replace(/^\/+/, '');
+  return existsSync(`public/${rel}.webp`) ? `${p}.webp` : p;
+};
+const heroImageUrl = (p: string) => local(webpTwin(p));
+const heroSrcset = coverCandidates
+  .map((c: any) => `${heroImageUrl(c.path)}${c.desc ? ' ' + c.desc : ''}`)
+  .join(', ');
+const hero768 = coverCandidates.find((c: any) => c.desc === '768w') || coverCandidates[0];
+const heroSrc = heroImageUrl(coverAttr('src').replace(/^%BASE%/, ''));
+const heroAlt = coverAttr('alt').replace(/&amp;/g, '&') || heroTitle;
+const preloadImage = hero768
+  ? { href: heroImageUrl(hero768.path), imagesrcset: heroSrcset, imagesizes: HERO_SIZES }
   : undefined;
+
+// Latest rail: newest 2 survivors (held slugs and the featured post excluded) by
+// the byline date (dateModified else datePublished), day desc, slug asc.
+const rail = allPosts
+  .filter((p: any) => !held.has(String(p.slug)) && String(p.slug) !== String(featuredPost.slug))
+  .map((p: any) => {
+    const b = parsePostByline(String(p.fragments?.header || ''));
+    return {
+      slug: String(p.slug),
+      href: local(String(p.canonical || p.url || `/${p.slug}/`)),
+      title: cleanMetadata(p.title),
+      byline: b,
+      day: String(b.bylineDate || '').slice(0, 10),
+    };
+  })
+  .sort((a: any, b: any) => b.day.localeCompare(a.day) || a.slug.localeCompare(b.slug))
+  .slice(0, 2);
+
+const stats = siteStats();
 
 // Sections that carry the filter grid are the "across the blog" one (has filters, no viewAll).
 const catSections = sections.filter((s: any) => s.filters.length === 0);
@@ -36,7 +89,54 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
 >
   <h1 class="screen-reader-text">Android tutorials, web engineering and software guides</h1>
 
-  <HeroCarousel slides={hero} />
+  <div class="wrap home-top">
+    <a class="hero-feature" href={featuredHref}>
+      <div class="hero-feature__cover">
+        <img
+          src={heroSrc}
+          srcset={heroSrcset}
+          sizes={HERO_SIZES}
+          width="1200"
+          height="675"
+          alt={heroAlt}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </div>
+      <div class="hero-feature__body">
+        <p class="hero-feature__kicker"><span class="hero-feature__kprompt">&gt;_ featured</span> · {catLabel}</p>
+        <h2 class="hero-feature__title">{heroTitle}</h2>
+        <p class="hero-feature__excerpt">{featured.excerpt}</p>
+        <div class="hero-feature__byline">
+          <span class="hero-feature__author">{byline.author}</span>
+          <span class="hero-feature__dot" aria-hidden="true">·</span>
+          <span class="hero-feature__updated"><span class="hero-feature__upd">UPDATED</span> {byline.dateText}</span>
+          <span class="hero-feature__dot" aria-hidden="true">·</span>
+          <span class="hero-feature__readtime">{byline.read}</span>
+        </div>
+        <div class="hero-feature__cta">Read <span aria-hidden="true">›</span></div>
+      </div>
+    </a>
+
+    <p class="home-strip"><span class="home-strip__prompt">&gt;_</span> {stats.guides} posts · {stats.tools} tools · {stats.categories} categories</p>
+
+    <section class="home-latest" aria-label="Latest posts">
+      <div class="home-latest__head">
+        <p class="home-latest__label"><span class="home-latest__prompt">&gt;_</span> latest</p>
+        <a class="home-latest__all" href={local('/all-posts/')}>All posts ›</a>
+      </div>
+      <div class="home-latest__rows">
+        {rail.map((r: any) => (
+          <a class="home-latest__row" href={r.href}>
+            <span class="home-latest__title">{r.title}</span>
+            <time class="home-latest__date" datetime={r.byline.bylineDate}>{r.byline.dateText}</time>
+            <span class="home-latest__chev" aria-hidden="true">›</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </div>
 
   {
     catSections.map((sec: any) => (
@@ -97,7 +197,7 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
           </div>
 
           <div class="flex justify-center filter-cta" id="home-cta" style="margin-top:var(--sp-10)">
-            <a href={local('/all-posts/')} class="btn btn-ghost">View all guides &rarr;</a>
+            <a href={local('/all-posts/')} class="btn btn-ghost">View all posts &rarr;</a>
           </div>
         </div>
       </section>
@@ -114,7 +214,4 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
       />
     </div>
   </section>
-
-  <script defer src={url('/js/hero-carousel.js')}></script>
 </Base>
-

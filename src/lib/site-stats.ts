@@ -27,8 +27,8 @@ export function applySiteStats(html: string): string {
   if (!html) return html;
   const s = siteStats();
   let out = html;
-  // about-stats row (about page + every author page)
-  out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> guides published<\/div>/g, stat(s.guides, 'guides published'));
+  // about-stats row (about page + every author page) — count word is "posts"
+  out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> (?:guides|posts) published<\/div>/g, stat(s.guides, 'posts published'));
   out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> categories<\/div>/g, stat(s.categories, 'categories'));
   out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> (?:year|years) writing<\/div>/g, stat(s.years, 'years writing'));
   out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> devices tested on<\/div>/g, stat(s.tools, 'free tools'));
@@ -36,7 +36,7 @@ export function applySiteStats(html: string): string {
   // print a number that changes with pagination.
   out = out.replace(/<div class="about-stat"><strong>\d+<\/strong> min of guides<\/div>/g, '');
   // /all-posts/ header counters
-  out = out.replace(/<strong>\d+<\/strong> guides/g, `<strong>${s.guides}</strong> guides`);
+  out = out.replace(/<strong>\d+<\/strong> (?:guides|posts)\b/g, `<strong>${s.guides}</strong> posts`);
   out = out.replace(/<strong>\d+<\/strong> categories/g, `<strong>${s.categories}</strong> categories`);
   return out;
 }

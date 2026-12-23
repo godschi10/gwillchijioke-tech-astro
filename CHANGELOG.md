@@ -1,3 +1,11 @@
+## 0.9.52
+
+- HOME leg H1 — the homepage's carousel is gone; a static featured hero replaces it: one `<a class="hero-feature">` card (358 wide, radius 18), 16:9 cover on top (Cloudflare Worker AI 768w = 10.5 KB; was the 74 KB circuit-board slide), kicker `>_ featured · WEB DEV`, H2 22/800, 2-line excerpt (`…a 50-line bridge worker fixes it.`), byline `UPDATED 11 Aug 2026 · 6 min read` (no avatar), `Read ›`.
+- New stat strip `>_ 41 posts · 18 tools · 6 categories` (from siteStats) and a `>_ latest` rail: 2 rows at 52px (newest survivor posts excluding a 28-slug build-time `held.json` and the featured slug; today the two 22 Aug posts), `All posts ›` link now 44px tall.
+- Carousel removed: `HeroCarousel.astro`, `public/js/hero-carousel.js` deleted, `hero-carousel` JS not requested (13 fewer requests), `.hc-*` reservation rules removed from premium-borders.css/ta3.css (theme.css dead selectors left), no circuit-board request on the hero fold.
+- Wording: "guides" → "posts" on `/about/`, `/all-posts/`, author page.
+- Build 106 pages, `npm run check` OK; 0 overflow, CLS 0.
+
 ## 0.9.51
 
 - TOOLS leg D — related graph + missing FAQs: `GROUPS` moved to `src/data/tools-groups.ts` (shared by the hub and the tool pages); related blocks now generated from same-category peers (exclude self, first 3 in GROUPS order) — all 18 tools show `>_ /related — 3 tools` with 3 same-category tiles, 0 self-links (replaces the arbitrary captured pairs; the 7 tools that had no block get one appended).
