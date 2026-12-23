@@ -307,7 +307,14 @@
 }
 /* King (screenshots): the article-meta is the ORIGINAL captured design again
    (theme.css rules: flex row gap 14px, 13px type, 32px avatar with the green
-   ring + halo, mono uppercase UPDATED, long date) — no ta3 overrides. */
+   ring + halo, mono uppercase UPDATED, long date) — no ta3 overrides except:
+   at ≤767 the original mobile values measured off the King's 720@2x/360 shots
+   are 12px type with an ~11px gap (theme.css ships the 13/14 desktop values).
+   Plain-date posts then fit one line at 360 (32px block); updated posts wrap
+   to ~43px as in his updated-date screenshot. Desktop stays 13/14. */
+@media (max-width: 767px) {
+  .article-meta { font-size: 12px; gap: 11px; } /* 11px = gap measured off the King's 2x screenshot (10.5–12.5); leaves ~5px slack at 360 */
+}
 
 .article-dek { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; color: var(--mid); display: block; overflow: visible; -webkit-line-clamp: unset; -webkit-box-orient: initial; }
 

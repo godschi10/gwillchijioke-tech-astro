@@ -1,3 +1,9 @@
+## 0.9.47
+
+- Post meta: the original mobile values from the King's 720@2x screenshots — at ≤767 `.article-meta { font-size: 12px; gap: 11px }` (theme.css's 13px/14px are the desktop values). 360 plain-date post → one line, block 32px, read edge 338.9 (5.1px slack); 360 updated post → 43px wrapped groups; 320 plain 43px / updated 64.8px; desktop 1280 stays 13/14. Avatar 32 with green ring + halo, mono 11px green UPDATED caps, long dates, s=80, guard intact.
+- The showcase's `3 min read` stays (body 551 words — deliberate correction from the screenshot's 2 min).
+- Build 106 pages, `npm run check` OK; 0 overflow at 360/390/320/1280.
+
 ## 0.9.46
 
 - Post meta: back to the EXACT original captured design (King: "still not identical to the images I shared"). The AR-1/v0.9.44/v0.9.45 meta rebuilds are removed.
