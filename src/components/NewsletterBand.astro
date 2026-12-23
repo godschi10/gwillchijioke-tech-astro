@@ -2,6 +2,8 @@
 // Newsletter band. Submissions post to the gwill-tech-forms Worker via forms.js.
 // (v0.9.30: the home band's "Coming soon" hold is gone — the Worker endpoint is live,
 // same as the article newsletter forms.)
+// HOME leg H4: the band wears the tool-console card (40px title bar with the mono
+// `>_ newsletter` kicker, #0f1013 body). Form classes and wiring are unchanged.
 import { url } from '../lib/url';
 
 interface Props {
@@ -22,37 +24,42 @@ const {
 } = Astro.props;
 ---
 
-<section class="nl-band nl-band--home" id="newsletter-home" aria-label="Newsletter signup">
-  <div class="nl-band-text">
-    <span class="nl-kicker"><span class="nl-kicker-prompt">&gt;_</span>{kicker}</span>
-    <h2 class="nl-title">{heading}</h2>
-    <p class="nl-desc">{copy}</p>
+<section class="nl-band nl-band--home nl-console" id="newsletter-home" aria-label="Newsletter signup">
+  <div class="nl-console__bar">
+    <span class="nl-console__cmd"><span class="nl-console__prompt">&gt;_</span> {kicker.toLowerCase()}</span>
+    <span class="nl-console__status"><span class="nl-console__dot" aria-hidden="true"></span>weekly</span>
   </div>
-  <div class="nl-band-form">
-    <form class="nl-form gwill-form gwill-form--newsletter" method="post" novalidate>
-      <div class="gwill-honey" aria-hidden="true">
-        <label for={`hp_home`}>Leave this blank</label>
-        <input type="text" name="gwill_hp_gwill-nl-1" id="hp_home" tabindex="-1" autocomplete="off" />
-      </div>
-      <input type="hidden" name="action" value="gwill_contact_form" />
-      <input type="hidden" name="gwill_form_id" value="newsletter" />
-      <label class="screen-reader-text" for={emailId}>Email address for the newsletter</label>
-      <input
-        type="email"
-        name="gwill_email"
-        id={emailId}
-        class="input nl-input"
-        autocomplete="email"
-        placeholder={placeholder}
-        aria-label="Email address for the newsletter"
-        required
-      />
-      <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
-        <span class="gwill-form__submit-text">Subscribe</span>
-        <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing…</span>
-      </button>
-      <div class="gwill-form__status" role="alert" aria-live="polite"></div>
-    </form>
-    <p class="nl-note">{note}</p>
+  <div class="nl-console__body">
+    <div class="nl-band-text">
+      <h2 class="nl-title">{heading}</h2>
+      <p class="nl-desc">{copy}</p>
+    </div>
+    <div class="nl-band-form">
+      <form class="nl-form gwill-form gwill-form--newsletter" method="post" novalidate>
+        <div class="gwill-honey" aria-hidden="true">
+          <label for={`hp_home`}>Leave this blank</label>
+          <input type="text" name="gwill_hp_gwill-nl-1" id="hp_home" tabindex="-1" autocomplete="off" />
+        </div>
+        <input type="hidden" name="action" value="gwill_contact_form" />
+        <input type="hidden" name="gwill_form_id" value="newsletter" />
+        <label class="screen-reader-text" for={emailId}>Email address for the newsletter</label>
+        <input
+          type="email"
+          name="gwill_email"
+          id={emailId}
+          class="input nl-input"
+          autocomplete="email"
+          placeholder={placeholder}
+          aria-label="Email address for the newsletter"
+          required
+        />
+        <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
+          <span class="gwill-form__submit-text">Subscribe</span>
+          <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing…</span>
+        </button>
+        <div class="gwill-form__status" role="alert" aria-live="polite"></div>
+      </form>
+      <p class="nl-note">{note}</p>
+    </div>
   </div>
 </section>

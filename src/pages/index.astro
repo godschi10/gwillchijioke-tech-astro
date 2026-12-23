@@ -18,6 +18,7 @@ import { cleanMetadata } from '../lib/post-schema';
 import { local } from '../lib/media';
 import { url } from '../lib/url';
 import { GROUPS } from '../data/tools-groups';
+import { catGlyphSvg } from '../data/cat-glyphs';
 
 const { featured, sections, newsletter } = home as any;
 const held = new Set<string>((heldSlugs as string[]) || []);
@@ -109,6 +110,47 @@ const readLabel = (read: any) => {
   return !s || /read$/i.test(s) ? s : `${s} read`;
 };
 const catSections = sections.filter((s: any) => s.filters.length === 0 && s.cards.length >= 2);
+
+// HOME leg H4 — media honesty. The featured slug renders once (hero): drop it
+// from every band's card list BEFORE picking the lead. An image URL already
+// used higher on the page (hero or an earlier band lead) is never reused —
+// the later lead falls back to the text-led variant. Held slugs stay out of
+// this (TA-4b).
+const imgKey = (raw: string) => {
+  const rel = String(raw || '').replace(/^%BASE%/, '').replace(/^https?:\/\/[^/]+/, '');
+  // Optimized `.webp` twin and the -WxH size step are the same uploaded image.
+  return rel.replace(/\.webp$/i, '').replace(/-\d+x\d+(?=\.[a-z0-9]+$)/i, '');
+};
+const usedImages = new Set<string>();
+if (heroSrc) usedImages.add(imgKey(heroSrc));
+const cardSlug = (c: any) => {
+  const h = String(c?.href || '').replace(/^\/+|\/+$/g, '');
+  return decodeURIComponent(h.split('/').pop() || '');
+};
+const bands = catSections
+  .map((sec: any) => {
+    const cards = (sec.cards || []).filter((c: any) => cardSlug(c) !== String(featuredPost.slug));
+    if (cards.length < 2) return null;
+    let lead = { ...cards[0], lead: true };
+    if (lead.img) {
+      const key = imgKey(local(String(lead.img)));
+      if (usedImages.has(key)) lead = { ...lead, img: '', srcset: '' };
+      else usedImages.add(key);
+    }
+    return {
+      slug: secSlug(sec),
+      count: catCounts.get(secSlug(sec)) || cards.length,
+      viewAll: sec.viewAll,
+      lead,
+      rows: cards.slice(1, 3).map((c: any) => ({
+        href: local(c.href),
+        title: c.title,
+        date: shortDate(c.dateISO || c.dateText),
+        read: readLabel(c.read),
+      })),
+    };
+  })
+  .filter(Boolean) as any[];
 ---
 
 <Base
@@ -186,45 +228,36 @@ const catSections = sections.filter((s: any) => s.filters.length === 0 && s.card
   </div>
 
   {
-    catSections.map((sec: any) => {
-      const slug = secSlug(sec);
-      const count = catCounts.get(slug) || sec.cards.length;
-      const rows = sec.cards.slice(1, 3).map((c: any) => ({
-        href: local(c.href),
-        title: c.title,
-        date: shortDate(c.dateISO || c.dateText),
-        read: readLabel(c.read),
-      }));
-      return (
-        <section class="section-sm home-sec">
-          <div class="wrap">
-            <div class="home-sec__head">
-              <h2 class="home-sec__label"><span class="home-sec__prompt">&gt;_</span> /{slug}</h2>
-              <p class="home-sec__meta">
-                <span class="home-sec__count">{count} posts</span>
-                {sec.viewAll && (
-                  <a class="home-sec__all" href={local(sec.viewAll.href)} aria-label={`All ${slug} posts`}>All ›</a>
-                )}
-              </p>
-            </div>
-
-            {sec.cards[0] && <Card card={sec.cards[0]} index={0} />}
-
-            <div class="home-sec__rows">
-              {rows.map((r: any) => (
-                <a class="home-sec__row" href={r.href}>
-                  <span class="home-sec__rowmain">
-                    <span class="home-sec__rowtitle">{r.title}</span>
-                    <span class="home-sec__rowmeta">{r.date}{r.read ? ` · ${r.read}` : ''}</span>
-                  </span>
-                  <span class="home-sec__chev" aria-hidden="true">›</span>
-                </a>
-              ))}
-            </div>
+    bands.map((band: any) => (
+      <section class="section-sm home-sec">
+        <div class="wrap">
+          <div class="home-sec__head">
+            <h2 class="home-sec__label"><span class="home-sec__prompt">&gt;_</span> /{band.slug}</h2>
+            <p class="home-sec__meta">
+              <span class="home-sec__count">{band.count} posts</span>
+              {band.viewAll && (
+                <a class="home-sec__all" href={local(band.viewAll.href)} aria-label={`All ${band.slug} posts`}>All ›</a>
+              )}
+            </p>
           </div>
-        </section>
-      );
-    })
+
+          {band.lead && <Card card={band.lead} index={0} />}
+
+          <div class="home-sec__rows">
+            {band.rows.map((r: any) => (
+              <a class="home-sec__row" href={r.href}>
+                <span class="home-sec__glyph" aria-hidden="true" set:html={catGlyphSvg(band.slug, 18)} />
+                <span class="home-sec__rowmain">
+                  <span class="home-sec__rowtitle">{r.title}</span>
+                  <span class="home-sec__rowmeta">{r.date}{r.read ? ` · ${r.read}` : ''}</span>
+                </span>
+                <span class="home-sec__chev" aria-hidden="true">›</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    ))
   }
 
   <section class="section-sm">

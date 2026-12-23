@@ -1,3 +1,10 @@
+## 0.9.55
+
+- HOME leg H4 — media honesty + newsletter console: the featured post renders once (hero only; band lead is now the next card), images are deduped by resolved URL (redis-768 once), image-less leads use a text-led variant (no 16:9 hole, no `.media-fallback`), non-lead rows carry 36px category glyph tiles (`cat-glyphs.ts`), card images get the phone `sizes` clause.
+- Excerpt guard: template descriptions (`This comprehensive guide…`) are omitted and ellipsis-truncated excerpts are cut back to the last complete sentence — 0 `…` and 0 template lines in home excerpts.
+- Newsletter band: compact console treatment (`nl-console`, 215px at 390 / 239 at 320, was ~495): `>_ newsletter · weekly` kicker, same form wiring.
+- Build 106 pages, `npm run check` OK; CLS 0, 0 overflow; 14 requests; docH 4,328.
+
 ## 0.9.54
 
 - HOME leg H3 — section grammar matches the hub: band heads are H2 `>_ /web-dev` (lowercase) + category count (`16 posts` / `11 posts` / `10 posts`) + `All ›` at 44px; each band = lead card + two text-only rows (358×81, no thumbnails, no excerpts, title + meta), replacing the 2-up card grid.

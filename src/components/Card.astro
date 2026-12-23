@@ -2,10 +2,13 @@
 // Card — ported from the LIVE served markup (tech-truth/home.html, `.card` blocks).
 // Element order, class names, inline category colour vars and the stretched-link
 // anatomy are the theme's own. Do not restyle.
+// HOME leg H4 — media honesty: an image-less card never renders the terminal-window
+// .media-fallback. A non-lead card shows a 36px category glyph tile; a lead card
+// switches to the text-led lead variant (no 16:9 box).
 import { local } from '../lib/media';
-import { url } from '../lib/url';
 import { shortDate } from '../lib/dates';
 import PostMedia from './PostMedia.astro';
+import { catGlyphSvg } from '../data/cat-glyphs';
 
 interface CardData {
   href: string;
@@ -20,6 +23,7 @@ interface CardData {
   style?: string;
   author?: string;
   read?: string;
+  dateISO?: string;
   dateText?: string;
 }
 
@@ -29,22 +33,54 @@ interface Props {
 }
 
 const { card, index = 0 } = Astro.props;
+const isTextLead = !!card.lead && !card.img;
 const classes = [
   'card',
   card.lead ? 'card-lead' : '',
+  isTextLead ? 'card-lead--text' : '',
   'reveal',
   card.lead ? 'reveal-d1' : index > 0 && index < 4 ? `reveal-d${index}` : '',
 ]
   .filter(Boolean)
   .join(' ');
 const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
+// H4 (researcher): no excerpt on the home cards may end in an ellipsis or show
+// the template line. A clean sentence is kept as-is; an ellipsis-truncated
+// excerpt is cut back to its last complete sentence (and dropped if none), and
+// "This comprehensive guide…" is omitted. Applies to every card, text lead or not.
+const tidyExcerpt = (() => {
+  let t = String(card.excerpt || '').trim();
+  if (!t) return '';
+  if (/^This comprehensive guide/i.test(t)) return '';
+  if (/(…|\.\.\.)\s*$/.test(t)) {
+    t = t.replace(/\s*(…|\.\.\.)\s*$/, '');
+    const m = t.match(/^[\s\S]*[.!?](?=\s|$)/);
+    t = m ? m[0].trim() : '';
+  }
+  return t;
+})();
 ---
 
-<div class={classes} style={card.style}>
-  <a href={local(card.href)} class="card-link" tabindex="-1" aria-hidden="true">
-    <div class={mediaClass} style={card.style}>
-      {
-        card.img ? (
+{isTextLead ? (
+  <div class={classes} style={card.style}>
+    <div class="card-body">
+      {card.badge && (
+        <p class="card-lead__kicker"><span class="card-lead__kprompt">&gt;_</span> {card.badge}</p>
+      )}
+      <h3><a href={local(card.href)}>{card.title}</a></h3>
+      {tidyExcerpt && <p class="card-excerpt">{tidyExcerpt}</p>}
+      <div class="card-meta">
+        {card.author && <><span>{card.author}</span><span>&middot;</span></>}
+        <span>{card.read}</span><span>&middot;</span><span>{shortDate(card.dateISO || card.dateText)}</span>
+      </div>
+      <div class="card-lead__cta">Read <span aria-hidden="true">›</span></div>
+    </div>
+  </div>
+) : (
+  <div class={classes} style={card.style}>
+    <a href={local(card.href)} class="card-link" tabindex="-1" aria-hidden="true">
+      {card.img ? (
+        <div class={mediaClass} style={card.style}>
           <PostMedia
             img={card.img}
             srcset={card.srcset}
@@ -53,36 +89,25 @@ const mediaClass = ['card-media', card.mediaClass || 'cat-tint'].join(' ');
             alt={card.title}
             style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0"
             variant="card"
-            sizes={card.lead ? '(max-width: 500px) 300px, (max-width: 1023px) 352px, 376px' : '112px'}
+            sizes={card.lead ? '(max-width: 420px) 358px, (max-width: 1023px) 352px, 376px' : '(max-width: 359px) 100px, 112px'}
             imgW={300}
             imgH={card.img?.includes('-square-') ? 300 : 169}
           />
-        ) : (
-          /* TA-3b: one fallback for every compact card — the terminal-window
-             SVG the archive cards already use (theme.css positions
-             .media-fallback at 70% width, centred). Console/AT: decorative. */
-          <svg class="media-fallback" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-            <rect x="40" y="20" width="240" height="140" rx="10" fill="none" stroke="#00ff91" stroke-opacity="0.16" stroke-width="1.5" />
-            <circle cx="60" cy="42" r="4" fill="#ff5f56" opacity="0.3" />
-            <circle cx="76" cy="42" r="4" fill="#ffbd2e" opacity="0.3" />
-            <circle cx="92" cy="42" r="4" fill="#27c93f" opacity="0.3" />
-            <text x="160" y="94" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="34" font-weight="800" fill="#00ff91" opacity="0.55">&gt;_</text>
-            <rect x="187" y="64" width="3" height="28" fill="#00ff91" opacity="0.55" class="media-fallback-cursor" />
-            <text x="160" y="128" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" letter-spacing="2" fill="#8896aa" opacity="0.6">gwillchijioke</text>
-          </svg>
-        )
-      }
-    </div>
-  </a>
-  <div class="card-body">
-    {card.badge && (card.catHref
-      ? <a href={local(card.catHref)} class="badge badge-cat" style={card.style}>{card.badge}</a>
-      : <span class="badge badge-cat" style={card.style}>{card.badge}</span>)}
-    <h3><a href={local(card.href)}>{card.title}</a></h3>
-    {card.excerpt && <p class="card-excerpt">{card.excerpt}</p>}
-    <div class="card-meta">
-      {card.author && <><span>{card.author}</span><span>&middot;</span></>}
-      <span>{card.read}</span><span>&middot;</span><span>{shortDate(card.dateISO || card.dateText)}</span>
+        </div>
+      ) : (
+        <span class="card-glyph" aria-hidden="true" set:html={catGlyphSvg(card.badge || '', 18)} />
+      )}
+    </a>
+    <div class="card-body">
+      {card.badge && (card.catHref
+        ? <a href={local(card.catHref)} class="badge badge-cat" style={card.style}>{card.badge}</a>
+        : <span class="badge badge-cat" style={card.style}>{card.badge}</span>)}
+      <h3><a href={local(card.href)}>{card.title}</a></h3>
+      {tidyExcerpt && <p class="card-excerpt">{tidyExcerpt}</p>}
+      <div class="card-meta">
+        {card.author && <><span>{card.author}</span><span>&middot;</span></>}
+        <span>{card.read}</span><span>&middot;</span><span>{shortDate(card.dateISO || card.dateText)}</span>
+      </div>
     </div>
   </div>
-</div>
+)}

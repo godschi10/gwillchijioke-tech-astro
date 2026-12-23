@@ -1457,3 +1457,172 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   text-overflow: ellipsis;
 }
 .home-sec__chev { flex: 0 0 auto; color: var(--dim); font-size: 17px; line-height: 1; }
+
+/* ══ E4 · HOME leg H4 — media honesty + newsletter console ══════════════════ */
+
+/* Image-less non-lead cards and band rows get the 36px category glyph tile,
+   never the .media-fallback terminal-window logo. */
+.card-glyph,
+.home-sec__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 255, 145, .18);
+  border-radius: 10px;
+  background: rgba(0, 255, 145, .08);
+  color: var(--green);
+}
+.card-glyph svg,
+.home-sec__glyph svg { width: 18px; height: 18px; }
+.card:not(.card-lead) > .card-link > .card-glyph { margin: 12px; }
+@media (max-width: 640px) {
+  .card:not(.card-lead) > .card-link > .card-glyph { margin: auto; }
+}
+
+/* Lead card without a cover: text-led lead variant. No 16:9 box, no
+   .media-fallback - the same .card surface carries the kicker category label,
+   a 22/800 title, a 3-line excerpt, the meta/byline and `Read ›`. */
+.card-lead--text { display: block; }
+.card-lead--text .card-body { display: block; padding: 16px; }
+.card-lead__kicker {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.card-lead__kprompt { color: var(--green); }
+.card-lead--text h3 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.card-lead--text h3 a {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+}
+.card-lead--text .card-excerpt {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-line-clamp: 3;
+}
+.card-lead--text .card-meta { margin: 10px 0 0; }
+.card-lead__cta {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--green);
+  text-align: right;
+}
+
+/* Newsletter band as the tool-console card: radius 16, hairline border,
+   #0f1013, 40px title bar (`>_ newsletter`), body 14. Form grammar follows
+   the console (44px controls, radius 10, solid-green primary); the
+   .gwill-form__submit class and the forms.js wiring are unchanged. */
+.nl-band.nl-console {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 16px;
+  background: #0f1013;
+  box-shadow: none;
+  overflow: hidden;
+}
+.nl-band.nl-console::before { display: none; }
+.nl-console__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  background: rgba(255, 255, 255, .025);
+  border-bottom: 1px solid rgba(240, 237, 230, .08);
+}
+.nl-console__cmd {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nl-console__prompt { flex: 0 0 auto; color: var(--green); }
+.nl-console__status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.nl-console__dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.nl-console__body {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 14px;
+}
+.nl-console .nl-title { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+.nl-console .nl-desc { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--dim); max-width: 44ch; }
+.nl-console .nl-form { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.nl-console .nl-input {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(240, 237, 230, .12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .02);
+  color: var(--text);
+  font-size: 16px;
+}
+.nl-console .nl-input:focus { outline: none; border-color: var(--green); box-shadow: var(--ring-green); }
+.nl-console .nl-submit {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--green);
+  color: #04150c;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+}
+.nl-console .nl-submit:hover { background: var(--green-hover); }
+.nl-console .nl-submit:disabled,
+.nl-console .nl-submit:disabled:hover { background: var(--surface-2); color: var(--dim); border: 1px solid var(--border); box-shadow: none; transform: none; cursor: not-allowed; }
+.nl-console .gwill-form__status { flex: 1 1 100%; margin-top: 0; }
+.nl-console .nl-note { margin: 8px 0 0; font-size: 10.5px; line-height: 1.4; color: var(--dim); font-family: var(--font-mono); }
+@media (max-width: 767px) {
+  .nl-console__body { grid-template-columns: 1fr; gap: 10px; }
+}
