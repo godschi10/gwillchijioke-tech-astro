@@ -5,7 +5,8 @@
 // Fidelity law: this file reproduces the WordPress head; it does not improve on it.
 // theme.css is the byte-identical style.css imported ONCE so the original cascade holds.
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import sharp from 'sharp';
 import '../styles/fonts.css';
 import '../styles/theme.css';
 import '../styles/premium-borders.css';
@@ -64,6 +65,22 @@ const canonicalPath = canonical
 const canonicalHref = absUrl(canonicalPath, site);
 const siteHome = absUrl('/', site);
 const ogImageAbs = absUrl(ogImage, site);
+// og:image:width/height must describe the file actually served: the template
+// hard-coded 1200×630 while article images are 1024×683 (showcase WebP) or
+// 1200×675 (16:9 originals). Derive from the local file; fall back to 1200×630
+// for remote/missing files (e.g. the default og image, which is 1200×630).
+let ogImageW = 1200;
+let ogImageH = 630;
+try {
+  const baseNoSlash = (import.meta.env.BASE_URL || '/').replace(/\/$/, '');
+  const relRaw = String(ogImage || '').replace(/^https?:\/\/[^/]+/, '');
+  const rel = (baseNoSlash && relRaw.startsWith(baseNoSlash + '/') ? relRaw.slice(baseNoSlash.length) : relRaw).replace(/^\/+/, '');
+  const file = rel ? `public/${rel}` : '';
+  if (file && existsSync(file)) {
+    const m = await sharp(file).metadata();
+    if (m.width && m.height) { ogImageW = m.width; ogImageH = m.height; }
+  }
+} catch { /* keep the 1200×630 fallback */ }
 const sh = (value: string) =>
   `'sha256-${createHash('sha256').update(value).digest('base64')}'`;
 const orgSchema = jsonLd({
@@ -132,8 +149,8 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalHref} />
     <meta property="og:image" content={ogImageAbs} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={String(ogImageW)} />
+    <meta property="og:image:height" content={String(ogImageH)} />
     <meta property="og:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />

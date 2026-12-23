@@ -309,7 +309,7 @@
 .article-meta__line .meta-updated { color: var(--dim); font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-right: 0; }
 .article-meta__line time { font-family: inherit; }
 .article-meta__line .meta-sep { color: var(--dim2); }
-.article-dek { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; color: var(--mid); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.article-dek { margin: 0 0 16px; font-size: 16.5px; line-height: 1.55; color: var(--mid); display: block; overflow: visible; -webkit-line-clamp: unset; -webkit-box-orient: initial; }
 
 /* cover block image focus ring (matches gallery images; the inset shadow keeps
    it visible inside .wp-block-cover's overflow:hidden clip) */

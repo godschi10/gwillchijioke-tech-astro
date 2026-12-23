@@ -1,3 +1,9 @@
+## 0.9.42
+
+- Dek clamp removed: `.article-dek` is now `display:block; overflow:visible; -webkit-line-clamp:unset` — the 160-char description cap keeps it bounded, so the standfirst runs its full sentence (4 lines / 102px at 390, 5 lines / 128px at 320 instead of clipping at 3 lines with an ellipsis).
+- `og:image:width`/`og:image:height` now derived from the actual `og:image` file (sharp metadata at build; fallback 1200×630): showcase 1024×683, cloudflare/redis 1200×675, default 1200×630 — 103/103 built pages match their real file dimensions (was hard-coded 1200×630 everywhere).
+- Build 106 pages, `npm run check` OK; 0 overflow.
+
 ## 0.9.41
 
 - Article dek fix (King screenshot): the dek inherited the post's 160-char meta description, which ended mid-word ("Scroll through: t…" on the showcase, "Full se…" on the Cloudflare post).
