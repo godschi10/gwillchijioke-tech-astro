@@ -1,3 +1,10 @@
+## 0.9.44
+
+- King (screenshots): post meta back on one straight line; footer top padding.
+- Article byline is one row again (≤767 and desktop): `[avatar 24] G-will Chijioke · UPDATED 11 Aug 2026 · 6 min read` — avatar 24×24 (ring + fill, attrs 24, s=80), name 12/700, `UPDATED` green caps 10.5/700, date + read 12/400 dim, `·` separators as aria-hidden spans (no pseudo dot); gaps tightened (outer col-gap 3, author 4, line 3) → 11/11 max-length posts end at 364.6 with 9.4px slack at 390; 320 wraps cleanly (line at x16); no-updated posts read `21 Jul 2026 · 3 min read`; desktop single row too.
+- Footer air: `.footer-grid` padding-top 28 / bottom 0; tagline margin 12; socials 16; brand divider 22/18; first label 24; `.footer-bottom` padding-top 20 — footer 1070 (390) / 1116 (320), was 1002/1048. Desktop footer untouched.
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390/320/1280.
+
 ## 0.9.43
 
 - Entry meta byline (King: "looks ugly"): rebuilt as one aligned block. `.article-meta` is a 36px/1fr grid (col gap 10, row gap 3): avatar spans both rows centred; name 14/700 and the `Updated 11 Aug 2026 · 6 min read` line both start at x62 under the avatar column (was x16 under the avatar). Whole line 400 weight ("Updated" no longer 600).

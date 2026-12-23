@@ -44,12 +44,13 @@ function buildArticleHeader(raw: string, description: string): string {
   const metaMatch = html.match(/<div class="article-meta">([\s\S]*?)<\/div>/i);
   if (metaMatch) {
     const inner = metaMatch[1];
-    // AR-5: avatar markup — 36px attrs to match the CSS box, s=80 for a crisp
-    // 36px circle at DPR2 (captured tag carried width/height 32 and s=52).
+    // t_d025: avatar attrs 28 to match the phone single-line byline box; the
+    // desktop two-tier grid keeps its 36px CSS box. s=80 stays crisp for both
+    // at DPR2 (captured tag carried width/height 32 and s=52).
     const avatar = (inner.match(/<img\b[^>]*>/i) || [''])[0]
       .replace(/([?&;]s=)52\b/, '$180')
-      .replace(/\bwidth="\d+"/, 'width="36"')
-      .replace(/\bheight="\d+"/, 'height="36"');
+      .replace(/\bwidth="\d+"/, 'width="24"')
+      .replace(/\bheight="\d+"/, 'height="24"');
     const author = (inner.match(/<a\b[^>]*>[\s\S]*?<\/a>/i) || [''])[0];
     const times = Array.from(inner.matchAll(/<time\b([^>]*)>([\s\S]*?)<\/time>/gi))
       .map((m) => ({ attrs: m[1], text: m[2] }));
@@ -69,7 +70,7 @@ function buildArticleHeader(raw: string, description: string): string {
     if (dateText) parts.push(`<time itemprop="${modified ? 'dateModified' : 'datePublished'}">${escHtml(dateText)}</time>`);
     if (readTime) parts.push('<span class="meta-sep" aria-hidden="true">&middot;</span>', `<span>${escHtml(readTime)}</span>`);
     const meta = `<div class="article-meta">`
-      + `<div class="article-meta__author">${avatar}${author}</div>`
+      + `<div class="article-meta__author">${avatar}${author}<span class="meta-sep" aria-hidden="true">&middot;</span></div>`
       + (parts.length ? `<div class="article-meta__line">${parts.join(' ')}</div>` : '')
       + `</div>`;
     html = html.replace(metaMatch[0], meta);
