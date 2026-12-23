@@ -1,0 +1,37 @@
+---
+// AR-2: compact one-row article newsletter (replaces the home-style 351px band
+// on article pages; the home band in NewsletterBand.astro is untouched).
+// Keeps the .nl-form classes so public/js/forms.js wires the submit and POSTs
+// to the gwill-tech-forms worker.
+---
+
+<section class="nl-band nl-band--article nl-compact" id="newsletter-article" aria-label="Newsletter signup">
+  <div class="nl-compact__head">
+    <span class="nl-kicker"><span class="nl-kicker-prompt">&gt;_</span>Newsletter</span>
+    <h2 class="nl-title">Get the Monday dispatch.</h2>
+  </div>
+  <form class="nl-form gwill-form gwill-form--newsletter" method="post" novalidate>
+    <div class="gwill-honey" aria-hidden="true">
+      <label for="hp_article">Leave this blank</label>
+      <input type="text" name="gwill_hp_gwill-nl-1" id="hp_article" tabindex="-1" autocomplete="off" />
+    </div>
+    <input type="hidden" name="action" value="gwill_contact_form" />
+    <input type="hidden" name="gwill_form_id" value="newsletter" />
+    <label class="screen-reader-text" for="nl-email-article">Email address for the newsletter</label>
+    <input
+      type="email"
+      name="gwill_email"
+      id="nl-email-article"
+      class="input nl-input"
+      autocomplete="email"
+      placeholder="you@email.com"
+      aria-label="Email address for the newsletter"
+      required
+    />
+    <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
+      <span class="gwill-form__submit-text">Subscribe</span>
+      <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing&#8230;</span>
+    </button>
+    <div class="gwill-form__status" role="alert" aria-live="polite"></div>
+  </form>
+</section>

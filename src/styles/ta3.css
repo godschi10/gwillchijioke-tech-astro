@@ -324,3 +324,74 @@
 .prose .wp-block-file a:first-child { display: inline-flex; align-items: center; min-height: 44px; }
 .author-box__link { min-height: 44px; }
 
+/* ── AR-2 · article end stack: share trim, related posts, compact newsletter
+   Order: share -> author -> post-nav -> related -> newsletter (compact) -> comments */
+
+/* Share trim: Copy link + WhatsApp + X + LinkedIn stay in the row; the other
+   networks live inside a native <details> "More" disclosure. */
+.share-more { flex: 0 0 auto; }
+.share-more > summary {
+  list-style: none;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 44px; padding: 8px 14px;
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700; line-height: 1.2;
+  color: var(--mid); background: transparent;
+  border: 1px solid var(--border); border-radius: var(--r-sm);
+  cursor: pointer; user-select: none; white-space: nowrap;
+  transition: border-color .15s, color .15s, background .15s, box-shadow .2s;
+}
+.share-more > summary::-webkit-details-marker { display: none; }
+.share-more > summary:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; border-color: var(--green-border); color: var(--green); }
+.share-more > summary:active { transform: scale(.97); }
+@media (hover: hover) { .share-more > summary:hover { border-color: var(--green-border); color: var(--green); box-shadow: var(--ring-green); } }
+.share-more[open] { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.share-more[open] > summary { color: var(--green); border-color: var(--green-border); }
+
+@media (max-width: 767px) {
+  .share-row { gap: 8px; padding: 16px 0; margin: 24px 0; }
+  .share-label { flex: 0 0 100%; }
+  /* Icon-only 44x44 targets keep the four named networks + More in one row
+     at 390 and 320; text stays as the accessible name (font-size: 0). */
+  .share-buttons--primary .btn,
+  .share-buttons--more .btn {
+    width: 44px; min-width: 44px; height: 44px; min-height: 44px;
+    padding: 0; gap: 0; justify-content: center;
+    font-size: 0; line-height: 0;
+  }
+  .share-buttons--primary .btn svg,
+  .share-buttons--more .btn svg { width: 18px; height: 18px; margin-right: 0; }
+  .share-more > summary { padding: 8px 12px; }
+}
+
+/* Related posts: More in <category> (existing .card markup in the theme grid) */
+.related-in-cat .related-posts__heading { margin-bottom: var(--sp-4); }
+@media (max-width: 767px) {
+  .related-posts.related-in-cat { padding: var(--sp-6) 0; margin-top: var(--sp-6); }
+}
+@media (max-width: 640px) {
+  .related-in-cat .related-posts__grid { gap: 12px; }
+}
+
+/* Compact article newsletter: one form row (input + Subscribe), <= ~170px.
+   Home band (.nl-band--home) is untouched. */
+.nl-band.nl-compact {
+  display: flex; align-items: center; gap: 16px;
+  margin: 24px 0; padding: 16px 20px;
+  border-radius: var(--r-lg);
+}
+.nl-band.nl-compact::before { display: none; }
+.nl-compact__head { flex: 0 0 auto; }
+.nl-compact .nl-kicker { margin-bottom: 4px; font-size: 10px; }
+.nl-compact .nl-title { font-size: 16px; line-height: 1.25; letter-spacing: 0; margin: 0; }
+.nl-compact .nl-form { flex: 1 1 auto; min-width: 0; flex-direction: row; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.nl-compact .nl-input { flex: 1 1 0; width: auto; min-width: 0; height: 44px; padding: 8px 12px; font-size: 16px; }
+.nl-compact .nl-submit { flex: 0 0 auto; min-height: 44px; padding: 8px 14px; }
+.nl-compact .gwill-form__status { flex: 1 1 100%; margin-top: 0; }
+@media (max-width: 767px) {
+  .nl-band.nl-compact { display: block; padding: 14px 16px; }
+  .nl-compact .nl-title { font-size: 15px; }
+  .nl-compact .nl-form { margin-top: 8px; }
+  .nl-compact .nl-input { padding: 8px 10px; }
+  .nl-compact .nl-submit { padding: 8px 10px; font-size: 12px; }
+}
+

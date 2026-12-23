@@ -1,0 +1,106 @@
+---
+// AR-2: "More in <category>" block after post-nav.
+// Filters posts() to the current post's category (from the articleClass token
+// `category-<slug>`), excludes the current post, and takes min(3, category size - 1).
+// Renders the existing compact .card markup (Card.astro) in the theme's 3-col grid
+// (which collapses to a single-column list on phones: 112px left thumb row).
+import Card from './Card.astro';
+import { posts } from '../lib/routes';
+
+interface Props {
+  post: any;
+}
+const { post } = Astro.props;
+
+const articleClass = String(post?.articleClass || '');
+const catSlug = (articleClass.match(/\bcategory-([a-z0-9-]+)\b/) || [])[1] || '';
+const currentSlug = String(post?.slug || '');
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+// Captured titles/descriptions carry numeric entities (&#039;, &#8217;) - decode
+// them before Card escapes the string, or the card renders "&#039;" literally.
+function plain(value: string): string {
+  return String(value || '')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&hellip;/g, '\u2026')
+    .replace(/&middot;/g, '\u00b7')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function text(html: string): string {
+  return plain(String(html || '').replace(/<[^>]+>/g, ' '));
+}
+function attr(tag: string, name: string): string {
+  const m = String(tag || '').match(new RegExp(`\\b${name}="([^"]*)"`, 'i'));
+  return m ? m[1] : '';
+}
+function badgeOf(html: string): { name: string; style: string } {
+  const m = String(html || '').match(/<(?:span|a)\b[^>]*class="[^"]*\bbadge\b[^"]*"[^>]*>[\s\S]*?<\/(?:span|a)>/i);
+  if (!m) return { name: '', style: '' };
+  return { name: text(m[0]), style: attr(m[0], 'style') };
+}
+// Prefer the published date (same as archive cards); fall back to the visible <time>.
+function dateOf(header: string): string {
+  const iso = (String(header || '').match(/<meta\b[^>]*itemprop="datePublished"[^>]*content="(\d{4})-(\d{2})-(\d{2})/i)
+    || String(header || '').match(/<time\b[^>]*itemprop="datePublished"[^>]*datetime="(\d{4})-(\d{2})-(\d{2})/i)
+    || String(header || '').match(/<time\b[^>]*datetime="(\d{4})-(\d{2})-(\d{2})/i));
+  if (!iso) return '';
+  const mon = MONTHS[Number(iso[2]) - 1];
+  return mon ? `${mon} ${Number(iso[3])}, ${iso[1]}` : '';
+}
+function readOf(header: string): string {
+  return (String(header || '').match(/(\d+\s*min\s*read)/i) || [])[1] || '';
+}
+function cardOf(p: any): any {
+  const header = String(p?.fragments?.header || '');
+  const cover = String(p?.fragments?.cover || '');
+  const badge = badgeOf(header);
+  const imgTag = (cover.match(/<img\b[^>]*>/i) || [''])[0];
+  const img = attr(imgTag, 'src').replace(/^%BASE%/, '').replace(/^__SITE_ORIGIN__/, '');
+  const srcset = attr(imgTag, 'srcset').replaceAll('%BASE%', '');
+  return {
+    href: String(p?.canonical || p?.url || `/${p?.slug || ''}/`),
+    catHref: catSlug ? `/category/${catSlug}/` : '',
+    title: plain(p?.title || ''),
+    excerpt: plain(p?.description || ''),
+    badge: badge.name,
+    img,
+    srcset,
+    mediaClass: img ? 'cat-tint card-media-relative has-img' : 'cat-tint',
+    style: badge.style,
+    read: readOf(header),
+    dateText: dateOf(header),
+  };
+}
+
+// Others in this category = category size - 1, so slice(0, 3) is min(3, size - 1).
+// Zero cards when the category holds only the current post; the block is not rendered.
+const cards = catSlug
+  ? posts()
+      .filter((p: any) => {
+        const cls = String(p?.articleClass || '');
+        return cls.match(/\bcategory-([a-z0-9-]+)\b/)?.[1] === catSlug && String(p?.slug || '') !== currentSlug;
+      })
+      .slice(0, 3)
+      .map(cardOf)
+  : [];
+const catName = (badgeOf(String(post?.fragments?.header || '')).name
+  || catSlug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')).trim();
+---
+
+{cards.length > 0 && (
+  <section class="related-posts related-in-cat" aria-labelledby="related-posts-title">
+    <h2 class="related-posts__heading" id="related-posts-title">
+      <span class="related-posts__prompt">&gt;_</span> More in {catName}
+    </h2>
+    <div class="related-posts__grid">
+      {cards.map((card: any, i: number) => <Card card={card} index={i} />)}
+    </div>
+  </section>
+)}

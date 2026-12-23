@@ -2,6 +2,8 @@
 // Single post. Captured fragments are sanitized, base-expanded and rendered in theme order.
 import Base from '../layouts/Base.astro';
 import CommentSection from '../components/CommentSection.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import NewsletterCompact from '../components/NewsletterCompact.astro';
 import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 import { postPaths } from '../lib/routes';
@@ -87,9 +89,39 @@ function stripDanglingFootnotes(raw: string): string {
   );
 }
 
+// AR-2: share trim - visible row is Copy link + WhatsApp + X + LinkedIn; the
+// remaining networks move into a native <details> "More" disclosure.
+const SHARE_PRIMARY = ['Copy link', 'WhatsApp', 'X', 'LinkedIn'];
+const SHARE_MORE = ['Telegram', 'Threads', 'Facebook', 'Reddit', 'Pinterest'];
+function buildShareRow(raw: string): string {
+  const html = String(raw || '');
+  const inner = (html.match(/<div class="share-buttons">([\s\S]*?)<\/div>/i) || [])[1] || '';
+  const items = Array.from(inner.matchAll(/<(button|a)\b[\s\S]*?<\/\1>/gi)).map((m) => m[0]);
+  const labelOf = (item: string) => item.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const byLabel = new Map<string, string>();
+  for (const item of items) {
+    const key = labelOf(item);
+    if (key && !byLabel.has(key)) byLabel.set(key, item);
+  }
+  const pick = (names: string[]) => names.map((n) => byLabel.get(n)).filter(Boolean).join('\n');
+  const primary = pick(SHARE_PRIMARY);
+  const more = pick(SHARE_MORE);
+  if (!primary) return html;
+  const labelText = (html.match(/<span class="share-label">([\s\S]*?)<\/span>/i) || [])[1] || '&gt;_ Share this post';
+  return `<div class="share-row">`
+    + `<span class="share-label">${labelText}</span>`
+    + `<div class="share-buttons share-buttons--primary">${primary}</div>`
+    + (more
+      ? `<details class="share-more"><summary class="share-more__toggle">More <span class="share-more__chev" aria-hidden="true">\u25be</span></summary>`
+        + `<div class="share-buttons share-buttons--more">${more}</div></details>`
+      : '')
+    + `</div>`;
+}
+
 // Every fragment carries %BASE% placeholders; substitute once here.
 const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
 const headerHtml = buildArticleHeader(fragments.header, description);
+const shareHtml = buildShareRow(fragments.share);
 const bodyHtml = stripDanglingFootnotes(fragments.body);
 const fallbackSlug = String(Astro.params.slug || post.slug || '');
 const canonicalPath = canonical
@@ -148,8 +180,6 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
           {fragments.tocMobile && <Fragment set:html={f(fragments.tocMobile)} />}
           <Fragment set:html={f(bodyHtml)} />
           <Fragment set:html={f(fragments.tags)} />
-
-          <Fragment set:html={f(fragments.nlBand)} />
         </article>
 
         <!-- sidebar is a GRID SIBLING of <article> inside .article-layout (live: 300px column) -->
@@ -159,10 +189,13 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
              Worker backend. The shell is deliberately absent rather than rendered dead. -->
       </div>
 
-      <!-- full-width surfaces, siblings of .article-layout (measured: 720 vs article 408) -->
-      <Fragment set:html={f(fragments.share)} />
+      <!-- AR-2 end stack (full-width surfaces, siblings of .article-layout):
+           share -> author -> post-nav -> related -> newsletter (compact) -> comments -->
+      <Fragment set:html={f(shareHtml)} />
       <Fragment set:html={f(fragments.authorBox)} />
       <Fragment set:html={f(fragments.postNav)} />
+      <RelatedPosts post={post} />
+      <NewsletterCompact />
 
       {wpPostId && <CommentSection postId={wpPostId} />}
     </div>

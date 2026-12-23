@@ -1,3 +1,12 @@
+## 0.9.38
+
+- AR-2 (article-page audit, designer spec): end-of-article stack rebuilt.
+- New order after the prose: share → author → post-nav → related → newsletter (compact) → comments (newsletter no longer interrupts before share).
+- Share trimmed to 4 visible (Copy link · WhatsApp · X · LinkedIn, 44px) + `More ▾` disclosure (Telegram, Threads, Facebook, Reddit, Pinterest) — 279px → 105px closed.
+- Related posts `>_ MORE IN <CATEGORY>`: up to min(3, category size − 1) compact cards (112×122 thumb, 124px rows); none when the category has only the current post.
+- Article newsletter is a compact one-row form (130px, was the 351px band), same `.nl-form`/worker wiring; home band untouched.
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390 and 320.
+
 ## 0.9.37
 
 - AR-1 (article-page audit): article header restructure + small fixes.
