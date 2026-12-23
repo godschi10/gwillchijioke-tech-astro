@@ -1,3 +1,8 @@
+## 0.9.53
+
+- HOME leg H2 — the `/tools` door: after the Latest rail (24px) a `>_ /tools` band (head `18 tools · All ›`, 44px link) with one wide tile 358×92 (`18 free in-browser tools` / "Compress images, make QR codes, format JSON, clean .htaccess — nothing uploaded.") linking to `/tools/`, reusing the hub's `.tool-card` grammar; 320 wraps cleanly (288×101).
+- No new requests, CLS 0, 0 overflow at 390/360/320. Build 106 pages, `npm run check` OK.
+
 ## 0.9.52
 
 - HOME leg H1 — the homepage's carousel is gone; a static featured hero replaces it: one `<a class="hero-feature">` card (358 wide, radius 18), 16:9 cover on top (Cloudflare Worker AI 768w = 10.5 KB; was the 74 KB circuit-board slide), kicker `>_ featured · WEB DEV`, H2 22/800, 2-line excerpt (`…a 50-line bridge worker fixes it.`), byline `UPDATED 11 Aug 2026 · 6 min read` (no avatar), `Read ›`.
