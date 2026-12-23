@@ -1,3 +1,10 @@
+## 0.9.41
+
+- Article dek fix (King screenshot): the dek inherited the post's 160-char meta description, which ended mid-word ("Scroll through: t…" on the showcase, "Full se…" on the Cloudflare post).
+- Rewrote the two surviving posts' descriptions as complete sentences: Gutenberg showcase -> "Headings, quotes, tables, code, galleries and embeds: every Gutenberg block on one showcase page, styled by the theme's own CSS."; Cloudflare -> "Cloudflare's REST endpoint isn't OpenAI-compatible. Here's a 50-line bridge worker that translates Hermes' chat completions into env.AI.run()."
+- Meta descriptions and schema description follow the same two fields (no separate edit). The two remaining ellipsis deks belong to unpublish candidates (ai-post-1, image-showcase).
+- Build 106 pages, `npm run check` OK.
+
 ## 0.9.40
 
 - AR-4 (article-page audit, builder pass): article image delivery — last article leg.

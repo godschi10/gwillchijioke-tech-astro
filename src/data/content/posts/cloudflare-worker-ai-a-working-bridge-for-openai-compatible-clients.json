@@ -3,7 +3,7 @@
   "url": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
   "title": "Cloudflare Worker AI: A Working Bridge for OpenAI-Compatible Clients",
   "canonical": "/cloudflare-worker-ai-a-working-bridge-for-openai-compatible-clients/",
-  "description": "Cloudflare&#039;s REST endpoint isn&#039;t OpenAI-compatible — here&#039;s a 50-line bridge worker that translates Hermes&#039; chat completions into env.AI.run() calls. Full se…",
+  "description": "Cloudflare's REST endpoint isn't OpenAI-compatible. Here's a 50-line bridge worker that translates Hermes' chat completions into env.AI.run().",
   "ogImage": "/wp-content/uploads/2026/08/gwill-cloudflare-worker-ai.jpg",
   "articleClass": "post-213 post type-post status-publish format-standard has-post-thumbnail hentry category-web-dev tag-ai tag-api tag-cloudflare tag-edge tag-hermes tag-llama tag-serverless tag-workers",
   "wpPostId": "213",
