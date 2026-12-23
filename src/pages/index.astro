@@ -1,8 +1,9 @@
 ---
-// Homepage — static featured hero → stat strip → latest rail → /tools door →
-// category sections → filter grid → newsletter. Hero data comes from the post record for the featured
-// slug (title, fragments.cover, byline). held.json is build-time only: it keeps the
-// withheld slugs out of the latest rail and never reaches the client bundle.
+// Homepage — static featured hero -> stat strip -> latest rail -> /tools door ->
+// category bands (44px band head + lead card + two text rows) -> newsletter.
+// Hero data comes from the post record for the featured slug (title, fragments.cover,
+// byline). held.json is build-time only: it keeps the withheld slugs out of the
+// latest rail and never reaches the client bundle.
 import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
@@ -12,6 +13,7 @@ import heldSlugs from '../data/content/held.json';
 import { posts } from '../lib/routes';
 import { siteStats } from '../lib/site-stats';
 import { parsePostByline } from '../lib/post-meta';
+import { shortDate } from '../lib/dates';
 import { cleanMetadata } from '../lib/post-schema';
 import { local } from '../lib/media';
 import { url } from '../lib/url';
@@ -84,9 +86,29 @@ const toolCount = GROUPS.reduce((n, g) => n + g.items.length, 0);
 const toolGlyph =
   '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 3 3"/><path d="M12 12V8"/></svg>';
 
-// Sections that carry the filter grid are the "across the blog" one (has filters, no viewAll).
-const catSections = sections.filter((s: any) => s.filters.length === 0);
-const gridSection = sections.find((s: any) => s.filters.length > 0);
+// HOME leg H3 — category bands use the hub's band grammar: a 44px head
+// (`>_ /web-dev`, `N posts`, `All ›`) over the lead card and two text rows.
+// Sections with fewer than 2 posts (/gutenberg, /ai) are not rendered. The
+// "Across the blog" filter grid is gone: its latest-3 duplicated the latest
+// rail and its chips duplicated the bands.
+const catsOf = (p: any) =>
+  String(p.articleClass || '')
+    .split(/\s+/)
+    .filter((t: string) => t.startsWith('category-'))
+    .map((t: string) => t.slice('category-'.length));
+const catCounts = new Map<string, number>();
+for (const p of allPosts) {
+  for (const c of new Set(catsOf(p))) catCounts.set(c, (catCounts.get(c) || 0) + 1);
+}
+const secSlug = (sec: any) => {
+  const m = String(sec.viewAll?.href || '').match(/\/category\/([^/]+)/);
+  return (m ? m[1] : String(sec.label || '').replace(/^[>\s_/]+/, '')).toLowerCase();
+};
+const readLabel = (read: any) => {
+  const s = String(read || '').trim();
+  return !s || /read$/i.test(s) ? s : `${s} read`;
+};
+const catSections = sections.filter((s: any) => s.filters.length === 0 && s.cards.length >= 2);
 ---
 
 <Base
@@ -130,7 +152,7 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
 
     <section class="home-latest" aria-label="Latest posts">
       <div class="home-latest__head">
-        <p class="home-latest__label"><span class="home-latest__prompt">&gt;_</span> latest</p>
+        <h2 class="home-latest__label"><span class="home-latest__prompt">&gt;_</span> latest</h2>
         <a class="home-latest__all" href={local('/all-posts/')}>All posts ›</a>
       </div>
       <div class="home-latest__rows">
@@ -146,7 +168,7 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
 
     <section class="home-tools" aria-label="Free tools">
       <div class="home-tools__head">
-        <p class="home-tools__label"><span class="home-tools__prompt">&gt;_</span> /tools</p>
+        <h2 class="home-tools__label"><span class="home-tools__prompt">&gt;_</span> /tools</h2>
         <p class="home-tools__meta">
           <span class="home-tools__count">{toolCount} tools ·</span>
           <a class="home-tools__all" href={local('/tools/')} aria-label="All tools">All ›</a>
@@ -164,69 +186,45 @@ const gridSection = sections.find((s: any) => s.filters.length > 0);
   </div>
 
   {
-    catSections.map((sec: any) => (
-      <>
-        <section class="section-sm">
+    catSections.map((sec: any) => {
+      const slug = secSlug(sec);
+      const count = catCounts.get(slug) || sec.cards.length;
+      const rows = sec.cards.slice(1, 3).map((c: any) => ({
+        href: local(c.href),
+        title: c.title,
+        date: shortDate(c.dateISO || c.dateText),
+        read: readLabel(c.read),
+      }));
+      return (
+        <section class="section-sm home-sec">
           <div class="wrap">
-            <div class="flex justify-between items-center reveal sec-head" style={sec.style}>
-              <p class="label" style={sec.style}>{sec.label}</p>
-              {sec.viewAll && (
-                <a href={local(sec.viewAll.href)} class="sec-head-link" style={sec.style}>
-                  {sec.viewAll.label}
-                </a>
-              )}
+            <div class="home-sec__head">
+              <h2 class="home-sec__label"><span class="home-sec__prompt">&gt;_</span> /{slug}</h2>
+              <p class="home-sec__meta">
+                <span class="home-sec__count">{count} posts</span>
+                {sec.viewAll && (
+                  <a class="home-sec__all" href={local(sec.viewAll.href)} aria-label={`All ${slug} posts`}>All ›</a>
+                )}
+              </p>
             </div>
 
             {sec.cards[0] && <Card card={sec.cards[0]} index={0} />}
 
-            {sec.cards.length > 1 && (
-              <div class="grid-2 sec-grid-bottom">
-                {sec.cards.slice(1).map((c: any, i: number) => <Card card={c} index={i + 1} />)}
-              </div>
-            )}
-          </div>
-        </section>
-      </>
-    ))
-  }
-
-  {
-    gridSection && (
-      <section class="section-sm">
-        <div class="wrap">
-          <div class="flex justify-between items-center reveal sec-head">
-            <p class="label">{gridSection.label}</p>
-            <div
-              class="flex filter-pills"
-              data-target="#home-grid"
-              data-cta="#home-cta"
-              data-context="home"
-              data-per-page="9"
-            >
-              {gridSection.filters.map((f: any) => (
-                <button
-                  type="button"
-                  class={`pill${f.cat ? ' pill-cat' : ''}${f.active ? ' on' : ''}`}
-                  data-filter={f.value}
-                  style={f.style || undefined}
-                  aria-pressed={f.active ? 'true' : 'false'}
-                >
-                  {f.label}
-                </button>
+            <div class="home-sec__rows">
+              {rows.map((r: any) => (
+                <a class="home-sec__row" href={r.href}>
+                  <span class="home-sec__rowmain">
+                    <span class="home-sec__rowtitle">{r.title}</span>
+                    <span class="home-sec__rowmeta">{r.date}{r.read ? ` · ${r.read}` : ''}</span>
+                  </span>
+                  <span class="home-sec__chev" aria-hidden="true">›</span>
+                </a>
               ))}
             </div>
           </div>
-
-          <div class="grid-3 filter-grid" id="home-grid">
-            {gridSection.cards.map((c: any, i: number) => <Card card={c} index={i} />)}
-          </div>
-
-          <div class="flex justify-center filter-cta" id="home-cta" style="margin-top:var(--sp-10)">
-            <a href={local('/all-posts/')} class="btn btn-ghost">View all posts &rarr;</a>
-          </div>
-        </div>
-      </section>
-    )
+        </section>
+      );
+    })
   }
 
   <section class="section-sm">

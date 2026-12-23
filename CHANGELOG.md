@@ -1,3 +1,10 @@
+## 0.9.54
+
+- HOME leg H3 — section grammar matches the hub: band heads are H2 `>_ /web-dev` (lowercase) + category count (`16 posts` / `11 posts` / `10 posts`) + `All ›` at 44px; each band = lead card + two text-only rows (358×81, no thumbnails, no excerpts, title + meta), replacing the 2-up card grid.
+- Bands with fewer than 2 posts are not rendered (`/gutenberg`, `/ai` gone); the "Across the blog" filter section is removed; `>_ latest` and `>_ /tools` labels are proper H2s — outline H1 → featured H2 → latest H2 → tools H2 → category H2s → newsletter, no skips.
+- Page: docH 8,089 → 4,884; requests 19 → 13; `circuit-board` 0 in HTML and 0 requests on full scroll.
+- Build 106 pages, `npm run check` OK; CLS 0, 0 overflow at 390/360/320.
+
 ## 0.9.53
 
 - HOME leg H2 — the `/tools` door: after the Latest rail (24px) a `>_ /tools` band (head `18 tools · All ›`, 44px link) with one wide tile 358×92 (`18 free in-browser tools` / "Compress images, make QR codes, format JSON, clean .htaccess — nothing uploaded.") linking to `/tools/`, reusing the hub's `.tool-card` grammar; 320 wraps cleanly (288×101).
