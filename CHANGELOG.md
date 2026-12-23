@@ -1,3 +1,9 @@
+## 0.9.51
+
+- TOOLS leg D — related graph + missing FAQs: `GROUPS` moved to `src/data/tools-groups.ts` (shared by the hub and the tool pages); related blocks now generated from same-category peers (exclude self, first 3 in GROUPS order) — all 18 tools show `>_ /related — 3 tools` with 3 same-category tiles, 0 self-links (replaces the arbitrary captured pairs; the 7 tools that had no block get one appended).
+- 2-item FAQ added for the 7 tools that had none (debug-log-analyzer, htaccess-generator, nginx-config-generator, cron-expression-generator, bulk-htaccess-redirect, sqlite-mysql-converter, docker-compose-validator); the other 11 keep theirs. Summaries 48px, green +.
+- Hub unchanged (18 rows, 4/9/5 media-first). Build 106 pages, `npm run check` OK; 0 overflow.
+
 ## 0.9.50
 
 - TOOLS leg C — the upgrade completed across all 18 tools: console shell (badge row `IN-BROWSER` · `NO UPLOAD` · `OFFLINE AFTER 1ST VISIT`, `.console` card, 40px `>_ <slug> · local` bar) on every tool page; old bottom trust footer removed everywhere.

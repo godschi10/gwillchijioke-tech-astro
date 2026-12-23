@@ -8,13 +8,9 @@
 // stats strip inserted under the hero intro.
 import CapturedPage from '../../components/CapturedPage.astro';
 import data from '../../data/content/pages/tools.json';
+import { GROUPS, type ToolGroup, type ToolItem } from '../../data/tools-groups';
 import { tools } from '../../lib/routes';
 import { url } from '../../lib/url';
-
-type Variant = 'flagship' | 'media' | 'apk' | 'icon';
-type Item = { slug: string; name: string; icon: string; variant?: Variant; job?: string; meta?: string };
-type GroupKey = 'media' | 'wordpress' | 'code';
-type Group = { key: GroupKey; label: string; items: Item[] };
 
 // 18 inline SVG icons (24x24 viewBox, 1.5 stroke, round caps, currentColor).
 const ICONS: Record<string, string> = {
@@ -38,53 +34,6 @@ const ICONS: Record<string, string> = {
   commit: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/>',
 };
 
-// Media is the first band (King's ask). Copy for the descriptions lives in
-// each tool's JSON (data-search); the visible job lines are per-tile here.
-const GROUPS: Group[] = [
-  {
-    key: 'media',
-    label: 'Media',
-    items: [
-      {
-        slug: 'image-compressor',
-        name: 'Image Compressor & WebP Converter',
-        icon: 'image',
-        variant: 'flagship',
-        job: 'Compress, resize and convert images to WebP, JPEG or PNG — in batches.',
-        meta: 'webp · jpg · png · batch',
-      },
-      { slug: 'qr-generator', name: 'QR Code Generator', icon: 'qr', variant: 'media', job: 'QR codes for links, WiFi, text, email or SMS.' },
-      { slug: 'password-generator', name: 'Password Generator', icon: 'key', variant: 'media', job: 'Random passwords + honest strength meter.' },
-      { slug: 'apk-size-analyzer', name: 'APK Size Analyzer', icon: 'apk', variant: 'apk', job: 'Drop an .apk — see dex, native libs, res and assets by size.' },
-    ],
-  },
-  {
-    key: 'wordpress',
-    label: 'WordPress',
-    items: [
-      { slug: 'debug-log-analyzer', name: 'Debug Log Analyzer', icon: 'debug' },
-      { slug: 'htaccess-generator', name: '.htaccess Generator', icon: 'shield' },
-      { slug: 'wp-config-generator', name: 'wp-config.php Generator', icon: 'file' },
-      { slug: 'nginx-config-generator', name: 'Nginx Config Generator', icon: 'server' },
-      { slug: 'schema-generator', name: 'Schema / JSON-LD Generator', icon: 'code' },
-      { slug: 'cron-expression-generator', name: 'Cron Expression Generator', icon: 'clock' },
-      { slug: 'bulk-htaccess-redirect', name: 'Bulk .htaccess Redirect Generator', icon: 'redirect' },
-      { slug: 'config-explainer', name: '.htaccess / Nginx Config Explainer', icon: 'chat' },
-      { slug: 'htaccess-nginx-converter', name: '.htaccess → Nginx Converter', icon: 'swap' },
-    ],
-  },
-  {
-    key: 'code',
-    label: 'Code & data',
-    items: [
-      { slug: 'json-formatter', name: 'JSON Formatter', icon: 'braces' },
-      { slug: 'sqlite-mysql-converter', name: 'SQLite ⇄ MySQL Converter', icon: 'db' },
-      { slug: 'serialize-unserialize', name: 'PHP Serialize / Unserialize', icon: 'tree' },
-      { slug: 'docker-compose-validator', name: 'Docker Compose Validator', icon: 'compose' },
-      { slug: 'conventional-commits', name: 'Conventional Commits Helper', icon: 'commit' },
-    ],
-  },
-];
 
 const bySlug = new Map((tools() as any[]).map((t) => [String(t.slug), t]));
 const esc = (s: unknown) =>
@@ -98,9 +47,9 @@ const svg = (key: string, size: number) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[key] || ''}</svg>`;
 
 const total = GROUPS.reduce((n, g) => n + g.items.length, 0);
-const mediaCount = (GROUPS.find((g) => g.key === 'media') as Group).items.length;
+const mediaCount = (GROUPS.find((g) => g.key === 'media') as ToolGroup).items.length;
 
-const card = (g: Group, it: Item) => {
+const card = (g: ToolGroup, it: ToolItem) => {
   const t: any = bySlug.get(it.slug);
   const desc = t ? String(t.description || '').replace(/&#038;/g, '&amp;') : '';
   const href = url(`/tools/${it.slug}/`);

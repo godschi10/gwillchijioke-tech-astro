@@ -1,6 +1,7 @@
 ---
 // Captured tool page. The tool brings its own CSS and JS.
 import Base from '../../layouts/Base.astro';
+import { GROUPS } from '../../data/tools-groups';
 import { BASE_NS, url } from '../../lib/url';
 import { toolPaths } from '../../lib/routes';
 import { sanitizeHtml } from '../../lib/sanitize';
@@ -95,6 +96,89 @@ const SLUG_ICON: Record<string, string> = {
   'docker-compose-validator': 'compose',
   'conventional-commits': 'commit',
 };
+/* leg D — the related graph is derived from the shared GROUPS catalogue
+   (src/data/tools-groups.ts): peers are the first 3 other tools in the same
+   group, in GROUPS order. The page's group key is also its `data-cat`. */
+const GROUP_OF = new Map(GROUPS.flatMap((g) => g.items.map((it) => [it.slug, g] as const)));
+const escHtml = (v: string) =>
+  String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function relatedBand(slug: string, labelId = ''): string {
+  const g = GROUP_OF.get(slug);
+  if (!g) return '';
+  const peers = g.items.filter((it) => it.slug !== slug).slice(0, 3);
+  if (!peers.length) return '';
+  const cards = peers
+    .map((it) => {
+      const href = `%BASE%/tools/${it.slug}/`;
+      return (
+        `<a class="tool-card tool-card--icon" href="${href}" data-cat="${g.key}" data-search="${escAttr(it.name)}">` +
+        `<span class="tool-card__top"><span class="tool-card__icon">${iconSvg(it.slug, 20)}</span><span class="tool-card__chev" aria-hidden="true">›</span></span>` +
+        `<span class="tool-card__title">${escHtml(it.name)}</span>` +
+        `</a>`
+      );
+    })
+    .join('\n');
+  const id = labelId || `${slug}-related-h`;
+  return (
+    `<section class="tool-band tool-band--related" aria-labelledby="${id}" data-cat="${g.key}">\n` +
+    `<h2 id="${id}" class="tool-band__head"><span class="tool-band__label"><span class="tool-band__prompt">&gt;_</span> /related</span> <span class="tool-band__count">— ${peers.length} tool${peers.length === 1 ? '' : 's'}</span></h2>\n` +
+    `<div class="tool-band__grid">\n${cards}\n</div>\n</section>`
+  );
+}
+
+/* leg D — FAQ copy (verbatim from @researcher) for the 7 tools that shipped
+   without a visible FAQ. Same .tool-faq markup the other 11 get after
+   rewriteFaq, so the shared CSS (48px summary, green +) applies unchanged. */
+const FAQ_COPY: Record<string, { q: string; a: string }[]> = {
+  'debug-log-analyzer': [
+    { q: 'Is my debug.log uploaded?', a: 'No — the file is read in your browser; nothing is sent to a server.' },
+    { q: 'What does it show?', a: 'Repeated errors grouped by message, an error-level breakdown, stack traces, and plain-language "what this means" hints.' },
+  ],
+  'htaccess-generator': [
+    { q: 'What can the generated .htaccess include?', a: 'The blocks you tick — security hardening, hotlink protection, redirects, caching, login protection, and SQLite-WP rules.' },
+    { q: 'Is my config sent anywhere?', a: 'No — the file is assembled in your browser; nothing is uploaded.' },
+  ],
+  'nginx-config-generator': [
+    { q: 'What does the server block include?', a: 'TLS, the PHP-FPM socket, static caching, security headers, permalink rules, and a Free-tier VPS preset tuned for modest RAM.' },
+    { q: 'Is my config uploaded?', a: "No — it's generated in your browser." },
+  ],
+  'cron-expression-generator': [
+    { q: 'What else does it show besides the expression?', a: 'What the expression means in plain English, the next run times, and the WordPress WP-Cron + host-cron mapping.' },
+    { q: 'Is anything sent to a server?', a: 'No — it all runs in your browser.' },
+  ],
+  'bulk-htaccess-redirect': [
+    { q: 'What input does it take?', a: 'Old → new URL pairs, pasted as CSV or into the table; every row is validated in a table before generation.' },
+    { q: 'What comes out?', a: 'A ready-to-paste 301 redirect block for .htaccess, with special-character escaping and the redirect method/status you pick.' },
+  ],
+  'sqlite-mysql-converter': [
+    { q: 'Does it convert both ways?', a: 'Yes — SQLite DDL/DML to MySQL, and MySQL back to SQLite.' },
+    { q: 'What dialect differences does it handle?', a: 'AUTOINCREMENT ↔ AUTO_INCREMENT, type affinity, quoting, the WordPress-SQLite leading-comma style, COLLATE/STRICT, and INSERT OR → INSERT IGNORE.' },
+  ],
+  'docker-compose-validator': [
+    { q: 'What does it check?', a: 'A Compose-aware lint — indentation, obsolete version, volume mounts, service ordering, healthchecks, and the WordPress/Nginx/Redis gotchas.' },
+    { q: 'Do I need Docker installed?', a: 'No — paste the docker-compose.yml and it runs in your browser; nothing is uploaded.' },
+  ],
+};
+function faqHtml(slug: string): string {
+  const items = FAQ_COPY[slug];
+  if (!items) return '';
+  const id = `${slug}-faq-h`;
+  const rows = items
+    .map((it) => `<details class="tool-faq__item">\n<summary>${escHtml(it.q)}</summary>\n<p>${escHtml(it.a)}</p>\n</details>`)
+    .join('\n');
+  return `<section class="tool-faq" aria-labelledby="${id}">\n<h2 id="${id}" class="tool-faq__head">&gt;_ FAQ</h2>\n${rows}\n</section>`;
+}
+// Tag the page root with its GROUP key so the related graph is checkable
+// against the page itself (same data-cat the hub cards carry).
+function tagPageCategory(src: string, slug: string): string {
+  const g = GROUP_OF.get(slug);
+  if (!g) return src;
+  return src.replace(/<article\b[^>]*\bclass="[^"]*\bpage-tools-tool\b[^"]*"[^>]*>/i, (m) =>
+    /\bdata-cat=/.test(m) ? m : m.replace(/^<article\b/i, `<article data-cat="${g.key}"`),
+  );
+}
+
 const iconSvg = (slug: string, size = 20) =>
   `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${TOOL_ICONS[SLUG_ICON[slug] || 'file'] || ''}</svg>`;
 const escAttr = (v: string) =>
@@ -227,39 +311,14 @@ function setClass(attrs: string, cls: string): string {
     : `${attrs} class="${cls}"`;
 }
 
-/* Related tools → hub compact tiles (same .tool-band / .tool-card classes). */
-function rewriteRelated(src: string): string {
+/* Related tools → hub compact tiles (same .tool-band / .tool-card classes).
+   leg D: peers come from the shared GROUPS module, not the captured list. */
+function rewriteRelated(src: string, slug: string): string {
   const s = findSection(src, /(?:^|\s)[a-z0-9]+-related(?:\s|$)/);
   if (!s) return src;
-  const inner = src.slice(s.openEnd, s.closeStart);
-  const cards: string[] = [];
-  const anchorRe = /<a\b[^>]*>[\s\S]*?<\/a>/gi;
-  let m: RegExpExecArray | null;
-  while ((m = anchorRe.exec(inner))) {
-    const block = m[0];
-    const openTag = /<a\b[^>]*>/i.exec(block)?.[0] || '';
-    const href = /\bhref="([^"]*)"/i.exec(openTag)?.[1] || '';
-    const name = /<span\b[^>]*class="[^"]*\b[a-z0-9]+-rel-name\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(block)?.[1]?.trim() || '';
-    const desc = /<span\b[^>]*class="[^"]*\b[a-z0-9]+-rel-desc\b[^"]*"[^>]*>([\s\S]*?)<\/span>/i.exec(block)?.[1]?.trim() || '';
-    if (!href || !name) continue;
-    const local = href.replace(/^%BASE%/, '');
-    const tslug = /\/tools\/([^/?#"]+)/.exec(local)?.[1] || '';
-    const search = escAttr(`${name.replace(/<[^>]*>/g, '')} ${desc.replace(/<[^>]*>/g, '')}`);
-    cards.push(
-      `<a class="tool-card tool-card--icon" href="${href}" data-search="${search}">` +
-        `<span class="tool-card__top"><span class="tool-card__icon">${iconSvg(tslug, 20)}</span><span class="tool-card__chev" aria-hidden="true">›</span></span>` +
-        `<span class="tool-card__title">${name}</span>` +
-        `</a>`,
-    );
-  }
-  if (!cards.length) return src;
   const labelId = /\baria-labelledby="([^"]+)"/i.exec(s.openRaw)?.[1] || '';
-  const idAttr = labelId ? ` id="${labelId}"` : '';
-  const aria = labelId ? ` aria-labelledby="${labelId}"` : '';
-  const band =
-    `<section class="tool-band tool-band--related"${aria}>\n` +
-    `<h2${idAttr} class="tool-band__head"><span class="tool-band__label"><span class="tool-band__prompt">&gt;_</span> /related</span> <span class="tool-band__count">\u2014 ${cards.length} tool${cards.length === 1 ? '' : 's'}</span></h2>\n` +
-    `<div class="tool-band__grid">\n${cards.join('\n')}\n</div>\n</section>`;
+  const band = relatedBand(slug, labelId);
+  if (!band) return src;
   return src.slice(0, s.start) + band + src.slice(s.end);
 }
 
@@ -298,8 +357,17 @@ function consoleBody(src: string, slug: string): string {
     html = html.replace('<input type="file" id="apk-file"', '<label class="apk-cta" for="apk-file">Choose APK</label><input type="file" id="apk-file"');
   }
   html = dropTrustFooter(html);
-  html = rewriteRelated(html);
+  const hadRelated = !!findSection(html, /(?:^|\s)[a-z0-9]+-related(?:\s|$)/);
+  html = rewriteRelated(html, slug);
   html = rewriteFaq(html);
+  // leg D — the 7 tools that shipped with no related block / no FAQ get the
+  // generated band + the 2-item FAQ appended at the end of the body.
+  if (!hadRelated) {
+    const band = relatedBand(slug);
+    const faq = faqHtml(slug);
+    html = html.replace(/\s*$/, '') + '\n' + band + (faq ? '\n' + faq : '') + '\n';
+  }
+  html = tagPageCategory(html, slug);
   html = addBadges(html);
   html = wrapConsole(html, rootId, slug);
   return html;
