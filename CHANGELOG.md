@@ -1,3 +1,12 @@
+## 0.9.39
+
+- AR-3 (article-page audit): sticky "current section" strip + TOC bottom sheet; short-date formatter; related badges hidden.
+- Sticky strip: 44px bar at `top: 57px`, appears only once the top TOC clears the header and hides again when the author box enters view; `>_ On this page · <current H2> ▾` button (aria-expanded), current section from an IntersectionObserver on `.prose h2[id]`, hash jumps sync immediately; hidden state is `visibility:hidden; pointer-events:none`.
+- TOC sheet: bottom sheet (60vh, 506px at 844), 15 links (14 H2 + 1 H3), H3 indented 14px at 13.5px, active row green; close `✕` 44×44 (`aria-label="Close table of contents"`), Esc and backdrop close — all return focus to the strip button; link jump lands at y136 and closes.
+- Top-TOC h3 indent 14px; `premium.js` guard so its scrollspy doesn't double-run.
+- Related cards: category badge hidden inside the related block (cards 124 → 92px); short dates (`5 May 2025`) via `src/lib/dates.ts` applied to home, related and archive cards; fixed 15 home.json cards whose `author`/`read` were swapped (`3 min · · 21 Jul 2026`).
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors at 390/320.
+
 ## 0.9.38
 
 - AR-2 (article-page audit, designer spec): end-of-article stack rebuilt.

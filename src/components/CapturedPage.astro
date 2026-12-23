@@ -7,6 +7,7 @@ import { pageJson, parseCrumbs } from '../lib/breadcrumbs';
 import { sanitizeHtml } from '../lib/sanitize';
 import { paginationInfo, pageNumberedDescription } from '../lib/routes';
 import { applySiteStats } from '../lib/site-stats';
+import { shortCapturedDates } from '../lib/dates';
 
 interface Props {
   data: any;
@@ -38,7 +39,7 @@ const kind = path.startsWith('/author/')
     : 'WebPage';
 const schema = pageJson(kind, cleanName, path, Astro.site, String(data.description || ''));
 const noindex = Astro.props.noindex ?? Boolean(data.noindex);
-const f = (html: string) => sanitizeHtml(applySiteStats((html || '').replaceAll('%BASE%', BASE_NS)));
+const f = (html: string) => sanitizeHtml(shortCapturedDates(applySiteStats((html || '').replaceAll('%BASE%', BASE_NS))));
 ---
 
 <Base title={data.title} description={description} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} prev={pg?.prev} next={pg?.next} ldJson={schema ? [jsonLd(schema)] : []}>

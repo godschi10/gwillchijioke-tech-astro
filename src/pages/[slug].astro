@@ -123,6 +123,18 @@ const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_
 const headerHtml = buildArticleHeader(fragments.header, description);
 const shareHtml = buildShareRow(fragments.share);
 const bodyHtml = stripDanglingFootnotes(fragments.body);
+const safeBody = f(bodyHtml);
+
+// AR-3: sticky current-section strip + bottom TOC sheet. The sheet list comes
+// from the sanitized body's h2[id]/h3[id] at build time (no runtime scraping).
+const tocEntries = Array.from(
+  safeBody.matchAll(/<h([23])\b([^>]*)>([\s\S]*?)<\/h\1>/gi),
+).map((m) => {
+  const id = (m[2].match(/\bid="([^"]+)"/i) || [])[1] || '';
+  const text = m[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  return id && text ? { level: m[1], id, text } : null;
+}).filter(Boolean) as { level: string; id: string; text: string }[];
+const hasTocStrip = tocEntries.some((e) => e.level === '2');
 const fallbackSlug = String(Astro.params.slug || post.slug || '');
 const canonicalPath = canonical
   ? new URL(canonical, 'https://placeholder.invalid').pathname
@@ -178,7 +190,7 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
           <Fragment set:html={f(fragments.cover)} />
           <Fragment set:html={f(fragments.caption)} />
           {fragments.tocMobile && <Fragment set:html={f(fragments.tocMobile)} />}
-          <Fragment set:html={f(bodyHtml)} />
+          <Fragment set:html={safeBody} />
           <Fragment set:html={f(fragments.tags)} />
         </article>
 
@@ -201,9 +213,40 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
     </div>
   </section>
 
+  {hasTocStrip && (
+    <Fragment>
+      <div class="toc-strip" id="toc-strip">
+        <button class="toc-strip__btn" id="toc-strip-btn" type="button" aria-expanded="false" aria-controls="toc-sheet">
+          <span class="toc-strip__prompt">&gt;_ On this page</span>
+          <span class="toc-strip__title" id="toc-strip-label"></span>
+          <span class="toc-strip__chev" aria-hidden="true">&#9662;</span>
+        </button>
+      </div>
+      <div class="toc-sheet" id="toc-sheet" hidden>
+        <div class="toc-sheet__backdrop" data-toc-sheet-close></div>
+        <div class="toc-sheet__panel" role="dialog" aria-modal="true" aria-label="On this page" tabindex="-1">
+          <div class="toc-sheet__head">
+            <span>&gt;_ On this page</span>
+            <button class="toc-sheet__close" type="button" aria-label="Close table of contents" data-toc-sheet-close>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+            </button>
+          </div>
+          <ul class="toc-list">
+            {tocEntries.map((e) => (
+              <li class={e.level === '3' ? 'toc-h3' : undefined}>
+                <a href={`#${e.id}`} set:html={e.text}></a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </Fragment>
+  )}
+
   <script defer src={url('/js/code-copy.js')}></script>
   <script defer src={url('/js/lightbox.js')}></script>
   <script defer src={url('/js/reading-progress.js')}></script>
   <script defer src={url('/js/embed-facades.js')}></script>
   <script defer src={url('/js/share.js')}></script>
+  {hasTocStrip && <script defer src={url('/js/article-toc-strip.js')}></script>}
 </Base>

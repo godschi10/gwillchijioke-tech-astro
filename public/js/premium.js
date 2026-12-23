@@ -66,7 +66,7 @@ Table of Contents
 
 	// ── 3. TOC active-section tracker ──────────────────────────────────
 	var tocLinks = document.querySelectorAll( '.toc-list a' );
-	if ( tocLinks.length && 'IntersectionObserver' in window ) {
+	if ( ! document.getElementById( 'toc-strip' ) && tocLinks.length && 'IntersectionObserver' in window ) {
 		// Map each TOC link to its target heading by href (#id).
 		var map = [];
 		tocLinks.forEach( function ( link ) {

@@ -52,7 +52,7 @@ function dateOf(header: string): string {
     || String(header || '').match(/<time\b[^>]*datetime="(\d{4})-(\d{2})-(\d{2})/i));
   if (!iso) return '';
   const mon = MONTHS[Number(iso[2]) - 1];
-  return mon ? `${mon} ${Number(iso[3])}, ${iso[1]}` : '';
+  return mon ? `${Number(iso[3])} ${mon.slice(0, 3)} ${iso[1]}` : '';
 }
 function readOf(header: string): string {
   return (String(header || '').match(/(\d+\s*min\s*read)/i) || [])[1] || '';
