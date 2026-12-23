@@ -1,3 +1,12 @@
+## 0.9.45
+
+- Post meta rebuilt as the old three-group spread row the King asked for: `[avatar 22] G-will Chijioke · UPDATED 11 Aug 2026 · 6 min read` — `.article-meta` is `display:flex; justify-content:space-between; nowrap; column-gap 6px`, three inline-flex groups (author / date / read) pinned left-centre-right.
+- 390: one row 24px — author 16–143, date 153.7–298.4, read 309.1–374 (10.7px air each side). 360 (the King's 720@2x phone): one row 34px, avatar left of the two-line name (author 16–135.2 h31; `flex-wrap:nowrap` on the author group only), date 141.2–277, read 283–344. 320: one row 34px, no overflow.
+- Type: avatar 22×22 (ring + fill kept, attrs 22, s=80), name 12/700, `UPDATED` 10.5/700 uppercase green, date + read 12/400 dim, dots as aria-hidden spans; plain-date posts `21 Jul 2026 · 3 min read` with `<time itemprop="datePublished">`.
+- Guard: "Updated" prints only when dateModified exists and differs (day-compared) from datePublished — today's 11 updated / 30 plain split unchanged, recapture-safe.
+- Removed the v0.9.44 compact-line gap hacks; desktop gets the same spread row.
+- Build 106 pages, `npm run check` OK; 0 overflow at 390/360/320/1280.
+
 ## 0.9.44
 
 - King (screenshots): post meta back on one straight line; footer top padding.
