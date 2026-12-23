@@ -1,3 +1,10 @@
+## 0.9.49
+
+- TOOLS leg B — "the Console" shell on the 4 media tools (`image-compressor`, `qr-generator`, `password-generator`, `apk-size-analyzer`): 3-badge row under the description (`IN-BROWSER` · `NO UPLOAD` · `OFFLINE AFTER 1ST VISIT`, 24px, mono 10.5/700 green), console card (radius 16, `#0f1013`) with 40px title bar `>_ <slug>` + green dot + `local`, body 14px, restyled drop zone (solid border, 60px icon box), full-width 48px solid-green `Choose images` CTA, old bottom trust line removed.
+- Console wrapper + badges applied via `[slug].astro` build transform with the slug→prefix map; per-tool JS/CSS untouched. Non-media tools unchanged (leg C).
+- Badge copy shortened to `OFFLINE AFTER 1ST VISIT` so the row holds one line at 360 on every font (measured 16→337 of 344); still wraps to two clean rows at 320.
+- Build 106 pages, `npm run check` OK; 0 overflow, 0 console errors; image-compressor smoke test: file → panel/results → 0 errors.
+
 ## 0.9.48
 
 - TOOLS leg A — `/tools/` hub rebuilt as the media-first Arsenal: hero strip `>_ 18 tools · 4 media · 0 uploads · free`, search (48px, aria-label "Search tools") in flow, chips row (44px, `All 18 · Media 4 · WordPress 9 · Code & data 5`) as the only sticky row (top 57, 61px band), bands in order `>_ /media` → `>_ /wordpress` → `>_ /code & data` → "Why these tools?".

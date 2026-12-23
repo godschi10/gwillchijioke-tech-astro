@@ -18,6 +18,135 @@ const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_
 const bodyNoKicker = String(data.body || '')
   .replace(/<p class="label label-green">[^<]*&gt;_ tools --[^<]*<\/p>/i, '')
   .replace(/<p class="label label-green">[^<]*>_ tools --[^<]*<\/p>/i, '');
+
+/* ── TOOLS leg B — "the Console" shell on the 4 media tools ───────────────
+   The captured widget stays untouched (ids, classes and per-tool JS are not
+   renamed). A build transform adds the shell on top of the body string:
+   - badge row under the description (one statement, one place) and the old
+     bottom trust line removed from the widget;
+   - the widget body — the root's first element child — wrapped in
+     <div class="console"> with the 40px title bar; the related / FAQ blocks
+     that follow it inside the tool root stay outside the card.
+   The slug → root-selector map covers all 18 captured tools (prefixes imc-,
+   qr-, pwg-, apk-, gt-, wlda-, htapp-, h2n-, wpc-, ngx-, crn-, brd-, sch-,
+   ser-, sqm-, dc-, ccx-, cfx-); leg B enables the shell for the four media
+   tools only. CSS lives in src/styles/ta3.css, scoped under .console. */
+const CONSOLE_ROOT: Record<string, string> = {
+  'image-compressor': 'imc-app',
+  'qr-generator': 'qr-app',
+  'password-generator': 'pwg-app',
+  'apk-size-analyzer': 'apk',
+  'json-formatter': 'gt-tool',
+  'debug-log-analyzer': 'wlda-app',
+  'htaccess-generator': 'htapp',
+  'htaccess-nginx-converter': 'h2n',
+  'wp-config-generator': 'wpc-app',
+  'nginx-config-generator': 'ngxapp',
+  'cron-expression-generator': 'crn',
+  'bulk-htaccess-redirect': 'brd',
+  'schema-generator': 'sch-app',
+  'serialize-unserialize': 'ser',
+  'sqlite-mysql-converter': 'sqm',
+  'docker-compose-validator': 'cmp',
+  'conventional-commits': 'ccx',
+  'config-explainer': 'cfx',
+};
+const CONSOLE_SLUGS = new Set(['image-compressor', 'qr-generator', 'password-generator', 'apk-size-analyzer']);
+const BADGES =
+  '<div class="tool-badges">' +
+  '<span class="tool-badge">IN-BROWSER</span>' +
+  '<span class="tool-badge">NO UPLOAD</span>' +
+  '<span class="tool-badge">OFFLINE AFTER 1ST VISIT</span>' +
+  '</div>';
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
+type TagTok = { start: number; end: number; close: boolean; name: string; selfClose: boolean; raw: string };
+function* htmlTags(src: string, from = 0): Generator<TagTok> {
+  const re = /<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>/g;
+  re.lastIndex = from;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(src))) {
+    if (m[0].startsWith('<!--')) continue;
+    yield { start: m.index, end: re.lastIndex, close: Boolean(m[1]), name: m[2].toLowerCase(), selfClose: /\/\s*>$/.test(m[0]), raw: m[0] };
+  }
+}
+// Remove the first element carrying a class (balanced nesting).
+function dropByClass(src: string, className: string): string {
+  const cls = new RegExp(`\\bclass="[^"]*\\b${className}\\b[^"]*"`);
+  let open: TagTok | null = null;
+  for (const t of htmlTags(src)) {
+    if (!t.close && cls.test(t.raw)) { open = t; break; }
+  }
+  if (!open) return src;
+  if (open.selfClose || VOID_TAGS.has(open.name)) return src.slice(0, open.start) + src.slice(open.end);
+  let depth = 1;
+  for (const t of htmlTags(src, open.end)) {
+    if (t.name !== open.name) continue;
+    if (t.close) { depth--; if (depth === 0) return src.slice(0, open.start) + src.slice(t.end); }
+    else if (!t.selfClose) depth++;
+  }
+  return src;
+}
+// Insert the badge row right after the hero description paragraph.
+function addBadges(src: string): string {
+  const hero = src.indexOf('class="about-hero"');
+  if (hero < 0) return src;
+  const m = /<p\b[^>]*style="font-size:17px[^"]*"[^>]*>[\s\S]*?<\/p>/.exec(src.slice(hero));
+  if (!m) return src;
+  const at = hero + m.index + m[0].length;
+  return src.slice(0, at) + BADGES + src.slice(at);
+}
+// Wrap the widget body (root's first element child) in the console card.
+function wrapConsole(src: string, rootId: string, slug: string): string {
+  const rootRe = new RegExp(`^<div\\b[^>]*\\bid="${rootId}"`, 'i');
+  let root: TagTok | null = null;
+  for (const t of htmlTags(src)) {
+    if (!t.close && t.name === 'div' && rootRe.test(t.raw)) { root = t; break; }
+  }
+  if (!root) return src;
+  let depth = 0;
+  let bodyEnd = -1;
+  for (const t of htmlTags(src, root.end)) {
+    if (t.close) {
+      if (depth === 0) break;
+      depth--;
+      if (depth === 0) { bodyEnd = t.end; break; }
+    } else if (!t.selfClose && !VOID_TAGS.has(t.name)) {
+      depth++;
+    }
+  }
+  if (bodyEnd < 0) return src;
+  const bar =
+    '<div class="console"><div class="console__bar">' +
+    `<span class="console__cmd"><span class="console__prompt">&gt;_</span><span class="console__slug">${slug}</span></span>` +
+    '<span class="console__status"><span class="console__dot" aria-hidden="true"></span>local</span>' +
+    '</div><div class="console__body">';
+  return src.slice(0, root.end) + bar + src.slice(root.end, bodyEnd) + '</div></div>' + src.slice(bodyEnd);
+}
+function consoleBody(src: string, slug: string): string {
+  if (!CONSOLE_SLUGS.has(slug)) return src;
+  const rootId = CONSOLE_ROOT[slug];
+  if (!rootId) return src;
+  let html = src;
+  if (slug === 'image-compressor') {
+    // one statement, one place: the trust line lives in the badge row only.
+    html = dropByClass(html, 'imc-foot');
+    html = html
+      .replace('or tap to browse - PNG \u00b7 JPG \u00b7 WebP \u00b7 select several at once', 'or tap to browse \u2014 PNG \u00b7 JPG \u00b7 WebP \u00b7 batch')
+      .replace('>Choose image(s)<', '>Choose images<');
+  } else if (slug === 'qr-generator') {
+    html = dropByClass(html, 'qr-foot');
+  } else if (slug === 'password-generator') {
+    html = dropByClass(html, 'pwg-privacy');
+  } else if (slug === 'apk-size-analyzer') {
+    html = dropByClass(html, 'apk-foot');
+    // the reference drop zone ends in one solid green CTA (native label → input)
+    html = html.replace('<input type="file" id="apk-file"', '<label class="apk-cta" for="apk-file">Choose APK</label><input type="file" id="apk-file"');
+  }
+  html = addBadges(html);
+  html = wrapConsole(html, rootId, slug);
+  return html;
+}
+const bodyFinal = consoleBody(bodyNoKicker, String(data.slug || ''));
 const cssHref = url(`/css/tools/${data.slug}.css`);
 const jsSrc = url(`/js/tools/${data.slug}.js`);
 const rawTitle = String(data.title || data.slug);
@@ -48,7 +177,7 @@ const schemas = [toolSchema, softwareSchema].filter(Boolean).map((item) => jsonL
 
 <Base title={seoTitle} description={data.description || undefined} canonical={data.canonical || undefined} bodyClass="tool-page" breadcrumbs={crumbs} ldJson={schemas}>
   <link slot="head" rel="stylesheet" href={cssHref} />
-  <Fragment set:html={f(bodyNoKicker)} />
+  <Fragment set:html={f(bodyFinal)} />
   {data.slug === 'qr-generator' && <script is:inline defer src={url('/assets/js/vendor/qrcode-generator.js')}></script>}
   <script is:inline defer src={jsSrc}></script>
 </Base>
