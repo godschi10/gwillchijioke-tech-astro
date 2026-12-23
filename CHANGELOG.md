@@ -1,3 +1,11 @@
+## 0.9.40
+
+- AR-4 (article-page audit, builder pass): article image delivery — last article leg.
+- `sizes` phone clause: any body `<img>` whose `sizes` had `100vw` and no `auto` now reads `(max-width: 420px) 358px, (max-width: 1200px) 100vw, 1200px` — phones pick the 768w file (showcase image bytes 250 KB → 177 KB; circuit-board 54.7→36 KB, redis-vps 32.4→17 KB, code-editor 24.9→16 KB, matrix-code 47→33 KB); desktop 1280 still picks 1200w.
+- Hidden sidebar images (`div.sidebar-sticky`, `display:none` on phones) get `loading="lazy" decoding="async"` — 2 `code-screen` files (25.5 KB) no longer fetched on phones.
+- Two post-build transforms in `scripts/optimize-build.py` (9 HTML pages affected, 4 images on the showcase); existing `auto,` sizes untouched; `server-rack` recompress skipped (768w already used on phones).
+- Build 106 pages, `npm run check` OK; 0 overflow / 0 console errors.
+
 ## 0.9.39
 
 - AR-3 (article-page audit): sticky "current section" strip + TOC bottom sheet; short-date formatter; related badges hidden.

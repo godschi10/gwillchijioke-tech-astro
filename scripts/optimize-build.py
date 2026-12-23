@@ -104,6 +104,74 @@ def rewrite_img(tag: str):
 
 IFRAME_TAG = re.compile(r'<iframe\b[^>]*>', re.I)
 ARTICLE_COVER = re.compile(r'<div class="article-cover[^"]*"[^>]*>\s*<img\b[^>]*>', re.I)
+SIZES_ATTR = re.compile(r'(\bsizes=")([^"]*)(")', re.I)
+SIDEBAR_OPEN = re.compile(r'<div\b[^>]*\bclass="[^"]*\bsidebar-sticky\b[^"]*"[^>]*>', re.I)
+DIV_TAG = re.compile(r'<div\b[^>]*>|</div\s*>', re.I)
+
+# AR-4: a 390@2x phone renders body images 358 CSS px wide (post gutter 16px
+# each side). Without a phone clause the captured WordPress sizes fall through
+# to 100vw, so the 780px slot picked the 1013/1024w file instead of 768w.
+PHONE_SIZES = '(max-width: 420px) 358px, '
+
+
+def phone_sizes(match: re.Match) -> str:
+    value = match.group(2)
+    tokens = [t.strip() for t in value.split(',')]
+    if 'auto' in tokens:
+        return match.group(0)
+    if '100vw' not in value or value.startswith(PHONE_SIZES):
+        return match.group(0)
+    return match.group(1) + PHONE_SIZES + value + match.group(3)
+
+
+def sidebar_slice_bounds(html: str):
+    """Return (start, end) offsets for the first .sidebar-sticky div, balanced."""
+    open_m = SIDEBAR_OPEN.search(html)
+    if not open_m:
+        return None
+    depth = 1
+    pos = open_m.end()
+    while depth > 0:
+        t = DIV_TAG.search(html, pos)
+        if not t:
+            return None
+        depth += -1 if t.group(0).startswith('</') else 1
+        pos = t.end()
+    return open_m.start(), pos
+
+
+def lazy_sidebar_imgs(html: str) -> str:
+    """AR-4: the sidebar is display:none at <=767px; lazy-load its images so
+    phones never fetch them until the column is actually shown."""
+    bounds = sidebar_slice_bounds(html)
+    if not bounds:
+        return html
+    start, end = bounds
+    chunk = html[start:end]
+
+    def sub(m):
+        tag = m.group(0)
+        close = '/>' if tag.endswith('/>') else '>'
+        head = tag[:-len(close)].rstrip()
+        add = ''
+        if not re.search(r'\bloading=', head, re.I):
+            add += ' loading="lazy"'
+        if not re.search(r'\bdecoding=', head, re.I):
+            add += ' decoding="async"'
+        if not add:
+            return tag
+        return head + add + (' />' if close == '/>' else '>')
+
+    new_chunk = IMG_TAG.sub(sub, chunk)
+    if new_chunk == chunk:
+        return html
+    return html[:start] + new_chunk + html[end:]
+
+
+def fix_img_delivery(html: str) -> str:
+    def sub_img(m):
+        return SIZES_ATTR.sub(phone_sizes, m.group(0))
+    return IMG_TAG.sub(sub_img, html)
 
 
 def lazy_iframes(html: str) -> str:
@@ -463,6 +531,8 @@ def main():
                 rewritten += 1
             return out
         new_html = IMG_TAG.sub(img_sub, new_html)
+        new_html = fix_img_delivery(new_html)
+        new_html = lazy_sidebar_imgs(new_html)
         new_html = article_lcp_preload(new_html)
         new_html = a11y_link_names(new_html)
         new_html = fix_avatar_alt(new_html)
