@@ -2728,3 +2728,13 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 /* cover-card foot: the rs-card foot keeps 4px top padding; here the card's
    44px link row sits flush under the two-line desc. */
 .ab-card .rs-card__foot { padding-top: 0; }
+
+/* ══ SH-1→3 · /start-here/ — the three track cards reuse the rs-card /
+   ab-card surface and the ab-card type; the only new rule is the card's top
+   row, which pairs the >_ NN counter with the 24px green rs-badge. ═══════ */
+.sh-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}

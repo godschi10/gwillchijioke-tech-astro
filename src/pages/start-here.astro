@@ -1,6 +1,123 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// START-HERE SH-1→SH-3 — /start-here/ is a native page: hero (crumb, kicker,
+// H1, sub, mono strip; the .ab-hero block's 14px about-hero margin) →
+// "Choose your track" (visible H2) with three numbered track cards (rs-card
+// ab-card surface, .sh-card__top row pairing the >_ NN counter with the 24px
+// green rs-badge, 44px rs-card__cta; list = .rs-cards, 10px gap, no trailing
+// margin) → ">_ next" band head with three 44px arch-chip links. Head metadata (title/description/
+// canonical/bodyClass) stays in the page record; the body is built here.
+// Counters come from siteStats(); styles are existing rs-/ab-/arch- rules plus
+// one new rule (.sh-card__top) in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/start-here.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+import { siteStats } from '../lib/site-stats';
+
+const stats = siteStats();
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Start Here', path: '/start-here/' },
+];
+const schema = pageJson('WebPage', 'Start Here', '/start-here/', Astro.site, String(data.description || ''));
+
+// One source for the three tracks: badge text, title, desc, CTA label and href.
+// The third CTA reads "Explore Software ›" → /category/software/ (the capture's
+// "See resources →" pointed at the same category with the wrong label).
+type Track = { num: string; badge: string; title: string; desc: string; cta: string; href: string };
+
+const TRACKS: Track[] = [
+  {
+    num: '01',
+    badge: 'ANDROID',
+    title: 'I want my phone to work better',
+    desc: 'Battery, permissions, settings that actually matter.',
+    cta: 'Explore Android',
+    href: '/category/android/',
+  },
+  {
+    num: '02',
+    badge: 'WEB DEV',
+    title: 'I build websites for a living',
+    desc: 'Performance, WordPress and the server configs I run on my own sites.',
+    cta: 'Explore Web Dev',
+    href: '/category/web-dev/',
+  },
+  {
+    num: '03',
+    badge: 'SOFTWARE',
+    title: 'I want the infrastructure details',
+    desc: 'Caching, self-hosting, and tools that hold under real traffic.',
+    cta: 'Explore Software',
+    href: '/category/software/',
+  },
+];
+
+const NEXT = [
+  { label: 'Free tools', href: '/tools/' },
+  { label: 'Resources', href: '/resources/' },
+  { label: 'About', href: '/about/' },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm ab-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Start Here</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /start-here</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">New here? Start with what you actually came for.</h1>
+            <p class="rs-intro">Three tracks — pick whichever matches why you landed on this site.</p>
+          </div>
+        </div>
+      </div>
+      <p class="rs-strip"><span class="rs-strip__prompt">&gt;_</span> 3 tracks · {stats.guides} posts · {stats.tools} tools</p>
+    </div>
+  </section>
+
+  <section class="section-sm rs-main">
+    <div class="wrap">
+      <h2 class="ab-h2">Choose your track</h2>
+      <div class="rs-cards">
+        {TRACKS.map((track) => (
+          <article class="rs-card ab-card">
+            <div class="sh-card__top">
+              <p class="ab-card__num"><span class="ab-card__prompt">&gt;_</span> {track.num}</p>
+              <span class="rs-badge">{track.badge}</span>
+            </div>
+            <h3 class="ab-card__title">{track.title}</h3>
+            <p class="ab-card__desc">{track.desc}</p>
+            <div class="rs-card__foot">
+              <a class="rs-card__cta" href={url(track.href)}>{track.cta} <span aria-hidden="true">›</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div class="rs-track__head">
+        <h2 class="rs-track__label"><span class="rs-track__prompt">&gt;_</span> next</h2>
+      </div>
+      <div class="ct-chips" style="margin-top:0">
+        {NEXT.map((link) => (
+          <a class="arch-chip" href={url(link.href)}>{link.label} <span aria-hidden="true">›</span></a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>

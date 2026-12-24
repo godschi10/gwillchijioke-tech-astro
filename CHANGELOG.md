@@ -1,3 +1,8 @@
+## 0.9.67
+
+- START-HERE SH-1→SH-3 — /start-here/ native rewrite: H2 "Choose your track" is now a real visible heading (was sr-only 18×1), sub with em dash, strip `>_ 3 tracks · 41 posts · 18 tools`; three rs-card track cards with 24px green badges (ANDROID / WEB DEV / SOFTWARE), card 2's claim fixed ("server configs I run on my own sites"), third CTA fixed to `Explore Software ›` → /category/software/ (was "See resources →" pointing there); new `>_ next` band with three 44px chips → /tools/, /resources/, /about/.
+- Main links 4 → 7; 0 old badge-* classes; 0 `See resources` / `behind this site` / `guides` in main; docH 2,420 → 2,195; 11 requests, 0 images; CLS 0.
+
 ## 0.9.66
 
 - /author/gwill/ avatar trim: the 2x Gravatar source drops from s=360 (35.9 KB) to s=240 (~21 KB) for the 116px box — the last oversized avatar on the site.
