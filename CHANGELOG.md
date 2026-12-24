@@ -1,3 +1,7 @@
+## 0.9.68
+
+- /start-here/ strip trim: `>_ 41 posts · 18 tools` (drops the `3 tracks` echo — the sub already says "Three tracks" and the H2 is "Choose your track").
+
 ## 0.9.67
 
 - START-HERE SH-1→SH-3 — /start-here/ native rewrite: H2 "Choose your track" is now a real visible heading (was sr-only 18×1), sub with em dash, strip `>_ 3 tracks · 41 posts · 18 tools`; three rs-card track cards with 24px green badges (ANDROID / WEB DEV / SOFTWARE), card 2's claim fixed ("server configs I run on my own sites"), third CTA fixed to `Explore Software ›` → /category/software/ (was "See resources →" pointing there); new `>_ next` band with three 44px chips → /tools/, /resources/, /about/.
