@@ -15,8 +15,8 @@
 
   var ENDPOINT = 'https://gwill-tech-forms.gwill.workers.dev/contact';
   var COPY = {
-    contactOk: "Message sent — I'll reply within two working days.",
-    newsletterOk: "You're subscribed — check your inbox for the next guide.",
+    contactOk: 'Message sent — thanks for getting in touch.',
+    newsletterOk: "You're on the list.",
     rateLimited: 'Too many submissions from this connection — try again in an hour.',
     network: "Couldn't send — check your connection and try again.",
     generic: 'Something went wrong — please try again.',

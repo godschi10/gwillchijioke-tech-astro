@@ -1,3 +1,10 @@
+## 0.9.60
+
+- SERVICES SV-1→SV-3 — /services/ rebuilt as the services door: H1 + promise line + `What I build`, four numbered service cards (01–04, 358×278, one-liners, 5 green ticks each, 44px `Get a quote ›` → /contact/), a `>_ /portfolio` band tile 358×92 → the portfolio site (new tab), CTA block `Start a project →` 48px → /contact/ and `See case studies →` 44px → portfolio /work/. No "Our Services" duplication; no reply-time promise.
+- Split funnel: 5 internal contact links + 2 external portfolio links, 0 links to portfolio-astro/contact/.
+- Dead-host + promise cleanup: footer Network → portfolio site / finance-astro, credit → portfolio site, colophon → "© 2026 G-will Chijioke", mailto hello@gwillchijioke.com and the 24-48h row removed from /contact/, forms.js success strings → "Message sent — thanks for getting in touch." and "You're on the list." 0 gwillchijioke.com hrefs/mailto in dist.
+- docH 3,447 → 3,035 (content ends 2,199); 0 images, 11 requests, 7,669 B gz; CLS 0, 0 overflow.
+
 ## 0.9.59
 
 - ARCHIVE CP-4 — head descriptions now come from ONE source per page: `description` record drives meta, og:description, twitter:description and page JSON-LD (`PAGE_DESCRIPTIONS` + the tag meta-only rewrite in optimize-build.py deleted). meta == og == twitter on all 105 pages, 0 over 160.

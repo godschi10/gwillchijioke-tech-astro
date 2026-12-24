@@ -1,6 +1,158 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// SERVICES SV-1→SV-3 — /services/ is the services door: hero (crumb, kicker,
+// H1, promise) → "What I build" → four numbered service cards (one-liner, five
+// tick deliverables, 44px "Get a quote ›" → /contact/) → the /portfolio band
+// tile (external, _blank) → split-funnel CTA ("Start a project →" internal,
+// "See case studies →" external /work/). Metadata stays in the page record;
+// the body is built here.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/services.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Services', path: '/services/' },
+];
+const schema = pageJson('WebPage', 'Services', '/services/', Astro.site, String(data.description || ''));
+
+const PORTFOLIO = 'https://godschi10.github.io/portfolio-astro/';
+const PORTFOLIO_WORK = 'https://godschi10.github.io/portfolio-astro/work/';
+
+// Order, names and tick copy come from the captured /services/ page; the
+// one-liners are the researcher's.
+const SERVICES = [
+  {
+    num: '01',
+    name: 'Custom WordPress Development',
+    desc: 'Hand-built WordPress themes and plugins — Gutenberg blocks, headless, multisite.',
+    ticks: [
+      'Custom Theme Development',
+      'Plugin Development & Customization',
+      'Gutenberg Block Development',
+      'Headless WordPress (REST API / GraphQL)',
+      'Multisite Networks',
+    ],
+  },
+  {
+    num: '02',
+    name: 'WooCommerce Solutions',
+    desc: 'WooCommerce stores built out properly: catalogues, payments, subscriptions and stock.',
+    ticks: [
+      'Custom WooCommerce Themes',
+      'Payment Gateway Integration',
+      'Subscription & Membership Sites',
+      'Inventory & Order Management',
+      'Performance Optimization',
+    ],
+  },
+  {
+    num: '03',
+    name: 'Performance & SEO',
+    desc: 'Faster pages and cleaner technical SEO: Core Web Vitals, caching, schema markup.',
+    ticks: [
+      'Core Web Vitals Optimization',
+      'Database & Query Optimization',
+      'Caching Strategy (Redis, Varnish, Cloudflare)',
+      'Technical SEO Audits',
+      'Schema Markup Implementation',
+    ],
+  },
+  {
+    num: '04',
+    name: 'Maintenance & Support',
+    desc: 'Updates, backups, hardening and fixes — with someone who knows the stack on call.',
+    ticks: [
+      '24/7 Uptime Monitoring',
+      'Daily Backups & One-Click Restore',
+      'Core/Plugin/Theme Updates',
+      'Security Hardening & Malware Scans',
+      'Priority Support SLA',
+    ],
+  },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm sv-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Services</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /services</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Services</h1>
+            <p class="sv-promise">WordPress, WooCommerce, performance and SEO — built by hand, no page builders.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm sv-main">
+    <div class="wrap">
+      <h2 class="sv-h2">What I build</h2>
+
+      <div class="sv-cards">
+        {SERVICES.map((s) => (
+          <article class="sv-card">
+            <p class="sv-card__num"><span class="sv-card__prompt">&gt;_</span> {s.num}</p>
+            <h3 class="sv-card__title">{s.name}</h3>
+            <p class="sv-card__desc">{s.desc}</p>
+            <ul class="sv-card__ticks">
+              {s.ticks.map((tick) => (
+                <li><span class="sv-card__tick" aria-hidden="true">›</span> {tick}</li>
+              ))}
+            </ul>
+            <div class="sv-card__foot">
+              <a class="sv-card__cta" href={url('/contact/')}>Get a quote <span aria-hidden="true">›</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="sv-band__label"><span class="sv-band__prompt">&gt;_</span> /portfolio</p>
+      <a
+        class="sv-band"
+        href={PORTFOLIO}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <span class="sv-band__glyph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+            <rect x="13.5" y="3.5" width="7" height="7" rx="1.5"></rect>
+            <rect x="3.5" y="13.5" width="7" height="7" rx="1.5"></rect>
+            <rect x="13.5" y="13.5" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </span>
+        <span class="sv-band__body">
+          <span class="sv-band__name">See the full portfolio</span>
+          <span class="sv-band__desc">Case studies and selected work — the projects I've built and the results they earned.</span>
+        </span>
+        <span class="sv-band__chev" aria-hidden="true">›</span>
+      </a>
+
+      <div class="services-cta">
+        <h2 class="services-cta__title">Have something you need built or fixed?</h2>
+        <div class="services-cta__actions">
+          <a href={url('/contact/')} class="btn btn-primary services-cta__primary">Start a project →</a>
+          <a href={PORTFOLIO_WORK} class="btn btn-ghost services-cta__secondary" target="_blank" rel="noopener noreferrer">See case studies →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
