@@ -1,3 +1,9 @@
+## 0.9.58
+
+- ARCHIVE CP-3 — one list engine for `/all-posts/` and the six category archives: chips are links (44px, `All 41 · Web Dev 16 · Software 11 · Android 10 · Android Tutorials 1 · Gutenberg 1 · AI 1`), rows 358×81 (56×56 cover or 36px category glyph, title 13.5/600, meta 11.5, chevron, no `.media-fallback`), brand pager (`Page 1 of 5` + 44px [‹][1]…[›], prev/next only at ≤359).
+- Category archives: kicker `>_ /category/<slug>`, H1 name, strip `>_ N posts in <Name>`, same chips (active on current), direct-only listing — Android 10 (9 + page 2 = 1), `image-showcase` only on Android Tutorials; counts reconcile with the chips (16+11+10+1+1+1 = 40, `All 41` includes the uncategorised post).
+- Build 106 pages, `npm run check` OK; 0 overflow, CLS 0.
+
 ## 0.9.57
 
 - ARCHIVE CP-2 — `/category/` rebuilt as the brand's topic index: subtitle `>_ 6 categories · 40 posts` (tile sum, derived; kills the "47 guides" claim), 2-up glyph tiles in brand surface (no per-category colour dots, 36px glyphs from cat-glyphs.ts, chevron, name 15/700, count, researcher's one-line descriptions), AI tile spans wide, **Android Tutorials as a 44px child row inside the Android tile** (`↳ Android Tutorials · 1 ›` → /category/android/android-tutorials/, stretched-link markup, 2 tab stops), whole tile = link, no "Browse X →" buttons.

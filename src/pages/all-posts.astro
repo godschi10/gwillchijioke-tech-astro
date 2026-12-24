@@ -1,6 +1,12 @@
 ---
+// ARCHIVE CP-3 — /all-posts/ renders through the shared list engine
+// (`src/lib/archive.ts`): header (H1 + 41 posts · 6 categories) → link chips →
+// 358×81 rows (9 per page) → brand pager.
 import CapturedPage from '../components/CapturedPage.astro';
 import data from '../data/content/pages/all-posts.json';
+import { archiveBody } from '../lib/archive';
+
+const page = { ...(data as any), body: archiveBody({ kind: 'all', page: 1 }) };
 ---
 
-<CapturedPage data={data} />
+<CapturedPage data={page} />
