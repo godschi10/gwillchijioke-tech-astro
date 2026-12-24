@@ -1,6 +1,145 @@
 ---
+// ARCHIVE CP-2 — /category/ as the brand's topic index: a mono tile-sum strip
+// (`>_ N categories · M posts`, derived from taxonomy + post data) over a 2-up
+// grid of glyph tiles (36px glyph box, chevron, 15/700 name, mono count, 2-line
+// description). The 5th top-level tile (AI) spans both columns. The Android
+// tile carries a 44px child row (`↳ Android Tutorials · 1 ›`).
+// The captured grid-3 resource-card block (colour dots, badges, Browse
+// buttons, dead ad slot) is replaced wholesale; the captured header keeps the
+// kicker + H1 and swaps its subtitle for the derived strip.
 import CapturedPage from '../../components/CapturedPage.astro';
 import data from '../../data/content/pages/category-index.json';
+import { posts, taxonomies } from '../../lib/routes';
+import { catGlyphSvg } from '../../data/cat-glyphs';
+
+const esc = (s: unknown) =>
+  String(s ?? '')
+    .replace(/&(?![a-zA-Z#0-9]+;)/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+
+// Researcher copy (verbatim), keyed by taxonomy leaf slug.
+const COPY: Record<string, { name: string; desc: string }> = {
+  'web-dev': { name: 'Web Dev', desc: 'HTML, CSS, WordPress front ends and Core Web Vitals.' },
+  software: { name: 'Software', desc: 'Servers, deployments, databases, developer tooling.' },
+  android: { name: 'Android', desc: 'Permissions, battery, APK size and update changes.' },
+  gutenberg: { name: 'Gutenberg', desc: 'Block editor layouts, every block on one page.' },
+  ai: { name: 'AI', desc: 'AI tooling and model bridges, tested locally.' },
+  'android-tutorials': { name: 'Android Tutorials', desc: 'Step-by-step Android walkthroughs and demos.' },
+};
+const ORDER = ['web-dev', 'software', 'android', 'gutenberg', 'ai'];
+
+// Counts come from the post records (`category-<leaf>` tokens in articleClass),
+// never from captured numbers, so they self-correct when posts move.
+const allPosts = posts() as any[];
+const catsOf = (p: any) =>
+  String(p.articleClass || '')
+    .split(/\s+/)
+    .filter((t: string) => t.startsWith('category-'))
+    .map((t: string) => t.slice('category-'.length));
+const countBySlug = new Map<string, number>();
+for (const p of allPosts) {
+  for (const c of new Set(catsOf(p))) countBySlug.set(c, (countBySlug.get(c) || 0) + 1);
+}
+
+const catTax = (taxonomies() as any[]).filter((t) => t.kind === 'category' && t.route);
+const leafSlug = (t: any) => String(t.route || '').split('/').filter(Boolean).pop() || '';
+const pretty = (slug: string) =>
+  slug.split('-').filter(Boolean).map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const metaFor = (t: any) => {
+  const slug = leafSlug(t);
+  const copy = COPY[slug];
+  const count = countBySlug.get(slug) || 0;
+  return {
+    slug,
+    route: String(t.route),
+    href: `/category/${String(t.route).replace(/^\/+|\/+$/g, '')}/`,
+    name: copy?.name || pretty(slug),
+    desc: copy?.desc || '',
+    count,
+  };
+};
+
+// Top-level tiles in the brand's order; unknown top-level taxonomies follow
+// alphabetically so a new category still renders.
+const topTax = catTax.filter((t) => !String(t.route).includes('/'));
+const rank = (t: any) => {
+  const i = ORDER.indexOf(leafSlug(t));
+  return i >= 0 ? i : ORDER.length + leafSlug(t).localeCompare(leafSlug(t));
+};
+const tiles = topTax
+  .slice()
+  .sort((a, b) => rank(a) - rank(b))
+  .map((t) => {
+    const m = metaFor(t);
+    const children = catTax
+      .filter((c) => String(c.route).startsWith(`${m.route}/`))
+      .map((c) => metaFor(c));
+    return { ...m, glyph: catGlyphSvg(m.slug, 20), children };
+  });
+
+// 6 categories = rendered tiles + child rows (all leaf category taxonomies);
+// 40 posts = the tile sum (each post counted once per category it belongs to).
+const catTotal = tiles.reduce((n, t) => n + 1 + t.children.length, 0);
+const postTotal = tiles.reduce(
+  (n, t) => n + t.count + t.children.reduce((k, c) => k + c.count, 0),
+  0,
+);
+const countLabel = (n: number) => `${n} post${n === 1 ? '' : 's'}`;
+
+const tileHtml = (t: any, wide = false) => {
+  const childRows = t.children
+    .map(
+      (c: any) =>
+        `<a class="cat-tile__child" href="%BASE%${esc(c.href)}" title="${esc(c.desc)}"><span class="cat-tile__sub" aria-hidden="true">↳</span> <span class="cat-tile__childtext"><span class="cat-tile__childname">${esc(c.name)}</span><span class="cat-tile__childn"> · ${c.count}</span></span> <span class="cat-tile__childchev" aria-hidden="true">›</span></a>`,
+    )
+    .join('\n');
+  return `<article class="cat-tile${wide ? ' cat-tile--wide' : ''}" data-cat="${esc(t.slug)}">
+<a class="cat-tile__link" href="%BASE%${esc(t.href)}">
+<span class="cat-tile__glyph" aria-hidden="true">${t.glyph}</span>
+<span class="cat-tile__chev" aria-hidden="true">›</span>
+<span class="cat-tile__body">
+<span class="cat-tile__name">${esc(t.name)}</span>
+<span class="cat-tile__count">${esc(countLabel(t.count))}</span>
+<span class="cat-tile__desc">${esc(t.desc)}</span>
+</span>
+</a>${childRows ? `\n${childRows}` : ''}
+</article>`;
+};
+
+const gridHtml = tiles
+  .map((t, i) => tileHtml(t, tiles.length % 2 === 1 && i === tiles.length - 1))
+  .join('\n');
+
+const body = `<section class="section-sm" style="padding-top:var(--sp-6);padding-bottom:0;position:relative">
+<div class="wrap">
+<nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+<ol class="breadcrumb-list">
+<li><a href="%BASE%/" class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+<li><span class="breadcrumb-current" aria-current="page">Categories</span></li>
+</ol>
+</nav>
+<div class="about-hero">
+<p class="label label-green reveal">&gt;_ /categories</p>
+<div class="about-intro">
+<div class="about-text">
+<h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">All categories</h1>
+<p class="cat-index__strip"><span class="cat-index__prompt">&gt;_</span> ${catTotal} categories · ${postTotal} posts</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section class="section-sm" style="padding-top:var(--sp-8);padding-bottom:var(--sp-8)">
+<div class="wrap">
+<div class="cat-grid">
+${gridHtml}
+</div>
+</div>
+</section>`;
+
+const page = { ...(data as any), body };
 ---
 
-<CapturedPage data={data} />
+<CapturedPage data={page} />

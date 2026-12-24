@@ -1649,3 +1649,178 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 @media (max-width: 767px) {
   .nl-console__body { grid-template-columns: 1fr; gap: 10px; }
 }
+
+/* ══ CP-2 · /category/ topic index — mono tile-sum strip + 2-up glyph tiles ══
+   390: wrap 358 → 2-up (gap 10) = 174 wide tiles; 5th tile (AI) spans both
+   columns (358×104, horizontal row like the hub's wide APK tile). Android
+   carries the 44px child row. Heights are content-driven (~132 with a 2-line
+   description; the Android tile adds its 44px sub-row). */
+.cat-index__strip {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.cat-index__prompt { color: var(--green); }
+
+.cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.cat-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, border-color 120ms ease;
+}
+.cat-tile:active { border-color: rgba(0, 255, 145, .35); transform: scale(.985); }
+@media (hover: hover) {
+  .cat-tile:hover { border-color: rgba(0, 255, 145, .35); transform: scale(.985); }
+  .cat-tile:hover .cat-tile__chev,
+  .cat-tile:hover .cat-tile__childchev { transform: translateX(3px); }
+}
+
+/* Stretched link: the <a> stays static, its ::after covers the whole tile
+   (the nearest positioned ancestor is .cat-tile), so the child link can sit
+   above it at z-index:1 without nesting anchors. */
+.cat-tile__link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-tile__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 14px;
+}
+.cat-tile__link:focus-visible { outline: none; }
+.cat-tile__link:focus-visible::after { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.cat-tile__glyph {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 255, 145, .18);
+  border-radius: 10px;
+  background: rgba(0, 255, 145, .08);
+  color: var(--green);
+}
+.cat-tile__glyph svg { width: 20px; height: 20px; }
+.cat-tile__chev {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  color: var(--dim);
+  font-size: 16px;
+  line-height: 1;
+  transition: transform 120ms ease;
+}
+.cat-tile__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cat-tile__name {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cat-tile__count {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.cat-tile__desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+/* 5th top-level tile (AI) spans both columns: 358×104 horizontal row. */
+.cat-tile--wide { grid-column: 1 / -1; min-height: 104px; justify-content: center; }
+.cat-tile--wide .cat-tile__link {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+}
+.cat-tile--wide .cat-tile__body { flex: 1 1 auto; }
+
+/* Android child row: 44px, sits above the stretched tile link (no nested <a>). */
+.cat-tile__child {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 44px;
+  min-height: 44px;
+  margin: 6px -10px -10px;
+  padding: 0 10px;
+  border-top: 1px solid rgba(240, 237, 230, .08);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--dim);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-tile__sub { flex: 0 0 auto; color: var(--green); }
+.cat-tile__childtext {
+  display: flex;
+  align-items: baseline;
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.cat-tile__childname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cat-tile__childn { flex: 0 0 auto; margin-left: 3px; }
+.cat-tile__childchev {
+  flex: 0 0 auto;
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1;
+  transition: transform 120ms ease;
+}
+.cat-tile__child:focus-visible { outline: 2px solid var(--green); outline-offset: -2px; }
+@media (hover: hover) {
+  .cat-tile__child:hover { color: var(--text); }
+  .cat-tile__child:hover .cat-tile__childchev { color: var(--green); }
+}

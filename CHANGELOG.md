@@ -1,3 +1,9 @@
+## 0.9.57
+
+- ARCHIVE CP-2 — `/category/` rebuilt as the brand's topic index: subtitle `>_ 6 categories · 40 posts` (tile sum, derived; kills the "47 guides" claim), 2-up glyph tiles in brand surface (no per-category colour dots, 36px glyphs from cat-glyphs.ts, chevron, name 15/700, count, researcher's one-line descriptions), AI tile spans wide, **Android Tutorials as a 44px child row inside the Android tile** (`↳ Android Tutorials · 1 ›` → /category/android/android-tutorials/, stretched-link markup, 2 tab stops), whole tile = link, no "Browse X →" buttons.
+- docH 2,675 → 1,914; 0 images, 11 requests, CLS 0, 0 overflow.
+- Build 106 pages, `npm run check` OK.
+
 ## 0.9.56
 
 - ARCHIVE CP-1 — breadcrumbs now derive from the route (`crumbsFor(path)`), feeding the visible nav and the BreadcrumbList JSON-LD from one array: `/category/<a>/` → `Home › Categories › <Name>`, nested `Home › Categories › Android › Android Tutorials`, paginated `… › Page N`, posts `Home › Categories › <Category> › <Title>` (child-category posts use the leaf crumb; uncategorised → `Home › All posts › <Title>`), tags `Home › <Tag>`. Fixes 55 wrong `All posts` trails and 34 `…`-truncated schema names.
