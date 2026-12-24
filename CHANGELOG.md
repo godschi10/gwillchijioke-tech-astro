@@ -1,3 +1,9 @@
+## 0.9.61
+
+- Newsletter bands relabelled to a list (the worker has no subscriber-facing send and no unsubscribe route, so "weekly", "one email a week" and "unsubscribe anytime" were unkeepable): home band heading "Get the Monday dispatch when it launches.", copy "Leave your email and you're on the list. No issues are going out yet - you'll get one when the dispatch starts.", note "No spam. One email when it starts.", status `list`, button "Join the list"; article compact band "Join the Monday list" + "Join the list".
+- `newsletterOk` stays "You're on the list." (final). No weekly/inbox/unsubscribe promises remain in the built HTML.
+- Build 106 pages, `npm run check` OK.
+
 ## 0.9.60
 
 - SERVICES SV-1→SV-3 — /services/ rebuilt as the services door: H1 + promise line + `What I build`, four numbered service cards (01–04, 358×278, one-liners, 5 green ticks each, 44px `Get a quote ›` → /contact/), a `>_ /portfolio` band tile 358×92 → the portfolio site (new tab), CTA block `Start a project →` 48px → /contact/ and `See case studies →` 44px → portfolio /work/. No "Our Services" duplication; no reply-time promise.

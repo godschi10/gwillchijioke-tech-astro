@@ -15,9 +15,9 @@ interface Props {
   emailId?: string;
 }
 const {
-  heading = 'Get the Monday dispatch.',
-  copy = "One email a week - what I tested, what broke, what's worth your time.",
-  note = 'No spam, ever. Unsubscribe anytime.',
+  heading = 'Get the Monday dispatch when it launches.',
+  copy = "Leave your email and you're on the list. No issues are going out yet - you'll get one when the dispatch starts.",
+  note = 'No spam. One email when it starts.',
   kicker = 'Newsletter',
   placeholder = 'you@email.com',
   emailId = 'nl-email-home',
@@ -27,7 +27,7 @@ const {
 <section class="nl-band nl-band--home nl-console" id="newsletter-home" aria-label="Newsletter signup">
   <div class="nl-console__bar">
     <span class="nl-console__cmd"><span class="nl-console__prompt">&gt;_</span> {kicker.toLowerCase()}</span>
-    <span class="nl-console__status"><span class="nl-console__dot" aria-hidden="true"></span>weekly</span>
+    <span class="nl-console__status"><span class="nl-console__dot" aria-hidden="true"></span>list</span>
   </div>
   <div class="nl-console__body">
     <div class="nl-band-text">
@@ -54,8 +54,8 @@ const {
           required
         />
         <button class="btn btn-primary nl-submit gwill-form__submit" type="submit">
-          <span class="gwill-form__submit-text">Subscribe</span>
-          <span class="gwill-form__submit-loading" aria-hidden="true">Subscribing…</span>
+          <span class="gwill-form__submit-text">Join the list</span>
+          <span class="gwill-form__submit-loading" aria-hidden="true">Joining…</span>
         </button>
         <div class="gwill-form__status" role="alert" aria-live="polite"></div>
       </form>

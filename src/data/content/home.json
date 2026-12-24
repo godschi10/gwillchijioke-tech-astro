@@ -490,9 +490,9 @@
     }
   ],
   "newsletter": {
-    "heading": "Get the Monday dispatch.",
-    "copy": "One email a week - what I tested, what broke, what's worth your time.",
-    "button": "Subscribe Subscribing…",
+    "heading": "Get the Monday dispatch when it launches.",
+    "copy": "Leave your email and you're on the list. No issues are going out yet - you'll get one when the dispatch starts.",
+    "button": "Join the list Joining…",
     "placeholder": "you@email.com",
     "emailId": "nl-email-home"
   }
