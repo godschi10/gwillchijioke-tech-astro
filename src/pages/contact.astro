@@ -1,6 +1,133 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// CONTACT CT-1→CT-3 — /contact/ is a native page: hero (crumb, kicker, H1,
+// intro, two chip links) → "Send a message" above a console card that carries
+// the routed contact form (same hooks as the capture, minus novalidate so the
+// browser validates natively) → ">_ before you write" tips card. Metadata
+// (title/description/canonical/bodyClass) stays in the page record; the body
+// is built here. All form overrides live under .contact-console in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/contact.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Contact', path: '/contact/' },
+];
+const schema = pageJson('WebPage', 'Contact', '/contact/', Astro.site, String(data.description || ''));
+
+const TIPS = [
+  { n: '01', html: `Check the <a href="${url('/search/')}">search bar</a> first — your answer may already exist.` },
+  { n: '02', html: 'Be specific about your device, OS version, and what you tried.' },
+  { n: '03', html: `I don&rsquo;t accept guest posts or sponsored placements — see <a href="${url('/disclaimer/')}">disclaimer</a>.` },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm ct-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Contact</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /contact</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">I read every message personally.</h1>
+            <p class="ct-intro">Whether you have a question about a guide, want to suggest something, or just want to say hi — pick a category below and send it over.</p>
+          </div>
+        </div>
+        <div class="ct-chips">
+          <a class="ct-chip" href={url('/search/')}>Search the site <span aria-hidden="true">›</span></a>
+          <a class="ct-chip" href={url('/start-here/')}>Start here <span aria-hidden="true">›</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm ct-main">
+    <div class="wrap contact-console">
+      <h2 class="ct-h2">Send a message</h2>
+
+      <div class="console">
+        <div class="console__bar">
+          <span class="console__cmd"><span class="console__prompt">&gt;_</span><span class="console__slug">contact</span></span>
+          <span class="console__status"><span class="console__dot" aria-hidden="true"></span></span>
+        </div>
+        <div class="console__body">
+          <form
+            class="gwill-form gwill-form--routed"
+            method="post"
+            action={url('/wp-admin/admin-ajax.php')}
+          >
+            <div class="gwill-honey" aria-hidden="true">
+              <label for="hp_gwill-routed-1">Leave this blank</label>
+              <input type="text" name="gwill_hp_gwill-routed-1" id="hp_gwill-routed-1" tabindex="-1" autocomplete="off" />
+            </div>
+            <input type="hidden" name="action" value="gwill_contact_form" />
+            <input type="hidden" name="gwill_form_id" value="routed" />
+
+            <div class="gwill-form__field">
+              <label for="type_gwill-routed-1">What&rsquo;s this about? <span class="gwill-form__required" aria-hidden="true">*</span></label>
+              <select id="type_gwill-routed-1" name="gwill_inquiry_type" required>
+                <option value="">Choose…</option>
+                <option value="press">Press &amp; Media</option>
+                <option value="partnership">Brand Partnerships</option>
+                <option value="reader">Reader Question</option>
+                <option value="support">Technical Support</option>
+                <option value="general">General</option>
+              </select>
+            </div>
+
+            <div class="gwill-form__row gwill-form__row--2col">
+              <div class="gwill-form__field">
+                <label for="name_gwill-routed-1">Name <span class="gwill-form__required" aria-hidden="true">*</span></label>
+                <input type="text" id="name_gwill-routed-1" name="gwill_name" placeholder="Your name" required autocomplete="name" />
+              </div>
+              <div class="gwill-form__field">
+                <label for="email_gwill-routed-1">Email <span class="gwill-form__required" aria-hidden="true">*</span></label>
+                <input type="email" id="email_gwill-routed-1" name="gwill_email" placeholder="you@example.com" required autocomplete="email" />
+              </div>
+            </div>
+
+            <div class="gwill-form__field">
+              <label for="message_gwill-routed-1">Message <span class="gwill-form__required" aria-hidden="true">*</span></label>
+              <textarea id="message_gwill-routed-1" name="gwill_message" rows="5" placeholder="What are you working on? Device, OS version, and what you tried." required></textarea>
+            </div>
+
+            <div class="gwill-form__actions">
+              <button type="submit" class="gwill-form__submit">
+                <span class="gwill-form__submit-text">Send a message</span>
+                <span class="gwill-form__submit-loading" aria-hidden="true">Sending…</span>
+              </button>
+            </div>
+            <div class="gwill-form__status" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="ct-tips-block">
+        <h3 class="ct-tips-h">&gt;_ before you write</h3>
+        <div class="ct-tips">
+          {TIPS.map((tip) => (
+            <div class="ct-tip">
+              <span class="ct-tip__n">{tip.n}</span>
+              <p class="ct-tip__t" set:html={tip.html} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

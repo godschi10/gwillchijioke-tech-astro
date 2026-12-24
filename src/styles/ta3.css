@@ -2234,3 +2234,185 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   line-height: 1;
   transition: transform 120ms ease;
 }
+
+/* ══ CT-1→3 · /contact/ — hero intro + chip links, console form card
+   (40px bar, body 14), ">_ before you write" tips card. Every form rule is
+   scoped under .contact-console so the tool consoles and the newsletter
+   band keep their own styles; forms.js is untouched. ════════════════════ */
+.ct-hero { padding-top: var(--sp-6); padding-bottom: 0; }
+.ct-main { padding-top: 0; padding-bottom: var(--sp-8); }
+
+.ct-intro {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--mid);
+}
+
+/* hub chip grammar: 44px pill, hairline border, 10px gap */
+.ct-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ct-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid rgba(240, 237, 230, .12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--mid);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.ct-chip:active { border-color: rgba(0, 255, 145, .45); color: var(--green); }
+.ct-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .ct-chip:hover { color: var(--text); border-color: rgba(240, 237, 230, .22); background: rgba(255, 255, 255, .05); }
+}
+
+.ct-h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+
+.contact-console .console { margin-top: 0; }
+
+/* form inside the console card */
+.contact-console .gwill-form { gap: 14px; }
+.contact-console .gwill-form__field { gap: 6px; }
+.contact-console .gwill-form__row--2col { grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 640px) {
+  .contact-console .gwill-form__row--2col { grid-template-columns: 1fr 1fr; }
+}
+.contact-console .gwill-form__field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+}
+.contact-console .gwill-form__required { color: var(--green); }
+.contact-console .gwill-form__field input,
+.contact-console .gwill-form__field select,
+.contact-console .gwill-form__field textarea {
+  width: 100%;
+  height: 48px;
+  padding: 0 12px;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, .03);
+  color: var(--text);
+  font-size: 15px;
+  font-family: var(--font-body);
+  line-height: 1.4;
+  transition: border-color .15s;
+}
+.contact-console .gwill-form__field textarea {
+  height: auto;
+  min-height: 140px;
+  padding: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.contact-console .gwill-form__field input::placeholder,
+.contact-console .gwill-form__field textarea::placeholder { color: rgba(240, 237, 230, .42); }
+.contact-console .gwill-form__field select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 36px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23f0ede6' stroke-opacity='.6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+}
+.contact-console .gwill-form__field select option { background: #0f1013; color: var(--text); }
+/* premium-borders.css pins every control edge with !important (WCAG 3:1
+   --border-control); the console card uses the brief's hairline instead, so
+   the scoped selectors below mirror its :not() chain to out-rank it. */
+.contact-console input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.ccx-breaking),
+.contact-console select,
+.contact-console textarea:not(.ccx-breaking) { border-color: rgba(240, 237, 230, .10) !important; }
+.contact-console input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not(.ccx-breaking):focus,
+.contact-console select:focus,
+.contact-console textarea:not(.ccx-breaking):focus {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+  border-color: rgba(0, 255, 145, .55) !important;
+  box-shadow: none;
+}
+.contact-console .gwill-form__actions { margin-top: 0; }
+.contact-console .gwill-form__submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 10px;
+  background: rgb(0, 255, 145);
+  color: #04150c;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.contact-console .gwill-form__submit:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) { .contact-console .gwill-form__submit:hover { background: var(--green-hover); } }
+.contact-console .gwill-form__status { margin: 0; font-size: 13.5px; }
+.contact-console .gwill-form__status.is-success { background: rgba(0, 255, 145, .08); border: 1px solid rgba(0, 255, 145, .28); color: var(--green); }
+.contact-console .gwill-form__status.is-error { background: rgba(248, 113, 113, .10); border: 1px solid rgba(248, 113, 113, .30); color: rgb(248, 113, 113); }
+/* honeypot stays off-canvas and out of the tab order */
+.contact-console .gwill-honey { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; }
+
+/* tips card */
+.ct-tips-block { margin-top: 28px; }
+.ct-tips-h {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: var(--green);
+}
+.ct-tips {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01));
+}
+.ct-tip { display: flex; align-items: baseline; gap: 10px; }
+.ct-tip__n {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--green);
+}
+.ct-tip__t {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dim);
+  overflow-wrap: break-word;
+}
+.ct-tip__t a { color: var(--green); text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) { .ct-tip__t a:hover { color: var(--green-hover); } }

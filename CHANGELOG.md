@@ -1,3 +1,10 @@
+## 0.9.62
+
+- CONTACT CT-1→CT-3 — /contact/ rebuilt natively: hero keeps H1 "I read every message personally.", intro ends "…pick a category below and send it over." (em dash, no reply promise), two 44px chips → /search/ and /start-here/.
+- Form sits in a `.console` card (40px bar `>_ contact` + green dot): labels 12.5/600 above fields, placeholders as hints, 48px fields (textarea 140) radius 10, custom select chevron, green focus ring, full-width 48px solid-green `Send a message`; native validation kept (required, type=email, autocomplete, rows=5; no novalidate); all form hooks/ids/honeypot unchanged.
+- Tips card `>_ before you write` (mono 11.5/700 green) with numbered rows 01–03; contact.json description now promise-free (meta == og == twitter == WebPage LD); "Replies personally" gone from the head.
+- docH 2,319 → 2,446; 11 requests, 0 images, 7.6 KB gz; CLS 0; 0 overflow.
+
 ## 0.9.61
 
 - Newsletter bands relabelled to a list (the worker has no subscriber-facing send and no unsubscribe route, so "weekly", "one email a week" and "unsubscribe anytime" were unkeepable): home band heading "Get the Monday dispatch when it launches.", copy "Leave your email and you're on the list. No issues are going out yet - you'll get one when the dispatch starts.", note "No spam. One email when it starts.", status `list`, button "Join the list"; article compact band "Join the Monday list" + "Join the list".
