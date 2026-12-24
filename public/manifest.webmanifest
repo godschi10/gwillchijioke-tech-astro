@@ -12,7 +12,7 @@
   "prefer_related_applications": false,
   "shortcuts": [
     {
-      "name": "Search guides",
+      "name": "Search posts",
       "short_name": "Search",
       "url": "./search/",
       "icons": [{ "src": "assets/brand/appicon-192.png", "sizes": "192x192", "type": "image/png" }]

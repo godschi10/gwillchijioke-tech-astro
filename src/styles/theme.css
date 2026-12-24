@@ -1409,7 +1409,6 @@ body.ad-sticky-visible .gwill-bell-panel { bottom: calc(var(--btm-tab-h, 56px) +
 #cookie .btn { min-height: 44px; justify-content: center }
 #cookie .btn[data-gwill-cookie-accept] { background: var(--green); border-color: var(--green); color: var(--on-green) }
 @media (hover: hover) { #cookie .btn[data-gwill-cookie-accept]:hover { background: var(--green-hover) } }
-#cookie .btn[data-gwill-cookie-decline] { border-color: var(--border-2); color: var(--mid) }
 #cookie .btn:focus-visible { outline: 2px solid var(--green); outline-offset: 2px }
 /* Tablet/mini-tab (641-767px): the bottom tab bar is visible, so the card
    floats ABOVE it; still roomy enough for the row layout. */

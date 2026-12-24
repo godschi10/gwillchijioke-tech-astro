@@ -1,3 +1,9 @@
+## 0.9.69
+
+- LEGAL LP-1→LP-3 — /privacy-policy/ rewritten as a truthful policy (8 sections: What this site is · What I collect · Comments · Cookies & consent · Embeds & third parties · How long · Your rights · Changes), replacing the WordPress boilerplate (login page / upload images / who we share are gone); LAST UPDATED 24 Dec 2026; single-column TOC card 8×44px; H2s 20/800 with mono numbers at x16 and ids moved to the H2s (scroll-margin 76); prose 15.5/1.65; storage keys as inline code; /contact/ linked from Your rights.
+- Chrome cleanup: cookie banner → "No cookies, no analytics. This notice only records that you've seen it." with one 44px "Got it" button (decline button removed, same cc=1 key); search placeholder → Search posts…; privacy.json description rewritten (meta==og==tw==LD).
+- Build 106 pages, `npm run check` OK; 0 images, 11 requests; 0 overflow; CLS 0.
+
 ## 0.9.68
 
 - /start-here/ strip trim: `>_ 41 posts · 18 tools` (drops the `3 tracks` echo — the sub already says "Three tracks" and the H2 is "Choose your track").

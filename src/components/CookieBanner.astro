@@ -6,12 +6,10 @@ import { url } from '../lib/url';
 <style is:inline>#cookie:not(.show){opacity:0;visibility:hidden}</style>
 <div id="cookie" role="dialog" aria-modal="false" aria-label="Cookie consent">
   <p>
-    Cookies keep the basics working. With your permission, analytics show me which guides get read.
-    Essential only means cookieless analytics.
+    No cookies, no analytics. This notice only records that you've seen it.
     <a href={url('/privacy-policy/')} style="color:var(--green);text-decoration:underline">Read the privacy policy.</a>
   </p>
   <div class="cookie-actions">
-    <button type="button" class="btn btn-ghost btn-sm" data-gwill-cookie-accept>Accept all</button>
-    <button type="button" class="btn btn-ghost btn-sm" data-gwill-cookie-decline>Essential only</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-gwill-cookie-accept>Got it</button>
   </div>
 </div>

@@ -1,6 +1,153 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// LEGAL LP-1→LP-3 — /privacy-policy/ is a native page: hero (crumb, kicker,
+// H1, sub, LAST UPDATED stamp) → .lp-toc card (head + 8 × 44px rows →
+// #priv-s1..8) → eight flat sections, each an H2 with .lp-num and
+// id="priv-sN" on the H2 only. Head metadata (title/description/canonical/
+// bodyClass) stays in the page record; the body is built here. All rules live
+// under .lp-* in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/privacy.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path: '/privacy-policy/' },
+];
+// Same description for meta / og / twitter (Base) and the WebPage JSON-LD.
+const schema = pageJson('WebPage', 'Privacy Policy', '/privacy-policy/', Astro.site, String(data.description || ''));
+
+const UPDATED = '24 DEC 2026';
+
+// One source for the eight sections: the TOC row, the H2 number/title and the
+// prose all read this array, so the TOC and the headings can never drift.
+type Section = { n: string; id: string; title: string; paras: string[] };
+
+const SECTIONS: Section[] = [
+  {
+    n: '01',
+    id: 'priv-s1',
+    title: 'What this site is',
+    paras: [
+      `This is G-will Chijioke's tech site. It is a static build: every page is generated ahead of time and served by GitHub Pages. There are no accounts, no login, no uploads, no ads and no affiliate links. Two places accept input — the contact form and the newsletter signup. Both hand what you type to a small Cloudflare Worker that stores it.`,
+    ],
+  },
+  {
+    n: '02',
+    id: 'priv-s2',
+    title: 'What I collect',
+    paras: [
+      `Contact form: your name, email, the topic you pick, your message, the address of the page you sent it from, and the time. The worker also records your country (from Cloudflare's IP lookup) and a one-way hash of your IP address.`,
+      `Newsletter: your email address, the page, the time, your country and the same IP hash — no name, message or topic.`,
+      `The raw IP is not stored; it appears only in a short-lived rate-limit key (see 06).`,
+      `Nothing is sent to you by email today. If email notifications are switched on, one message goes to me — for a contact message your address is set as reply-to; newsletter notifications carry your address in the body only.`,
+    ],
+  },
+  {
+    n: '03',
+    id: 'priv-s3',
+    title: 'Comments',
+    paras: [
+      `Comments run on a separate WordPress install at gwillchijioke.qzz.io. When you post, that site receives your name, email, comment text and, for replies, which comment you are replying to. It keeps comments as long as the thread lives; ask me and I will delete yours (07). Opening a comment thread also stores a guest token in your browser (04).`,
+    ],
+  },
+  {
+    n: '04',
+    id: 'priv-s4',
+    title: 'Cookies & consent',
+    paras: [
+      `This site sets no cookies and runs no analytics — no Google Analytics, no heat maps, no trackers.`,
+      `Three keys live in your browser's own storage: <code>cc</code> (local and session storage): records that you have seen the cookie notice. <code>gwill-si</code> (session storage): a copy of the search index so search is instant; cleared when the tab closes. <code>gwill_comment_guest_token</code> (local storage): issued by the comments service so you can post as a guest.`,
+      `The notice has one button, Got it — there is nothing to opt in or out of. You can clear all three any time in your browser's site data.`,
+    ],
+  },
+  {
+    n: '05',
+    id: 'priv-s5',
+    title: 'Embeds & third parties',
+    paras: [
+      `Some posts carry media: YouTube (privacy-enhanced domain), Vimeo, Spotify and X. Videos and X posts are click-to-load — nothing is requested from those providers until you press play. One exception: the Gutenberg elements showcase has a Spotify player that loads when you scroll to it.`,
+      `Once an embed loads, that provider sees your IP address and may set its own cookies under its own policy (Google/YouTube, Vimeo, Spotify, X).`,
+      `Avatars come from Gravatar; poster images come from the embed providers; comments from gwillchijioke.qzz.io. GitHub Pages serves the pages and Cloudflare runs the form worker — both keep ordinary server logs (IP, user agent, time).`,
+    ],
+  },
+  {
+    n: '06',
+    id: 'priv-s6',
+    title: 'How long',
+    paras: [
+      `Contact and newsletter rows stay in the worker's storage until I delete them — there is no automatic expiry. The rate-limit key (raw IP) expires after about an hour. Comments stay on qzz.io until deleted. Browser keys stay until you clear them or the session ends.`,
+    ],
+  },
+  {
+    n: '07',
+    id: 'priv-s7',
+    title: 'Your rights',
+    paras: [
+      `Ask what I hold about you, ask for a correction, or ask me to delete it. Use the <a href="${url('/contact/')}">contact page</a>, pick General, and name what should go — the email address you used is enough. For a comment, say which post it is on. I will confirm when it is done. You can also clear your own browser storage at any time.`,
+    ],
+  },
+  {
+    n: '08',
+    id: 'priv-s8',
+    title: 'Changes',
+    paras: [
+      `This page changes when the practices do, and LAST UPDATED moves with it. If a question about your data is not answered here, the contact page is the fastest route.`,
+    ],
+  },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm lp-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Privacy Policy</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /privacy</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Your privacy matters.</h1>
+            <p class="rs-intro">What data this site collects, why it's collected, and what you can do about it — in plain English.</p>
+          </div>
+        </div>
+      </div>
+      <p class="lp-updated">LAST UPDATED: {UPDATED}</p>
+    </div>
+  </section>
+
+  <section class="section-sm lp-main">
+    <div class="wrap">
+      <nav class="lp-toc" aria-label="On this page">
+        <p class="lp-toc__head">&gt;_ on this page</p>
+        {SECTIONS.map((s) => (
+          <a class="lp-toc__row" href={`#${s.id}`}>
+            <span class="lp-toc__num">{s.n}</span>
+            <span class="lp-toc__title">{s.title}</span>
+          </a>
+        ))}
+      </nav>
+
+      {SECTIONS.map((s) => (
+        <section class="lp-sec">
+          <h2 class="lp-h2" id={s.id}><span class="lp-num">{s.n}</span> {s.title}</h2>
+          <div class="lp-prose">
+            {s.paras.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>
