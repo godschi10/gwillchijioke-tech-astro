@@ -1,3 +1,9 @@
+## 0.9.64
+
+- RESOURCES RS-1→RS-3 — /resources/ rebuilt natively as "the shelf": hero strip `>_ 9 tools · 3 tracks · 0 affiliate links`; the home `/tools` door extracted to `ToolsDoor.astro` and reused; three track band heads (H2 `>_ /android` · `>_ /web-dev` · `>_ /infra`, `3 tools`, blurbs kept); nine tool cards (H3 15/700 + 24px brand badge, 1 FREE (ADB) / 8 OPEN SOURCE, desc 3-line clamp, 44px `Learn more ›` _blank + noopener noreferrer).
+- Replaces the 10 purple `badge-*` badges and the `Free / Open Source` string; ADB link now the final `developer.android.com/tools/adb`; "infrastructure guides" → "posts" in two descriptions; heading outline fixed (17 H2 → 7 H2 + 9 H3).
+- docH 5,243 → 3,615; 0 images, 11 requests, 8.2 KB gz; CLS 0, 0 overflow.
+
 ## 0.9.63
 
 - /contact/ intro copy nit: "pick a category below" → "pick a category in the form" (the chips sit under the intro now; the select is in the form).

@@ -1,6 +1,164 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// RESOURCES RS-1→RS-3 — /resources/ is a native page: hero (crumb, kicker,
+// H1, intro, derived mono strip) → shared /tools door (ToolsDoor) → three
+// track bands (44px band head + blurb) with nine one-column tool cards
+// carrying the green brand badge. Head metadata (title/description/canonical/
+// bodyClass) stays in the page record; the body is built here. All styles
+// live under .rs-* in ta3.css.
+import Base from '../layouts/Base.astro';
+import ToolsDoor from '../components/ToolsDoor.astro';
 import data from '../data/content/pages/resources.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Resources', path: '/resources/' },
+];
+const schema = pageJson('WebPage', 'Resources', '/resources/', Astro.site, String(data.description || ''));
+
+// One source for the nine tools, the three tracks, the counts in the strip
+// and the "N tools" right label. FREE = the AOSP platform pair; everything
+// else is OPEN SOURCE. No affiliate/ref/utm params on any href.
+type Badge = 'FREE' | 'OPEN SOURCE';
+type Tool = { name: string; badge: Badge; desc: string; href: string };
+type Track = { id: string; blurb: string; tools: Tool[] };
+
+const TRACKS: Track[] = [
+  {
+    id: 'android',
+    blurb: "For testing, automation, and reading what your phone doesn't want you to see.",
+    tools: [
+      {
+        name: 'ADB & Fastboot',
+        badge: 'FREE',
+        href: 'https://developer.android.com/tools/adb',
+        desc: 'The command-line toolkit every Android power user needs. Debug, sideload, unlock bootloaders — all over a USB cable.',
+      },
+      {
+        name: 'Scrcpy',
+        badge: 'OPEN SOURCE',
+        href: 'https://github.com/Genymobile/scrcpy',
+        desc: 'Mirror and control your Android screen from your desktop — low latency, no root, no app install on the phone.',
+      },
+      {
+        name: 'Termux',
+        badge: 'OPEN SOURCE',
+        href: 'https://termux.dev/',
+        desc: 'A full Linux terminal on your Android phone. Bash, Python, SSH, git — no root needed. I draft posts inside it.',
+      },
+    ],
+  },
+  {
+    id: 'web-dev',
+    blurb: 'What powers this site — and every other site I build.',
+    tools: [
+      {
+        name: 'Nginx',
+        badge: 'OPEN SOURCE',
+        href: 'https://nginx.org/',
+        desc: 'Web server, reverse proxy, and FastCGI cache layer. The config powering this exact site is documented in my infrastructure posts.',
+      },
+      {
+        name: 'Redis',
+        badge: 'OPEN SOURCE',
+        href: 'https://redis.io/',
+        desc: 'In-memory data store used everywhere — object cache, transients, session storage, rate-limiting. Full configs in the blog.',
+      },
+      {
+        name: 'PHP 8.3 + OPcache',
+        badge: 'OPEN SOURCE',
+        href: 'https://www.php.net/',
+        desc: 'PHP with an optimized OPcache config — no bloated plugin stacks, no "managed WordPress" overhead.',
+      },
+    ],
+  },
+  {
+    id: 'infra',
+    blurb: 'CLI tools, monitoring, and the terminal toolkit I live in.',
+    tools: [
+      {
+        name: 'Docker',
+        badge: 'OPEN SOURCE',
+        href: 'https://docs.docker.com/',
+        desc: 'Container runtime for running isolated dev environments, CI runners, and self-hosted services without polluting the host OS.',
+      },
+      {
+        name: 'Git',
+        badge: 'OPEN SOURCE',
+        href: 'https://git-scm.com/',
+        desc: 'Distributed version control — branching, cherry-picking, hooks, and mirroring across GitHub + GitLab.',
+      },
+      {
+        name: 'Linux Ubuntu Server',
+        badge: 'OPEN SOURCE',
+        href: 'https://ubuntu.com/server',
+        desc: 'Oracle Cloud free tier — Nginx, PHP, Redis, and everything documented in the infrastructure posts on this blog.',
+      },
+    ],
+  },
+];
+
+const toolTotal = TRACKS.reduce((n, t) => n + t.tools.length, 0);
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm rs-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Resources</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /resources</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Tools I actually use.</h1>
+            <p class="rs-intro">No affiliate links, no filler — every tool listed here has survived at least 6 months on my machine. Broken into 3 tracks so you only read what matters to you.</p>
+          </div>
+        </div>
+      </div>
+      <p class="rs-strip"><span class="rs-strip__prompt">&gt;_</span> {toolTotal} tools · {TRACKS.length} tracks · 0 affiliate links</p>
+
+      <ToolsDoor />
+    </div>
+  </section>
+
+  <section class="section-sm rs-main">
+    <div class="wrap">
+      {TRACKS.map((track) => (
+        <div class="rs-track" data-track={track.id}>
+          <div class="rs-track__head">
+            <h2 class="rs-track__label"><span class="rs-track__prompt">&gt;_</span> /{track.id}</h2>
+            <p class="rs-track__meta"><span class="rs-track__count">{track.tools.length} tools</span></p>
+          </div>
+          <p class="rs-track__blurb">{track.blurb}</p>
+          <div class="rs-cards">
+            {track.tools.map((tool) => (
+              <article class="rs-card">
+                <div class="rs-card__head">
+                  <h3 class="rs-card__name">{tool.name}</h3>
+                  <span class="rs-badge">{tool.badge}</span>
+                </div>
+                <p class="rs-card__desc">{tool.desc}</p>
+                <div class="rs-card__foot">
+                  <a class="rs-card__cta" href={tool.href} target="_blank" rel="noopener noreferrer">Learn more <span aria-hidden="true">›</span></a>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>

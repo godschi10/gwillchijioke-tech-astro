@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import NewsletterBand from '../components/NewsletterBand.astro';
+import ToolsDoor from '../components/ToolsDoor.astro';
 import home from '../data/content/home.json';
 import heldSlugs from '../data/content/held.json';
 import { posts } from '../lib/routes';
@@ -17,7 +18,6 @@ import { shortDate } from '../lib/dates';
 import { cleanMetadata } from '../lib/post-schema';
 import { local } from '../lib/media';
 import { url } from '../lib/url';
-import { GROUPS } from '../data/tools-groups';
 import { catGlyphSvg } from '../data/cat-glyphs';
 
 const { featured, sections, newsletter } = home as any;
@@ -81,11 +81,9 @@ const rail = allPosts
 
 const stats = siteStats();
 
-// HOME leg H2 — /tools door: count comes from the shared catalogue (GROUPS),
-// which also feeds the /tools/ hub bands and each tool page's related graph.
-const toolCount = GROUPS.reduce((n, g) => n + g.items.length, 0);
-const toolGlyph =
-  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 15l3-3 3 3"/><path d="M12 12V8"/></svg>';
+// HOME leg H2 — /tools door lives in ToolsDoor.astro (shared with /resources/):
+// count comes from the shared catalogue (GROUPS), which also feeds the /tools/
+// hub bands and each tool page's related graph.
 
 // HOME leg H3 — category bands use the hub's band grammar: a 44px head
 // (`>_ /web-dev`, `N posts`, `All ›`) over the lead card and two text rows.
@@ -208,23 +206,7 @@ const bands = catSections
       </div>
     </section>
 
-    <section class="home-tools" aria-label="Free tools">
-      <div class="home-tools__head">
-        <h2 class="home-tools__label"><span class="home-tools__prompt">&gt;_</span> /tools</h2>
-        <p class="home-tools__meta">
-          <span class="home-tools__count">{toolCount} tools ·</span>
-          <a class="home-tools__all" href={local('/tools/')} aria-label="All tools">All ›</a>
-        </p>
-      </div>
-      <a class="tool-card tool-card--apk home-tools__tile" href={local('/tools/')}>
-        <span class="tool-card__icon tool-card__icon--md" set:html={toolGlyph} />
-        <span class="tool-card__body">
-          <span class="tool-card__title">{toolCount} free in-browser tools</span>
-          <span class="tool-card__job">Compress images, make QR codes, format JSON, clean .htaccess — nothing uploaded.</span>
-        </span>
-        <span class="tool-card__chev" aria-hidden="true">›</span>
-      </a>
-    </section>
+    <ToolsDoor />
   </div>
 
   {
