@@ -1,6 +1,155 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// ABOUT AB-1→AB-3 — /about/ is a native page: hero (crumb, kicker, H1, sub,
+// 72px author strip, 2×2 stat tiles) → "I started this blog…" prose →
+// "What I cover" (three rs-card cover cards, no badge) → method paragraph →
+// >_ /stack callout → CTA (48px solid primary + two 44px ghosts). Head
+// metadata (title/description/canonical/bodyClass) stays in the page record;
+// the body is built here. Counters come from siteStats(); styles live under
+// .ab-* in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/about.json';
+import { url, absUrl } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { siteStats } from '../lib/site-stats';
+
+const stats = siteStats();
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about/' },
+];
+// Same description for meta / og / twitter (Base) and the AboutPage JSON-LD.
+const description = String(data.description || '');
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: 'About',
+  url: absUrl('/about/', Astro.site),
+  isPartOf: { '@type': 'WebSite', url: absUrl('/', Astro.site) },
+  ...(description ? { description } : {}),
+};
+
+// One Gravatar URL, s=160 only — no srcset, so the 72×72 avatar is a single
+// ~12.9 KB request.
+const AVATAR =
+  'https://secure.gravatar.com/avatar/6f6a6d0ec2479e2dd49499176bcb82a27a68a6c01249913c1cd74cd69487412e?s=160&d=robohash&r=g';
+
+// Four tiles: posts/tools/since are derived; sponsored posts is always 0.
+const TILES = [
+  { value: String(stats.guides), label: 'posts published' },
+  { value: String(stats.tools), label: 'free tools' },
+  { value: String(stats.since), label: 'writing since' },
+  { value: '0', label: 'sponsored posts' },
+];
+
+// Cover cards reuse the /resources/ rs-card block minus the brand badge.
+const COVER = [
+  {
+    num: '01',
+    title: 'Android',
+    desc: 'Real-world usage, settings, battery, permissions, and what each update actually changes. Not app development.',
+    href: '/category/android/',
+  },
+  {
+    num: '02',
+    title: 'Web development',
+    desc: 'Performance work, WordPress engineering and caching strategies that hold under load.',
+    href: '/category/web-dev/',
+  },
+  {
+    num: '03',
+    title: 'Infrastructure',
+    desc: 'Self-hosting, server configs, Redis, Nginx and the software layer underneath both.',
+    href: '/resources/',
+  },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm ab-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">About</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /about</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:12px 0;letter-spacing:-.03em">What I've tested, and how I checked it.</h1>
+            <p class="ab-sub">Web developer and Android tester — hands-on posts about the stack I run and the devices I test.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ab-author">
+        <img
+          class="ab-author__avatar"
+          src={AVATAR}
+          width="72"
+          height="72"
+          loading="eager"
+          alt=""
+        />
+        <div class="ab-author__meta">
+          <p class="ab-author__name">G-will Chijioke</p>
+          <p class="ab-author__role">Web developer &amp; Android tester · Lagos</p>
+        </div>
+      </div>
+
+      <div class="ab-stats">
+        {TILES.map((tile) => (
+          <div class="ab-tile">
+            <strong class="ab-tile__num">{tile.value}</strong>
+            <span class="ab-tile__label">{tile.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section-sm ab-main">
+    <div class="wrap">
+      <p class="ab-p">I started this blog because most Android content online is either a repackaged press release or a YouTube script optimized for watch time, not accuracy.</p>
+
+      <h2 class="ab-h2">What I cover</h2>
+      <div class="ab-cards">
+        {COVER.map((card) => (
+          <article class="rs-card ab-card">
+            <p class="ab-card__num"><span class="ab-card__prompt">&gt;_</span> {card.num}</p>
+            <h3 class="ab-card__title">{card.title}</h3>
+            <p class="ab-card__desc">{card.desc}</p>
+            <div class="rs-card__foot">
+              <a class="rs-card__cta" href={url(card.href)}>{card.title} <span aria-hidden="true">›</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <p class="ab-p">Where I've tested something on my own devices, the post says so and what I used; where a post is documentation-based, it says that too. Software updates can affect results — verify settings on your own device.</p>
+
+      <div class="ab-stack">
+        <p class="ab-stack__label"><span class="ab-stack__prompt">&gt;_</span> /stack</p>
+        <p class="ab-stack__text">The stack I write about is the stack I run: an Oracle free-tier VPS, Nginx, PHP 8.3 and Redis — with the same configs I share in my infrastructure posts.</p>
+      </div>
+
+      <div class="ab-cta">
+        <h2 class="ab-cta__title">Have something worth testing?</h2>
+        <a href={url('/contact/')} class="btn btn-primary ab-cta__primary">Get in touch →</a>
+        <div class="ab-cta__ghosts">
+          <a href={url('/services/')} class="btn btn-ghost ab-cta__ghost">See the services →</a>
+          <a href={url('/tools/')} class="btn btn-ghost ab-cta__ghost">Free tools →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

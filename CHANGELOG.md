@@ -1,3 +1,10 @@
+## 0.9.65
+
+- ABOUT AB-1→AB-3 — /about/ native rewrite: 72px author strip (Gravatar s=160, 12.9 KB, was 36.8 KB), 4 stat tiles 2×2 (41 posts · 18 tools from siteStats; `2025` writing since; 0 sponsored), What I cover as 3 numbered cards → /category/android/, /category/web-dev/, /resources/, §03 prose trimmed of the universal claim, stack callout rewritten ("The stack I write about is the stack I run…"), CTA H2 + 48px Get in touch → /contact/ + 44px ghosts → /services/ and /tools/ (main links 2 → 7).
+- `siteStats().years` → `since` derived from the earliest post (2025); /author/gwill/ row now `writing since 2025`; `4 years writing` gone.
+- `SITE.description`, /about/ meta and home sr-only H1 cleaned — "method stated in each one" 0 in dist, CP-4 parity holds, guide heads still only the 24 held template posts.
+- docH 3,188 → 2,790; 12 requests, 1 image; CLS 0, 0 overflow.
+
 ## 0.9.64
 
 - RESOURCES RS-1→RS-3 — /resources/ rebuilt natively as "the shelf": hero strip `>_ 9 tools · 3 tracks · 0 affiliate links`; the home `/tools` door extracted to `ToolsDoor.astro` and reused; three track band heads (H2 `>_ /android` · `>_ /web-dev` · `>_ /infra`, `3 tools`, blurbs kept); nine tool cards (H3 15/700 + 24px brand badge, 1 FREE (ADB) / 8 OPEN SOURCE, desc 3-line clamp, 44px `Learn more ›` _blank + noopener noreferrer).

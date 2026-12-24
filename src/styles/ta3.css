@@ -2547,3 +2547,184 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 }
 .rs-card__cta:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (hover: hover) { .rs-card__cta:hover { color: var(--green-hover); } }
+
+/* ══ AB-1→3 · /about/ native page — 72px author strip, 2×2 stat tiles,
+   three rs-card cover cards (minus badge), >_ /stack callout and the CTA
+   (48px solid primary + two 44px ghosts). 390: wrap 358 → tiles 174×84 with
+   a 10px gap. ══════════════════════════════════════════════════════════════ */
+.ab-hero { padding-top: var(--sp-6); padding-bottom: 0; }
+.ab-main { padding-top: 0; padding-bottom: 0; }
+.ab-hero .about-hero { margin-bottom: 14px; }
+
+.ab-sub {
+  margin: 0;
+  max-width: 56ch;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--mid);
+}
+
+/* author strip: 72×72 avatar (radius 16), name 17/700, role 12.5 dim */
+.ab-author { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ab-author__avatar {
+  flex: 0 0 auto;
+  display: block;
+  width: 72px;
+  height: 72px;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 16px;
+  object-fit: cover;
+  background: linear-gradient(160deg, #0a1f22, var(--surface) 75%);
+}
+.ab-author__meta { min-width: 0; }
+.ab-author__name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.ab-author__role {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+
+/* 2×2 stat tiles: 174×84, radius 14, 12px pad, number 22/800 mono green */
+.ab-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 14px;
+}
+.ab-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 84px;
+  padding: 12px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+}
+.ab-tile__num {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--green);
+}
+.ab-tile__label { font-size: 11.5px; line-height: 1.3; color: var(--dim); }
+
+/* prose + H2 */
+.ab-main .ab-p { margin: 0 0 12px; font-size: 14px; line-height: 1.6; color: var(--mid); }
+.ab-h2 {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+
+/* cover cards: the rs-card block minus the brand badge */
+.ab-cards { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.ab-card__num {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--green);
+}
+.ab-card__prompt { color: var(--green); }
+.ab-card__title {
+  margin: 4px 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.01em;
+  color: var(--text);
+}
+.ab-card__desc {
+  margin: 4px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--dim);
+  overflow-wrap: break-word;
+}
+
+/* >_ /stack callout: radius 12, green wash, 2px green left rule */
+.ab-stack {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--green);
+  border-radius: 12px;
+  background: rgba(0, 255, 145, .04);
+}
+.ab-stack__label {
+  margin: 0 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--green);
+}
+.ab-stack__prompt { color: var(--green); }
+.ab-stack__text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mid);
+  overflow-wrap: break-word;
+}
+
+/* CTA: 48px solid primary full width, two 44px ghosts 10px apart */
+.ab-cta { margin-top: 16px; }
+.ab-cta__title {
+  margin: 0 0 10px;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  color: var(--text);
+}
+.ab-cta__primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+}
+.ab-cta__ghosts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.ab-cta__ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+@media (max-width: 340px) {
+  .ab-cta__ghost { padding: 0 4px; font-size: 10.5px; }
+}
+
+/* cover-card foot: the rs-card foot keeps 4px top padding; here the card's
+   44px link row sits flush under the two-line desc. */
+.ab-card .rs-card__foot { padding-top: 0; }
