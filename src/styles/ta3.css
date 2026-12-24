@@ -528,12 +528,35 @@
   .footer-bottom .js-to-top span { color: inherit; }
 }
 
-/* ── AR-1 · article header: mobile breadcrumb, two-tier meta, dek ───────── */
-@media (max-width: 640px) {
-  /* Captured trail is Home / All posts / Category / Title. Keep Home › Category. */
-  .breadcrumb-list li:nth-child(2),
-  .breadcrumb-list li:nth-child(n+4) { display: none; }
+/* ── CP-1 · route-derived breadcrumbs: one line, CSS-only ellipsis ────────
+   Trail comes from crumbsFor(path); the full title stays in the DOM and the
+   last crumb ellipsizes here. Links stay 44px tall, var(--dim), hover green. */
+.breadcrumb[data-crumbs] .breadcrumb-list {
+  display: flex; flex-wrap: nowrap; align-items: center; overflow: hidden;
 }
+.breadcrumb[data-crumbs] .breadcrumb-list li { min-width: 0; }
+.breadcrumb[data-crumbs] .breadcrumb-list a {
+  flex: 0 0 auto; white-space: nowrap; display: inline-flex; align-items: center;
+  min-height: 44px; color: var(--dim);
+}
+.breadcrumb[data-crumbs] .breadcrumb-list a:hover,
+.breadcrumb[data-crumbs] .breadcrumb-list a:focus-visible { color: var(--green); }
+.breadcrumb[data-crumbs] .breadcrumb-list li:last-child {
+  flex: 0 1 auto; min-width: 0; overflow: hidden;
+}
+.breadcrumb[data-crumbs] .breadcrumb-current {
+  display: block; flex: 0 1 auto; min-width: 0; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 640px) {
+  /* N >= 4 trails (Home › Categories › [Parent ›] Leaf/Title) drop ONLY the
+     Categories step so a post / nested-category trail keeps 3 items; a 3-item
+     trail (Home › Categories › Web Dev) keeps Categories. */
+  .breadcrumb[data-crumbs="4"] [data-crumb="categories"],
+  .breadcrumb[data-crumbs="5"] [data-crumb="categories"] { display: none; }
+}
+
+/* ── AR-1 · article header: two-tier meta, dek ──────────────────────────── */
 /* King (screenshots): the article-meta is the ORIGINAL captured design again
    (theme.css rules: flex row gap 14px, 13px type, 32px avatar with the green
    ring + halo, mono uppercase UPDATED, long date) — no ta3 overrides except:

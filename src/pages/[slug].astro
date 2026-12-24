@@ -8,7 +8,7 @@ import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 import { postPaths } from '../lib/routes';
 import { buildPostSchema, cleanMetadata } from '../lib/post-schema';
-import { parseCrumbs } from '../lib/breadcrumbs';
+import { parseCrumbs, crumbsFor, crumbNavHtml } from '../lib/breadcrumbs';
 import { SITE } from '../data/site/nav';
 import '../styles/share.css';
 
@@ -136,7 +136,9 @@ const fullTitle = `${seoHeadline} - ${SITE.name}`;
 const seoTitle = fullTitle.length <= 60
   ? fullTitle
   : (seoHeadline.length <= 60 ? seoHeadline : `${seoHeadline.slice(0, 59).trimEnd()}\u2026`);
-const parsedCrumbs = parseCrumbs(String(fragments.breadcrumb || ''), canonicalPath);
+// CP-1: post trails follow the route/category taxonomy; full title, no "…".
+const routeCrumbs = crumbsFor(canonicalPath);
+const parsedCrumbs = routeCrumbs ?? parseCrumbs(String(fragments.breadcrumb || ''), canonicalPath);
 const crumbs = parsedCrumbs.length ? parsedCrumbs : [
   { name: 'Home', path: '/' },
   { name: 'All posts', path: '/all-posts/' },
@@ -157,7 +159,9 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
   <section class="section-sm" id="top">
     <div class="wrap">
-      <Fragment set:html={f(fragments.breadcrumb)} />
+      {routeCrumbs?.length
+        ? <Fragment set:html={f(crumbNavHtml(routeCrumbs))} />
+        : <Fragment set:html={f(fragments.breadcrumb)} />}
 
       <div class="article-layout">
         <article

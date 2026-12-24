@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import { BASE_NS } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
-import { pageJson, parseCrumbs } from '../lib/breadcrumbs';
+import { pageJson, parseCrumbs, crumbsFor, crumbNavHtml } from '../lib/breadcrumbs';
 import { sanitizeHtml } from '../lib/sanitize';
 import { paginationInfo, pageNumberedDescription } from '../lib/routes';
 import { applySiteStats } from '../lib/site-stats';
@@ -27,7 +27,10 @@ const cleanName = path.startsWith('/author/')
     .replace(/\s*[-|]\s*G-will Chijioke.*$/i, '')
     .replace(/\s+tag archive$/i, '')
     .trim();
-const parsedCrumbs = parseCrumbs(String(data.breadcrumb || data.body || ''), path);
+// CP-1: routed archives (category/tag/all-posts) take the trail from the route;
+// static pages keep the captured trail via parseCrumbs().
+const routeCrumbs = crumbsFor(path);
+const parsedCrumbs = routeCrumbs ?? parseCrumbs(String(data.breadcrumb || data.body || ''), path);
 const crumbs = path === '/' ? [] : (parsedCrumbs.length ? parsedCrumbs : [
   { name: 'Home', path: '/' },
   { name: cleanName, path },
@@ -40,10 +43,19 @@ const kind = path.startsWith('/author/')
 const schema = pageJson(kind, cleanName, path, Astro.site, String(data.description || ''));
 const noindex = Astro.props.noindex ?? Boolean(data.noindex);
 const f = (html: string) => sanitizeHtml(shortCapturedDates(applySiteStats((html || '').replaceAll('%BASE%', BASE_NS))));
+// CP-1: replace the captured <nav class="breadcrumb"> in the body with the
+// generated trail (same classes, no inline --c); static pages unchanged.
+const bodyHtml = (() => {
+  const body = String(data.body || '');
+  const nav = routeCrumbs?.length ? crumbNavHtml(routeCrumbs) : '';
+  if (!nav) return body;
+  const re = /<nav\b[^>]*class="[^"]*\bbreadcrumb\b[^"]*"[^>]*>[\s\S]*?<\/nav>/i;
+  return re.test(body) ? body.replace(re, () => nav) : `${nav}${body}`;
+})();
 ---
 
 <Base title={data.title} description={description} canonical={data.canonical || undefined} bodyClass={data.bodyClass} noindex={noindex} breadcrumbs={crumbs} prev={pg?.prev} next={pg?.next} ldJson={schema ? [jsonLd(schema)] : []}>
   {/* the captured body already CONTAINS the breadcrumb — rendering data.breadcrumb too
       doubled it (bc=4 vs 2 on every list page) and inflated docH */}
-  <Fragment set:html={f(data.body)} />
+  <Fragment set:html={f(bodyHtml)} />
 </Base>

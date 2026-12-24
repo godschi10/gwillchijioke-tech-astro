@@ -1,3 +1,9 @@
+## 0.9.56
+
+- ARCHIVE CP-1 — breadcrumbs now derive from the route (`crumbsFor(path)`), feeding the visible nav and the BreadcrumbList JSON-LD from one array: `/category/<a>/` → `Home › Categories › <Name>`, nested `Home › Categories › Android › Android Tutorials`, paginated `… › Page N`, posts `Home › Categories › <Category> › <Title>` (child-category posts use the leaf crumb; uncategorised → `Home › All posts › <Title>`), tags `Home › <Tag>`. Fixes 55 wrong `All posts` trails and 34 `…`-truncated schema names.
+- Full titles in DOM + schema (CSS-only ellipsis on the last crumb); current crumb plain `var(--text)`, no inline category colour; AR-1 `li:nth-child(n+4)` hide rule replaced by `data-crumbs` / `data-crumb="categories"` (hide only Categories at ≥4 segments ≤640).
+- Build 106 pages, `npm run check` OK; 0 overflow at 390/360/320.
+
 ## 0.9.55
 
 - HOME leg H4 — media honesty + newsletter console: the featured post renders once (hero only; band lead is now the next card), images are deduped by resolved URL (redis-768 once), image-less leads use a text-led variant (no 16:9 hole, no `.media-fallback`), non-lead rows carry 36px category glyph tiles (`cat-glyphs.ts`), card images get the phone `sizes` clause.
