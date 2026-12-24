@@ -1,3 +1,7 @@
+## 0.9.63
+
+- /contact/ intro copy nit: "pick a category below" → "pick a category in the form" (the chips sit under the intro now; the select is in the form).
+
 ## 0.9.62
 
 - CONTACT CT-1→CT-3 — /contact/ rebuilt natively: hero keeps H1 "I read every message personally.", intro ends "…pick a category below and send it over." (em dash, no reply promise), two 44px chips → /search/ and /start-here/.
