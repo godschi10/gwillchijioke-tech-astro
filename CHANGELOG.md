@@ -1,3 +1,7 @@
+## 0.9.66
+
+- /author/gwill/ avatar trim: the 2x Gravatar source drops from s=360 (35.9 KB) to s=240 (~21 KB) for the 116px box — the last oversized avatar on the site.
+
 ## 0.9.65
 
 - ABOUT AB-1→AB-3 — /about/ native rewrite: 72px author strip (Gravatar s=160, 12.9 KB, was 36.8 KB), 4 stat tiles 2×2 (41 posts · 18 tools from siteStats; `2025` writing since; 0 sponsored), What I cover as 3 numbered cards → /category/android/, /category/web-dev/, /resources/, §03 prose trimmed of the universal claim, stack callout rewritten ("The stack I write about is the stack I run…"), CTA H2 + 48px Get in touch → /contact/ + 44px ghosts → /services/ and /tools/ (main links 2 → 7).
