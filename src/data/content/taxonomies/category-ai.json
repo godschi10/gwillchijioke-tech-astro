@@ -1,7 +1,7 @@
 {
   "name": "category-ai",
   "title": "AI - G-will Chijioke",
-  "description": "Browse every AI guide on G-will Chijioke - hands-on tutorials, tested before publishing.",
+  "description": "AI engineering posts: local models, edge inference, harnesses and the workflows that hold up beyond a demo.",
   "canonical": "/category/ai/",
   "bodyClass": "archive category category-ai category-97 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "",

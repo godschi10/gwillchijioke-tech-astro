@@ -65,6 +65,8 @@ const canonicalPath = canonical
 const canonicalHref = absUrl(canonicalPath, site);
 const siteHome = absUrl('/', site);
 const ogImageAbs = absUrl(ogImage, site);
+// og:image:alt / twitter:image:alt — one source for both image alt metas.
+const imageAlt = 'G-will Chijioke — Android, web engineering and software posts';
 // og:image:width/height must describe the file actually served: the template
 // hard-coded 1200×630 while article images are 1024×683 (showcase WebP) or
 // 1200×675 (16:9 originals). Derive from the local file; fall back to 1200×630
@@ -104,6 +106,7 @@ const siteSchema = jsonLd({
   name: SITE.title,
   url: siteHome,
   inLanguage: 'en',
+  description: SITE.description,
   potentialAction: {
     '@type': 'SearchAction',
     target: { '@type': 'EntryPoint', urlTemplate: `${siteHome}search/?s={search_term_string}` },
@@ -151,12 +154,12 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platf
     <meta property="og:image" content={ogImageAbs} />
     <meta property="og:image:width" content={String(ogImageW)} />
     <meta property="og:image:height" content={String(ogImageH)} />
-    <meta property="og:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageAbs} />
-    <meta name="twitter:image:alt" content="G-will Chijioke: Android tutorials, web engineering and software guides" />
+    <meta name="twitter:image:alt" content={imageAlt} />
 
     {/* TA-1: canonical is emitted even while SITE_NOINDEX is on — it is a URL
         statement (which URL is the one for this content), not an indexability

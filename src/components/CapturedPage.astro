@@ -40,7 +40,9 @@ const kind = path.startsWith('/author/')
   : (path.startsWith('/category/') || path.startsWith('/tag/') || path.startsWith('/all-posts/') || path === '/tools/')
     ? 'CollectionPage'
     : 'WebPage';
-const schema = pageJson(kind, cleanName, path, Astro.site, String(data.description || ''));
+// The page JSON-LD carries the same description the <head> metas get (including
+// the paginated "Page N of M:" prefix) so meta == og == twitter == JSON-LD.
+const schema = pageJson(kind, cleanName, path, Astro.site, String(description || ''));
 const noindex = Astro.props.noindex ?? Boolean(data.noindex);
 const f = (html: string) => sanitizeHtml(shortCapturedDates(applySiteStats((html || '').replaceAll('%BASE%', BASE_NS))));
 // CP-1: replace the captured <nav class="breadcrumb"> in the body with the

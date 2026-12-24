@@ -1,7 +1,7 @@
 {
   "name": "all-posts",
   "title": "All Posts - G-will Chijioke",
-  "description": "Every guide on G-will Chijioke - Android, web development, and software engineering tutorials. Newest first.",
+  "description": "Every post on G-will Chijioke: Android, web engineering and software, newest first.",
   "canonical": "/all-posts/",
   "bodyClass": "blog wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">All posts</span></li>\n</ol>\n</nav>",

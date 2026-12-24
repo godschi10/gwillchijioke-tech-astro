@@ -279,8 +279,15 @@ def normalize_description(text: str, rel: Path | None) -> str:
     cut the overflow mid-sentence, which is where the dangling "The full." and
     the glued template descriptions came from. Now only over-long text is
     trimmed, on a sentence boundary, ending with an ellipsis.
+
+    CP-4: descriptions have ONE source (the record `description` prop) that
+    feeds <meta name="description">, og:description, twitter:description and
+    the page JSON-LD. clean_text() rewrites em dashes to colons for captured
+    titles; doing that here would split the meta tags from the JSON-LD (which
+    is rendered at Astro build time and never passes through this script), so
+    descriptions keep their punctuation verbatim.
     """
-    text = clean_text(text)
+    text = re.sub(r'\s+', ' ', htmlmod.unescape(htmlmod.unescape(text or ''))).strip()
     if len(text) <= 160:
         return text
     cut = -1
@@ -309,11 +316,13 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
         if not c:
             return tag
         key = re.search(r'\b(name|property)="([^"]+)"', tag, re.I).group(2).lower()
-        text = clean_text(c.group(1))
         if 'description' in key:
-            text = normalize_description(text, rel)
+            # normalize_description does its own unescape/whitespace pass and
+            # keeps punctuation (clean_text would rewrite the record's em dash
+            # to a colon in the metas only, splitting them from the JSON-LD).
+            text = normalize_description(c.group(1), rel)
         else:
-            text = shorten(text, 65)
+            text = shorten(clean_text(c.group(1)), 65)
         return tag[:c.start(1)] + htmlmod.escape(text, quote=True) + tag[c.end(1):]
     html = META_TAG.sub(meta_sub, html)
     if rel is not None:
@@ -325,30 +334,13 @@ def clean_meta(html: str, rel: Path | None = None) -> str:
             tag_label = 'DevOps' if tag == 'devops' else (tag.upper() if len(tag) <= 3 else tag.title())
             page_label = (' \u2014 Page ' + page_m.group(1)) if page_m else ''
             new_title = htmlmod.escape(tag_label + ' articles' + page_label + ' | ' + SITE_NAME)
-            new_desc = htmlmod.escape('Browse every ' + tag + ' guide from ' + SITE_NAME + ': practical tutorials, tested workflows and the details that hold up after the demo.' + (' Page ' + page_m.group(1) + '.' if page_m else ''), quote=True)
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
-            html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + new_desc + r'\2', html, count=1, flags=re.I)
         author_m = re.match(r'author/gwill/page/(\d+)/index\.html$', rel.as_posix())
         if author_m:
             # TA-4a: one brand, one separator: "Posts by G-will Chijioke — Page N"
             new_title = htmlmod.escape('Posts by G-will Chijioke \u2014 Page ' + author_m.group(1))
             html = re.sub(r'<title>.*?</title>', '<title>' + new_title + '</title>', html, flags=re.S | re.I)
             html = re.sub(r'(<meta\s+(?:property|name)="(?:og:title|twitter:title)"\s+content=")[^"]*(")', r'\1' + new_title + r'\2', html, flags=re.I)
-        PAGE_DESCRIPTIONS = {
-            'contact/index.html': 'Contact G-will Chijioke for custom WordPress builds, Android testing, performance work and technical consulting. Replies personally.',
-            'start-here/index.html': 'New here? Start with the Android, web development and software guides, free tools and topics that define this site.',
-            'author/gwill/index.html': 'G-will Chijioke is a web developer and Android tester in Lagos. Browse every guide he has tested and published.',
-            'case-studies/index.html': 'Selected client work from G-will Chijioke: WordPress builds, performance recoveries and organic-growth projects.',
-            'category/index.html': 'Browse every category on G-will Chijioke: Android, web development, software engineering and Gutenberg.',
-            'category/android/index.html': 'Android guides tested on real devices: permissions, battery, storage and the settings that actually change daily use.',
-            'category/software/index.html': 'Software engineering guides: architecture, debugging, tooling and the practices that survive production.',
-            'category/web-dev/index.html': 'Web development guides: performance, accessibility, WordPress engineering and the modern browser platform.',
-            'category/ai/index.html': 'AI engineering guides: local models, edge inference, harnesses and the workflows that hold up beyond a demo.',
-            'category/gutenberg/index.html': 'Gutenberg guides: block patterns, theme.json, styling and the editor APIs that shape modern WordPress builds.',
-        }
-        if rel.as_posix() in PAGE_DESCRIPTIONS:
-            desc = htmlmod.escape(PAGE_DESCRIPTIONS[rel.as_posix()], quote=True)
-            html = re.sub(r'(<meta\s+name="description"\s+content=")[^"]*(")', r'\1' + desc + r'\2', html, count=1, flags=re.I)
         m = re.search(r'/page/(\d+)/index\.html$', rel.as_posix())
         if m:
             page_no = m.group(1)

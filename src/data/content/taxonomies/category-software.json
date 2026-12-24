@@ -1,7 +1,7 @@
 {
   "name": "category-software",
   "title": "Software - G-will Chijioke",
-  "description": "Software engineering guides, tools, and best practices. Also see Web Dev | Android",
+  "description": "Software engineering posts: architecture, debugging, tooling and the practices that survive production.",
   "canonical": "/category/software/",
   "bodyClass": "archive category category-software category-9 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "",

@@ -1,7 +1,7 @@
 {
   "name": "contact",
   "title": "Contact - G-will Chijioke",
-  "description": "Android tutorials and web engineering, tested first.",
+  "description": "Contact G-will Chijioke for custom WordPress builds, Android testing, performance work and technical consulting. Replies personally.",
   "canonical": "/contact/",
   "bodyClass": "wp-singular page-template page-template-template-contact page-template-template-contact-php page page-id-76 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">Contact</span></li>\n</ol>\n</nav>",

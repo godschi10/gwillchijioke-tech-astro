@@ -1,7 +1,7 @@
 {
   "name": "category-gutenberg",
   "title": "Gutenberg - G-will Chijioke",
-  "description": "Browse every Gutenberg guide on G-will Chijioke - hands-on tutorials, tested before publishing.",
+  "description": "Gutenberg posts: block patterns, theme.json, styling and the editor APIs that shape modern WordPress builds.",
   "canonical": "/category/gutenberg/",
   "bodyClass": "archive category category-gutenberg category-88 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "",

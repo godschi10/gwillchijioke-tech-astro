@@ -1,7 +1,7 @@
 {
   "name": "about",
   "title": "About - G-will Chijioke",
-  "description": "What I've tested and how I checked it: Android and web engineering guides from G-will Chijioke, with the method stated in each one.",
+  "description": "What I've tested and how I checked it: Android and web engineering posts from G-will Chijioke, with the method stated in each one.",
   "canonical": "/about/",
   "bodyClass": "wp-singular page-template page-template-page-about page-template-page-about-php page page-id-74 wp-embed-responsive wp-theme-gwill-tech-theme gwill-sticky-header",
   "breadcrumb": "<nav class=\"breadcrumb\" style=\"margin-bottom:var(--sp-4)\" aria-label=\"Breadcrumb\">\n<ol class=\"breadcrumb-list\">\n<li><a href=\"%BASE%/\" class=\"bc-home-link\"><span class=\"bc-prompt\">&gt;_</span>Home</a></li>\n<li><span class=\"breadcrumb-current\" aria-current=\"page\">About</span></li>\n</ol>\n</nav>",

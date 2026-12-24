@@ -62,5 +62,5 @@ export const SITE = {
   name: 'G-will Chijioke',
   title: 'G-will Chijioke | Android & Web Engineering',
   description:
-    'Hands-on Android tutorials, web development and software engineering guides from G-will Chijioke, with the method stated in each one.',
+    'Hands-on Android tutorials, web engineering and software posts from G-will Chijioke — with the method stated in each one.',
 };

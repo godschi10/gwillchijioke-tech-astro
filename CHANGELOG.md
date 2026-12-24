@@ -1,3 +1,10 @@
+## 0.9.59
+
+- ARCHIVE CP-4 — head descriptions now come from ONE source per page: `description` record drives meta, og:description, twitter:description and page JSON-LD (`PAGE_DESCRIPTIONS` + the tag meta-only rewrite in optimize-build.py deleted). meta == og == twitter on all 105 pages, 0 over 160.
+- "guide(s)" → "posts" across heads: 13 page/category descriptions, the tag template, `SITE.description` (home + Organization/WebSite schema), and the two `og:image:alt` / `twitter:image:alt` strings. 80 pages now carry 0 "guide" in `<head>`; the only 24 remaining are the held template posts (clear with the A call).
+- 15 tool descriptions rewritten to complete ≤160-char sentences (was 180-332 chars, meta truncated mid-sentence while schema kept the full text) — meta == page JSON-LD on all 18 tools; the only remaining mismatch is the held `image-showcase`.
+- Build 106 pages, `npm run check` OK; no CSS, no layout, no new requests.
+
 ## 0.9.58
 
 - ARCHIVE CP-3 — one list engine for `/all-posts/` and the six category archives: chips are links (44px, `All 41 · Web Dev 16 · Software 11 · Android 10 · Android Tutorials 1 · Gutenberg 1 · AI 1`), rows 358×81 (56×56 cover or 36px category glyph, title 13.5/600, meta 11.5, chevron, no `.media-fallback`), brand pager (`Page 1 of 5` + 44px [‹][1]…[›], prev/next only at ≤359).
