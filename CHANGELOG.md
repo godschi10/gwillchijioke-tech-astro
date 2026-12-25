@@ -1,3 +1,7 @@
+## 0.9.84
+
+- 404 H1 punctuation: `This page doesn't exist — or moved.` (em dash; the last ` - ` left on the page).
+
 ## 0.9.83
 
 - DEVICE DV-5 (last device leg) — /404/ rebuilt as a native page on the hero grammar (fluid H1 28→44, intro 15.5/1.65, standard 358/710/950/1116 wrap ladder, 44px chips with the three `… posts` labels, noindex); /tools/json-formatter/ indent segmented control 37 → 44px; final 24-surface × 4-width sweep: 0 overflow, 0 console errors, CLS 0 everywhere except json-formatter 0.0627 @1024 (pre-existing tool-JS shift, under the 0.1 threshold).
