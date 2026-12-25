@@ -1,3 +1,7 @@
+## 0.9.80
+
+- DEVICE DV-3 — desktop (≥1024) grids + tablet stats: /tools/ media 3-up (QR, Password, APK as column tiles, flagship full width), /category/ 3-col (AI spans 2), /resources/ 2-col, /about/ stats 4-up at ≥768 + cover cards 3-up, /start-here/ cards 3-up, archive rows and /search/ copy capped 960 at 1280; .ab-card__desc clamp 2 → 3 so About descriptions no longer cut mid-word at 390/1024. 390/768 unchanged otherwise.
+
 ## 0.9.79
 
 - DEVICE DV-2 — home hero splits at ≥768 into a full-wrap 2-col grid (cover 55% | text 1fr, gap 20): 768 680×~285, 1024 950×295, 1280 1116×347 (no caps, no empty wrap); excerpt 3-line clamp at ≥768 so the sentence isn't cut on tablet; phone hero 358×443 untouched.

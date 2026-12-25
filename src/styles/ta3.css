@@ -2667,7 +2667,7 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 .ab-card__desc {
   margin: 4px 0 0;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
   font-size: 13.5px;
@@ -3256,4 +3256,55 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   }
   .hero-feature__body { padding: 14px 16px 16px 0; }
   .hero-feature__excerpt { -webkit-line-clamp: 3; }
+}
+
+/* ══ DV-3 · DEVICE programme — desktop (≥1024) grid upgrades ═════════════
+   Every rule is inside a min-width query, so ≤1023 (the DV-1 tablet rung)
+   is untouched. Measured content widths: 950 at 1024, 1116 at 1280. The
+   960 caps therefore only bite at ≥1280 (archives + search go 1116 → 960). */
+
+/* /about/ stat tiles: 2-up → 4-up from 768 (measured 170 wide at 768,
+   230 at 1024, 272 at 1280). */
+@media (min-width: 768px) {
+  .ab-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  /* /tools/ hub media band: flagship full width, then QR · Password · APK
+     3-up (309 at 1024, 364 at 1280). The APK tile leaves its full-width
+     horizontal row shape and reads like its two neighbours — icon top-left,
+     chev top-right, title + job below. */
+  .tool-band--media .tool-band__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tool-band--media .tool-card--flagship { grid-column: 1 / -1; }
+  .tool-band--media .tool-card--media,
+  .tool-band--media .tool-card--apk { grid-column: auto; }
+  .tool-band--media .tool-card--apk {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 132px;
+    padding: 12px;
+  }
+  .tool-band--media .tool-card--apk > .tool-card__body { margin-top: 10px; }
+  .tool-band--media .tool-card--apk > .tool-card__chev { position: absolute; top: 12px; right: 12px; }
+
+  /* /category/ tiles: 3 columns (310 / 365); the AI tile spans 2 so the
+     last row is tile 4 + AI, no hole. */
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cat-tile--wide { grid-column: span 2; }
+
+  /* /resources/ tool cards: 2 columns (470 / 553). */
+  .rs-track .rs-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+
+  /* /start-here/ track cards: 3 columns (310 / 365). Scoped to the direct
+     child of .rs-main > .wrap so /resources/'s .rs-cards stays 2-up. */
+  .rs-main > .wrap > .rs-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  /* /about/ "What I cover" cards: 3 columns (310 / 365). */
+  .ab-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+
+  /* Archive lists (/all-posts/ + the six category archives) and /search/
+     result grid: capped at 960 and centred. */
+  .arch-rows { max-width: 960px; margin-left: auto; margin-right: auto; }
+  .search-page-grid { max-width: 960px; margin-left: auto; margin-right: auto; }
 }
