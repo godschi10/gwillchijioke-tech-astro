@@ -1,3 +1,8 @@
+## 0.9.77
+
+- ARTICLE BL-5 — AuthorCard v2 + Post-nav v2 (King: the two blocks "blend but are ugly"): card is a green-glow gradient panel (radius 16) with a 64px avatar + 8px console dot, name 18/800, a derived `41 posts · since 2025` stat line and a real 44px `All posts ›` button (plain "More posts by…" link removed); prev/next are 358×86 rows with mirrored 44px arrow tiles, mono `Previous` / `Next` labels (glyph aria-hidden), hover nudge, no badges.
+- Keeps `<aside class="ac-card">` so the sticky TOC strip still hides when the card enters view (and stays `display:none` ≥768). Build 106 pages, `npm run check` OK; 0 overflow, CLS 0.
+
 ## 0.9.76
 
 - Sticky TOC strip fixes (King): it now hides when the author card (.ac-card / .author-box) enters view — the JS was still querying .author-box, which BL-2 replaced, so it never hid; also hides once the prose bottom passes the bar. On >=768 (sidebar TOC present) the strip is display:none.

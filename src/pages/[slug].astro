@@ -99,8 +99,9 @@ function buildShareRow(raw: string): string {
     + `</div>`;
 }
 
-// BL-2: post-nav is re-rendered natively as two stacked 358×72 rows from the
-// two anchors in the captured fragment (href + label + title only, no badges).
+// BL-5: post-nav v2 — two stacked 358×86 rows from the two anchors in the
+// captured fragment (href + title only, no badges). Labels come from `kind`
+// (Previous / Next, no arrow chars — the arrow lives in the 44×44 tile).
 // Absent anchors are omitted, so a first/last post renders a single row.
 type PostNavItem = { kind: 'prev' | 'next'; href: string; label: string; title: string };
 function parsePostNav(raw: string): PostNavItem[] {
@@ -110,13 +111,12 @@ function parsePostNav(raw: string): PostNavItem[] {
     const kind = m[1].toLowerCase() as 'prev' | 'next';
     const openTag = m[0].slice(0, m[0].indexOf('>') + 1);
     const hrefRaw = (openTag.match(/\bhref="([^"]+)"/i) || [])[1] || '';
-    const label = ((m[2].match(/<span class="post-nav-label">([\s\S]*?)<\/span>/i) || [])[1] || '').trim();
     const title = ((m[2].match(/<span class="post-nav-title">([\s\S]*?)<\/span>/i) || [])[1] || '').trim();
     if (!hrefRaw || !title) continue;
     items.push({
       kind,
       href: hrefRaw.replaceAll('%BASE%', BASE_NS),
-      label: label || (kind === 'prev' ? '&larr; Previous' : 'Next &rarr;'),
+      label: kind === 'prev' ? 'Previous' : 'Next',
       title,
     });
   }
@@ -219,8 +219,11 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
         <nav class="pn-nav" aria-label="Post navigation">
           {postNav.map((item) => (
             <a class={`pn-row pn-row--${item.kind}`} href={item.href}>
-              <span class="pn-label" set:html={item.label}></span>
-              <span class="pn-title" set:html={item.title}></span>
+              <span class="pn-tile" aria-hidden="true">{item.kind === 'prev' ? '←' : '→'}</span>
+              <span class="pn-text">
+                <span class="pn-label">{item.label}</span>
+                <span class="pn-title" set:html={item.title}></span>
+              </span>
             </a>
           ))}
         </nav>
