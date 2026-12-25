@@ -1,6 +1,113 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// LEGAL DS-1→DS-3 — /disclaimer/ is a native page: hero (crumb, kicker,
+// H1, sub, LAST UPDATED stamp) → .lp-toc card (head + 4 × 44px rows → #d-1..4)
+// → four flat sections, each an H2 with .lp-num and id="d-N" on the H2 only.
+// Head metadata (title/description/canonical/bodyClass) stays in the page
+// record; the body is built here. All rules live under .lp-* in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/disclaimer.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Disclaimer', path: '/disclaimer/' },
+];
+// Same description for meta / og / twitter (Base) and the WebPage JSON-LD.
+const schema = pageJson('WebPage', 'Disclaimer', '/disclaimer/', Astro.site, String(data.description || ''));
+
+const UPDATED = '24 DEC 2026';
+
+// One source for the four sections: the TOC row, the H2 number/title and the
+// prose all read this array, so the TOC and the headings can never drift.
+type Section = { n: string; id: string; title: string; paras: string[] };
+
+const SECTIONS: Section[] = [
+  {
+    n: '01',
+    id: 'd-1',
+    title: 'Affiliate links',
+    paras: [
+      `This site has no affiliate links, no sponsored posts and no paid placements. No link here or in any post earns me a commission.`,
+    ],
+  },
+  {
+    n: '02',
+    id: 'd-2',
+    title: 'Advertising',
+    paras: [
+      `This site runs no advertising — no third-party ad networks, no ad slots, no sponsored tiles.`,
+    ],
+  },
+  {
+    n: '03',
+    id: 'd-3',
+    title: 'Content accuracy',
+    paras: [
+      `Where a post was hands-on tested, it says so and what I used. Software updates can affect results. Always verify settings on your own device.`,
+    ],
+  },
+  {
+    n: '04',
+    id: 'd-4',
+    title: 'No professional advice',
+    paras: [
+      `Content on this site is for informational purposes only. It does not constitute professional advice — technical, legal, financial or otherwise. Always consult a qualified professional for your specific situation.`,
+    ],
+  },
+];
 ---
 
-<CapturedPage data={data} />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm lp-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">Disclaimer</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /disclaimer</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Affiliate & advertising disclosure</h1>
+            <p class="rs-intro">No affiliates, no ads — where the information comes from, and what this page is not.</p>
+          </div>
+        </div>
+      </div>
+      <p class="lp-updated">LAST UPDATED: {UPDATED}</p>
+    </div>
+  </section>
+
+  <section class="section-sm lp-main">
+    <div class="wrap">
+      <nav class="lp-toc" aria-label="On this page">
+        <p class="lp-toc__head">&gt;_ on this page</p>
+        {SECTIONS.map((s) => (
+          <a class="lp-toc__row" href={`#${s.id}`}>
+            <span class="lp-toc__num">{s.n}</span>
+            <span class="lp-toc__title">{s.title}</span>
+          </a>
+        ))}
+      </nav>
+
+      {SECTIONS.map((s) => (
+        <section class="lp-sec">
+          <h2 class="lp-h2" id={s.id}><span class="lp-num">{s.n}</span> {s.title}</h2>
+          <div class="lp-prose">
+            {s.paras.map((p) => <p set:html={p} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </section>
+</Base>

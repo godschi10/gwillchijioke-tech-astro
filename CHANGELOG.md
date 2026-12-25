@@ -1,3 +1,9 @@
+## 0.9.70
+
+- LEGAL DS-1→DS-3 — /disclaimer/ rewritten in the LP grammar with truthful copy: sub "No affiliates, no ads — where the information comes from, and what this page is not.", 01 Affiliate links (none exist), 02 Advertising (no ads), 03 Content accuracy (new conditional wording), 04 No professional advice; LAST UPDATED 24 DEC 2026; 4×44 TOC, H2 20/800 with ids d-1..4 on the H2s, head description 115 chars (meta==og==tw==LD).
+- Bundled eight-family guide→post pass: Read guide → Read post (109 rendered), Tagged guides → Tagged posts, related guides → related posts, Guides by this author → Posts by this author, guides that go deeper → posts…, question about a guide → a post, Find a guide → Find a post, 404 labels → posts; plus comments/search JS strings. guide now survives only on the 24 held template posts + 22 listings of them; dist/js and 404/offline are 0.
+- Build 106 pages, `npm run check` OK; 0 images, 11 requests; 0 overflow; CLS 0.
+
 ## 0.9.69
 
 - LEGAL LP-1→LP-3 — /privacy-policy/ rewritten as a truthful policy (8 sections: What this site is · What I collect · Comments · Cookies & consent · Embeds & third parties · How long · Your rights · Changes), replacing the WordPress boilerplate (login page / upload images / who we share are gone); LAST UPDATED 24 Dec 2026; single-column TOC card 8×44px; H2s 20/800 with mono numbers at x16 and ids moved to the H2s (scroll-margin 76); prose 15.5/1.65; storage keys as inline code; /contact/ linked from Your rights.

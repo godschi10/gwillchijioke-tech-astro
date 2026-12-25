@@ -206,7 +206,7 @@
           '<p>Try again, or post your comment anyway.</p>' +
           '<div class="comments-error-actions">' +
             '<button type="button" class="comments-retry">Try again</button>' +
-            '<a href="' + esc(window.location.pathname.replace(/\/[^/]+\/?$/, '/') + 'all-posts/') + '">Read other guides</a>' +
+            '<a href="' + esc(window.location.pathname.replace(/\/[^/]+\/?$/, '/') + 'all-posts/') + '">Read other posts</a>' +
           '</div>' +
         '</div>' +
       '</li>';

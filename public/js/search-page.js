@@ -73,7 +73,7 @@
         count.innerHTML = q
           ? '<strong style="color:var(--green)">' + matches.length + '</strong> ' +
             (matches.length === 1 ? 'result' : 'results') + ' found'
-          : 'Search every guide, tool and page on the site.';
+          : 'Search every post, tool and page on the site.';
       }
       if (status) status.textContent = q ? matches.length + ' results found.' : 'Search ready.';
 

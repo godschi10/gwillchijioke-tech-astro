@@ -36,7 +36,7 @@
   function card(item, core, qtoks) {
     var title = core ? core.highlight(item.title, qtoks) : esc(item.title);
     var excerpt = core ? core.highlight(item.excerpt || '', qtoks) : esc(item.excerpt || '');
-    var cat = esc(item.cat || 'Guide');
+    var cat = esc(item.cat || 'Post');
     var date = dateLabel(item.date);
     return '<article class="card reveal">' +
       '<div class="card-body">' +
@@ -47,7 +47,7 @@
           (item.type ? '<span>' + esc(item.type) + '</span><span>&middot;</span>' : '') +
           (date ? '<time datetime="' + esc(item.date) + '">' + date + '</time>' : '') +
         '</div>' +
-        '<a href="' + esc(item.url) + '" class="card-cta-link">Read guide <span aria-hidden="true">&rarr;</span></a>' +
+        '<a href="' + esc(item.url) + '" class="card-cta-link">Read post <span aria-hidden="true">&rarr;</span></a>' +
       '</div>' +
     '</article>';
   }
