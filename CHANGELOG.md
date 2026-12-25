@@ -1,3 +1,7 @@
+## 0.9.75
+
+- BL-4 tidy: in-prose Gutenberg <details> block (showcase) on the hairline grammar — bg rgba(255,255,255,.02), border rgba(240,237,230,.09), radius 10, summary 48px 14/600 inherit text colour padding 0 16; Spotify façade tile restyled to the same tokens (border .09, bg .02, radius 12, label rgba(0,255,145,.92) mono 12.5/700, ▶ kept).
+
 ## 0.9.74
 
 - ARTICLE BL-4 — Spotify iframe on the Gutenberg showcase becomes a click-to-load façade (`▶ Play Spotify`, 358×152, data-gwill-src path reused, no JS change): pre-click 0 iframes, full scroll 0 requests to spotifycdn/encore (was 21, ~2.67 MB); showcase scroll bytes 3.33 MB → ~0.6 MB; click loads 1 Spotify iframe.
