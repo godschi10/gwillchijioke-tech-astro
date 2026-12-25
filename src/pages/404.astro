@@ -1,6 +1,55 @@
 ---
-import CapturedPage from '../components/CapturedPage.astro';
+// DV-5 — /404.html is a native page on the hero grammar: breadcrumb → kicker
+// (`>_ /404`) → H1 on the site's fluid scale → one line → chips. Head fields
+// (title / description / canonical / bodyClass) stay in the page record; the
+// captured body is no longer rendered. All styles under .nf-* in ta3.css.
+import Base from '../layouts/Base.astro';
 import data from '../data/content/pages/notfound.json';
+import { url } from '../lib/url';
+import { jsonLd } from '../lib/json-ld';
+import { pageJson } from '../lib/breadcrumbs';
+
+const path = String(data.canonical || '/');
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: '404', path },
+];
+const schema = pageJson('WebPage', 'Page not found', path, Astro.site, String(data.description || ''));
 ---
 
-<CapturedPage data={data} noindex />
+<Base
+  title={data.title}
+  description={data.description}
+  canonical={data.canonical}
+  bodyClass={data.bodyClass}
+  noindex
+  breadcrumbs={crumbs}
+  ldJson={schema ? [jsonLd(schema)] : []}
+>
+  <section class="section-sm nf-hero">
+    <div class="wrap">
+      <nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li><a href={url('/')} class="bc-home-link"><span class="bc-prompt">&gt;_</span>Home</a></li>
+          <li><span class="breadcrumb-current" aria-current="page">404</span></li>
+        </ol>
+      </nav>
+      <div class="about-hero">
+        <p class="label label-green">&gt;_ /404</p>
+        <div class="about-intro">
+          <div class="about-text">
+            <h1 style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">This page doesn't exist - or moved.</h1>
+            <p class="nf-intro">Nothing broke on your end. Try one of these:</p>
+          </div>
+        </div>
+      </div>
+      <div class="ct-chips">
+        <a class="arch-chip" href={url('/')}>Homepage <span aria-hidden="true">›</span></a>
+        <a class="arch-chip" href={url('/category/android/')}>Android posts <span aria-hidden="true">›</span></a>
+        <a class="arch-chip" href={url('/category/web-dev/')}>Web Dev posts <span aria-hidden="true">›</span></a>
+        <a class="arch-chip" href={url('/category/software/')}>Software posts <span aria-hidden="true">›</span></a>
+        <a class="arch-chip" href={url('/start-here/')}>Start Here <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+  </section>
+</Base>

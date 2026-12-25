@@ -3321,3 +3321,32 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   line-height: 1.7;
   color: var(--mid);
 }
+
+/* ══ DV-5 · DEVICE programme — /404.html tidy + json-formatter 44px ═══════
+   /404.html was the last captured-shaped page: inline 20→28px H1, 16px prose
+   and a centred `.about-hero` whose captured `display:block;text-align:center`
+   beat the class. It is now a native page (src/pages/404.astro) on the same
+   hero grammar as /about/ /services/ /start-here/ /resources/: breadcrumb →
+   kicker `>_ /404` → H1 on clamp(28px,4vw,44px) (28 @390 · 30.72 @768 ·
+   40.96 @1024 · 44 @1280) → one 15.5/1.65 line → the five `.ct-chips`
+   pills (44px). Container is the standard `.wrap`: 720 @768 · 960 @1024 ·
+   1116 @1280. The captured giant `.error-code` div is gone — the kicker
+   carries the 404, and the numeral duplicated it at a size off the scale. */
+.nf-hero { padding-top: var(--sp-6); }
+.nf-hero .about-hero { margin-bottom: 0; }
+.nf-intro {
+  max-width: 44ch;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--mid);
+}
+
+/* json-formatter indent control (the segmented "2 spaces / 4 spaces / 1
+   space" select): 37px at 390 (16px mobile font floor) and 32px at 768/1024
+   (12px) in public/css/tools/json-formatter.css — under the 44px touch
+   target. Pinned to 44 at every width here; the tool's own 25px ISO tree
+   rows stay as accepted (dense code view). */
+#gt-tool .console .gt-toolbar select {
+  height: 44px;
+  min-height: 44px;
+}

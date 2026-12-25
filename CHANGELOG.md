@@ -1,3 +1,7 @@
+## 0.9.83
+
+- DEVICE DV-5 (last device leg) — /404/ rebuilt as a native page on the hero grammar (fluid H1 28→44, intro 15.5/1.65, standard 358/710/950/1116 wrap ladder, 44px chips with the three `… posts` labels, noindex); /tools/json-formatter/ indent segmented control 37 → 44px; final 24-surface × 4-width sweep: 0 overflow, 0 console errors, CLS 0 everywhere except json-formatter 0.0627 @1024 (pre-existing tool-JS shift, under the 0.1 threshold).
+
 ## 0.9.82
 
 - DEVICE DV-4 — tag (12 pages) and author (5 pages) archives moved onto the CP-3 row engine (last old card grid gone): tag pages kicker `>_ /tag/<slug>`, H1 tag name, strip `>_ N posts tagged <Name>` (totals 10/11/11/15/10/15), 358×81 rows, pager, no chips; author archive rebuilt over all 41 posts (9+9+9+9+5) — restores the 4 missing survivor posts — with the stat row kept and the intro capped 680; rows cap 960 at ≥1024.
