@@ -1,3 +1,8 @@
+## 0.9.71
+
+- ARTICLE BL-1 — header & cover to the brand grammar: global `.badge-cat` override (one green 24px mono badge, computed rgb(0,255,145), sitewide incl. home and listing pages); H1 30/800 line-height 1.2; cover 16:9 358×201 radius 14 border rgba(240,237,230,.09) for all 41 (9 image + 32 placeholder boxes); caption 12px/1.5 dim, 8px below.
+- TOC details 48px + sticky strip untouched; byline/dek/share untouched. Build 106 pages, `npm run check` OK; 0 overflow, CLS 0.
+
 ## 0.9.70
 
 - LEGAL DS-1→DS-3 — /disclaimer/ rewritten in the LP grammar with truthful copy: sub "No affiliates, no ads — where the information comes from, and what this page is not.", 01 Affiliate links (none exist), 02 Advertising (no ads), 03 Content accuracy (new conditional wording), 04 No professional advice; LAST UPDATED 24 DEC 2026; 4×44 TOC, H2 20/800 with ids d-1..4 on the H2s, head description 115 chars (meta==og==tw==LD).
