@@ -1,3 +1,7 @@
+## 0.9.81
+
+- DEVICE DV-2 fix (tablet 768): hero split 55/45 → 52/48 (768 cover 374 / text 326; 1024 494 / 436; 1280 580 / 516), hero H2 clamp 4 at ≥768 so the title no longer clips at 768 (was 106 vs 79 — needed 4 lines), HERO_SIZES → `(max-width: 420px) 358px, (max-width: 767px) 100vw, (max-width: 1023px) 374px, (max-width: 1200px) 494px, 600px` — DPR2 picks 768w / 1024w / full, 1 request.
+
 ## 0.9.80
 
 - DEVICE DV-3 — desktop (≥1024) grids + tablet stats: /tools/ media 3-up (QR, Password, APK as column tiles, flagship full width), /category/ 3-col (AI spans 2), /resources/ 2-col, /about/ stats 4-up at ≥768 + cover cards 3-up, /start-here/ cards 3-up, archive rows and /search/ copy capped 960 at 1280; .ab-card__desc clamp 2 → 3 so About descriptions no longer cut mid-word at 390/1024. 390/768 unchanged otherwise.

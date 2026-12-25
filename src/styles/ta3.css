@@ -3248,7 +3248,7 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 @media (min-width: 768px) {
   .hero-feature {
     display: grid;
-    grid-template-columns: 55% 1fr;
+    grid-template-columns: 52% 1fr;
     column-gap: 20px;
     align-items: center;
     width: 100%;
@@ -3256,6 +3256,7 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   }
   .hero-feature__body { padding: 14px 16px 16px 0; }
   .hero-feature__excerpt { -webkit-line-clamp: 3; }
+  .hero-feature__title { -webkit-line-clamp: 4; }
 }
 
 /* ══ DV-3 · DEVICE programme — desktop (≥1024) grid upgrades ═════════════
