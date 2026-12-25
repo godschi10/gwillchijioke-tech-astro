@@ -1,3 +1,9 @@
+## 0.9.72
+
+- ARTICLE BL-2 — end stack: native AuthorCard on all 41 articles (`.ac-card` 358×237: `>_ whoami`, 64×64 avatar s=160 lazy, name + "Web developer & Android tester · Lagos", the real 103-char bio, 44px "More posts by G-will Chijioke ›" → /author/gwill/, no social icons); the captured authorBox fragment (leaked prompt bio) no longer renders; post-nav parsed into two stacked 358×72 rows with mono `← Previous` / `Next →` labels and no badges.
+- Copy fix in the same ship: the leaked prompt bio replaced on the /author/gwill/ page and its 5 records with the real bio sentence.
+- Build 106 pages, `npm run check` OK; CLS 0, 0 overflow; share/related/newsletter/comments/TOC untouched.
+
 ## 0.9.71
 
 - ARTICLE BL-1 — header & cover to the brand grammar: global `.badge-cat` override (one green 24px mono badge, computed rgb(0,255,145), sitewide incl. home and listing pages); H1 30/800 line-height 1.2; cover 16:9 358×201 radius 14 border rgba(240,237,230,.09) for all 41 (9 image + 32 placeholder boxes); caption 12px/1.5 dim, 8px below.

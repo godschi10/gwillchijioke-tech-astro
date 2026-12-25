@@ -1,0 +1,31 @@
+---
+// BL-2 — native author card for the article end stack. Replaces the captured
+// authorBox fragment (462px tall, leaked prompt bio) and renders on 41/41
+// articles, including the 4 whose record has no authorBox. Styles: .ac-* in
+// src/styles/ta3.css. No social icons by design.
+import { url } from '../lib/url';
+
+// Same single s=160 Gravatar used on /about/ — one 64×64 request, lazy here.
+const AVATAR =
+  'https://secure.gravatar.com/avatar/6f6a6d0ec2479e2dd49499176bcb82a27a68a6c01249913c1cd74cd69487412e?s=160&d=robohash&r=g';
+---
+
+<aside class="ac-card" aria-label="About the author">
+  <p class="ac-whoami"><span class="ac-prompt">&gt;_</span> whoami</p>
+  <div class="ac-row">
+    <img
+      class="ac-avatar"
+      src={AVATAR}
+      width="64"
+      height="64"
+      loading="lazy"
+      alt=""
+    />
+    <div class="ac-id">
+      <p class="ac-name">G-will Chijioke</p>
+      <p class="ac-role">Web developer &amp; Android tester · Lagos</p>
+    </div>
+  </div>
+  <p class="ac-bio">I'm a web developer and Android tester in Lagos — I write about the stack I run and the devices I test.</p>
+  <a class="ac-link" href={url('/author/gwill/')}>More posts by G-will Chijioke ›</a>
+</aside>

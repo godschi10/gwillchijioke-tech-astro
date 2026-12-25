@@ -2900,3 +2900,118 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 @supports selector(:has(*)) {
   .article-cover:has(+ .article-cover-caption) { margin-bottom: 8px; }
 }
+
+/* ── BL-2 · article end stack: native AuthorCard (.ac-*) + post-nav as two
+   stacked 358×72 rows (.pn-*). Card: radius 14, hairline rgba(240,237,230,.09),
+   tile gradient, 14px pad, ~235px tall (was the 462px captured author-box).
+   Post-nav: same surface, radius 14, 10px apart, no badges. 390: wrap 358. ── */
+.ac-card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 24px 0 0;
+  padding: 14px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+}
+.ac-whoami {
+  margin: 0 0 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  color: var(--green);
+}
+.ac-prompt { text-shadow: 0 0 8px rgba(0, 255, 145, .4); }
+.ac-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ac-avatar {
+  flex: 0 0 auto;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 16px;
+  object-fit: cover;
+  background: linear-gradient(160deg, #0a1f22, var(--surface) 75%);
+}
+.ac-id { min-width: 0; }
+.ac-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text);
+}
+.ac-role {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.ac-bio {
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.ac-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--green);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ac-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .ac-link:hover { color: var(--green-hover); text-decoration: underline; text-underline-offset: 2px; }
+}
+
+.pn-nav { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.pn-row {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 72px;
+  min-height: 72px;
+  padding: 8px 14px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .012));
+  text-decoration: none;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.pn-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.pn-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+.pn-row:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .pn-row:hover .pn-title { color: var(--green); text-shadow: 0 0 10px rgba(0, 255, 145, .5); }
+}
