@@ -3015,3 +3015,93 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 @media (hover: hover) {
   .pn-row:hover .pn-title { color: var(--green); text-shadow: 0 0 10px rgba(0, 255, 145, .5); }
 }
+
+/* ── BL-3 · article prose blocks: code block, TOC <details> summary,
+   blockquote, tables, inline code, figcaption. Hairline family
+   rgba(240,237,230,.09), soft wash rgba(255,255,255,.02/.06), 14px cells. ── */
+.prose pre {
+  background: rgb(8, 9, 11);
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 12px;
+  padding: 20px;
+  font-size: 13px;
+}
+.prose code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .06);
+}
+
+/* prose <details> summary (mobile TOC disclosure): 48px row, radius 10,
+   hairline border, soft wash, 14/600. Wrapper loses its border/radius
+   frame so the summary edge is the only hairline. */
+.toc-dropdown.toc-mobile {
+  border: 0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.toc-dropdown.toc-mobile > .toc-summary {
+  box-sizing: border-box;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid rgba(240, 237, 230, .09);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .02);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (hover: hover) {
+  .toc-dropdown.toc-mobile > .toc-summary:hover { background: rgba(255, 255, 255, .04); }
+}
+.toc-dropdown.toc-mobile > .toc-summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.prose blockquote:not(.wp-block-pullquote blockquote),
+.prose .wp-block-quote {
+  border-left: 2px solid var(--green);
+  padding: 14px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .02);
+  color: var(--dim);
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.prose .wp-block-quote p {
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+
+/* tables: the figure is the horizontal-scroll wrapper, the table stays a
+   real table at 14px cells with hairline rules */
+.prose figure.wp-block-table {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.prose table,
+.prose figure.wp-block-table table {
+  display: table;
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  overflow-x: visible;
+}
+.prose figure.wp-block-table table { margin: 0; }
+.prose th,
+.prose td,
+.prose figure.wp-block-table th,
+.prose figure.wp-block-table td {
+  border: 1px solid rgba(255, 255, 255, .07);
+  font-size: 14px;
+}
+
+.prose figcaption {
+  font-size: 12px;
+  color: var(--dim);
+}

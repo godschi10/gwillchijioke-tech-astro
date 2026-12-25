@@ -1,3 +1,8 @@
+## 0.9.73
+
+- ARTICLE BL-3 — prose block polish: `pre` border rgba(240,237,230,.09); prose `<details> summary` 48px, radius 10, subtle bg + border, 14/600; blockquote 2px green rule + subtle bg, radius 12, 15.5/1.6; tables scroll wrapper, 14px cells, hairlines; inline code 13.5 mono on .06 radius 5; figcaption 12px dim.
+- TOC details 48 + sticky strip, AuthorCard 237, post-nav rows 72 untouched across 41 articles; 0 overflow, CLS 0. Build 106 pages, `npm run check` OK.
+
 ## 0.9.72
 
 - ARTICLE BL-2 — end stack: native AuthorCard on all 41 articles (`.ac-card` 358×237: `>_ whoami`, 64×64 avatar s=160 lazy, name + "Web developer & Android tester · Lagos", the real 103-char bio, 44px "More posts by G-will Chijioke ›" → /author/gwill/, no social icons); the captured authorBox fragment (leaked prompt bio) no longer renders; post-nav parsed into two stacked 358×72 rows with mono `← Previous` / `Next →` labels and no badges.
