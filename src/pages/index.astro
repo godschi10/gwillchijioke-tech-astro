@@ -35,7 +35,10 @@ const byline = parsePostByline(String(featuredPost.fragments?.header || ''));
 // Hero cover from the post's own 16:9 cover fragment. The srcset keeps the 768w
 // step (Cloudflare 10.5 KB webp at 390); optimize-build resolves the same .webp
 // twins, so the preload imagesrcset must be built from the same list.
-const HERO_SIZES = '(max-width: 420px) 358px, (max-width: 1200px) 100vw, 1200px';
+// Phone <=420 = 358 (390 - 2x16 wrap); 767 = full bleed 100vw; >=768 the hero
+// grid caps at 460 (768-1023) / 520 (>=1024) with a 55% cover column, so the
+// cover box is 0.55 x cap = 253 / 286 -> DPR2 picks 768w, DPR1 picks 300w.
+const HERO_SIZES = '(max-width: 420px) 358px, (max-width: 767px) 100vw, (max-width: 1023px) 374px, (max-width: 1200px) 512px, 614px';
 const coverHtml = String(featuredPost.fragments?.cover || '');
 const coverTag = (coverHtml.match(/<img\b[^>]*>/i) || [''])[0];
 const coverAttr = (name: string) => (coverTag.match(new RegExp(`\\b${name}="([^"]*)"`, 'i')) || [])[1] || '';

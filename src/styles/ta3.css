@@ -3237,3 +3237,23 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 @media (min-width: 1024px) {
   .lp-main .wrap { max-width: 744px; }
 }
+
+/* ══ DV-2 · DEVICE programme — home hero splits at >=768 ═════════════════
+   .hero-feature becomes a 2-col grid (cover 55% | body 1fr, one <a> grid) and
+   is capped at 460 (768–1023) / 520 (>=1024), so the 16:9 cover box is
+   0.55 x cap = 253 / 286 px. Those are the exact numbers HERO_SIZES feeds to
+   the preload imagesizes AND the hero <img sizes> (index.astro), keeping the
+   two strings identical: DPR2 picks the 768w webp, DPR1 the 300w step.
+   <=767 keeps the stacked full-width card (358x443 at 390) untouched. */
+@media (min-width: 768px) {
+  .hero-feature {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    column-gap: 20px;
+    align-items: center;
+    width: 100%;
+    max-width: none;
+  }
+  .hero-feature__body { padding: 14px 16px 16px 0; }
+  .hero-feature__excerpt { -webkit-line-clamp: 3; }
+}

@@ -1,3 +1,8 @@
+## 0.9.79
+
+- DEVICE DV-2 — home hero splits at ≥768 into a full-wrap 2-col grid (cover 55% | text 1fr, gap 20): 768 680×~285, 1024 950×295, 1280 1116×347 (no caps, no empty wrap); excerpt 3-line clamp at ≥768 so the sentence isn't cut on tablet; phone hero 358×443 untouched.
+- HERO_SIZES → `(max-width: 420px) 358px, (max-width: 767px) 100vw, (max-width: 1023px) 374px, (max-width: 1200px) 512px, 614px` (preload == img sizes) — DPR2 picks: 768 → 768w (10.5 KB), 1024 → 1024w (17.9 KB), 1280 → full; 1 hero request at every width.
+
 ## 0.9.78
 
 - DEVICE DV-1 — tablet (768–1023) gets its own layout: article collapses to a single 680 column (`#top > .wrap` 728, sidebar + toc-sidebar hidden), the sticky TOC strip serves 768–1023 (hidden only ≥1024) and the top `<details>` TOC is shown at 768–1023 (.toc-mobile display block); legal pages capped at 680 content at every ≥768 (728/744 wrap). 1024/1280 two-column untouched; 390 untouched.
