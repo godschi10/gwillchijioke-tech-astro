@@ -11,9 +11,17 @@
 //     category slug == that category's leaf, so the Android Tutorials child
 //     post stays on /category/android/android-tutorials/ and out of
 //     /category/android/. `All` includes the one uncategorised placeholder.
-import { posts, taxonomies } from './routes';
+//
+// DEVICE DV-4: tag and author archives ride the same row engine.
+//   · tag membership has no structured source (post records carry no `tags`
+//     field, `fragments.tags` is an empty div), so the captured tag bodies'
+//     post anchors are parsed in page order and deduped against posts();
+//     tag pages show the full total in the strip and NO chips row;
+//   · author pages list archivePosts() in full (41 posts = 9+9+9+9+5) and
+//     keep the captured hero (avatar, socials, stat row) above the rows.
+import { posts, taxonomies, pages, pagination } from './routes';
 import { parsePostByline } from './post-meta';
-import { plainText } from './breadcrumbs';
+import { plainText, crumbNavHtml } from './breadcrumbs';
 import { local } from './media';
 import { catGlyphSvg } from '../data/cat-glyphs';
 
@@ -210,10 +218,90 @@ function pagerHtml(page: number, totalPages: number, basePath: string): string {
 }
 
 export interface ArchiveBodyOptions {
-  kind: 'all' | 'category';
+  kind: 'all' | 'category' | 'tag' | 'author';
   /** Taxonomy route without slashes, e.g. "web-dev" or "android/android-tutorials". */
   catRoute?: string;
+  /** Tag slug, e.g. "devops" (kind 'tag'). */
+  tagSlug?: string;
   page?: number;
+}
+
+// DEVICE DV-4 — tag + author helpers -----------------------------------------
+
+const TAG_NAMES: Record<string, string> = {
+  android: 'Android',
+  devops: 'DevOps',
+  linux: 'Linux',
+  performance: 'Performance',
+  tutorial: 'Tutorial',
+  'web-dev': 'Web Dev',
+};
+const tagNameOf = (slug: string): string => TAG_NAMES[slug] || pretty(slug);
+
+/**
+ * Posts carrying a tag, in captured archive order (page 1, then page 2…),
+ * deduped. Membership is parsed from the captured tag records' post anchors:
+ * every card links its post 2× (image + title) plus once more on the CTA, and
+ * the bodies are the only place the tag → post relation exists.
+ */
+function tagPosts(slug: string): RowPost[] {
+  const all = archivePosts();
+  const bySlug = new Map<string, RowPost>();
+  for (const post of all) bySlug.set(post.slug, post);
+  const sources: any[] = [];
+  const tax = (taxonomies() as any[]).find((t) => t.kind === 'tag' && String(t.route || '') === slug);
+  const first = tax || (pages() as any[]).find((p) => String(p.canonical || '') === `/tag/${slug}/`);
+  if (first) sources.push(first);
+  const rest = (pagination() as any[])
+    .filter((p) => String(p.canonical || '').startsWith(`/tag/${slug}/page/`))
+    .sort((a, b) => Number((String(a.canonical).match(/page\/(\d+)\/$/) || [])[1] || 0)
+      - Number((String(b.canonical).match(/page\/(\d+)\/$/) || [])[1] || 0));
+  sources.push(...rest);
+  const seen = new Set<string>();
+  const rows: RowPost[] = [];
+  for (const source of sources) {
+    for (const match of String(source.body || '').matchAll(/<a\b[^>]*\bhref="%BASE%\/([^"]*)"[^>]*>/gi)) {
+      const path = match[1].replace(/^\/+|\/+$/g, '');
+      let post = bySlug.get(path);
+      if (!post) {
+        try { post = bySlug.get(decodeURIComponent(path)); } catch { post = undefined; }
+      }
+      if (!post || seen.has(post.slug)) continue;
+      seen.add(post.slug);
+      rows.push(post);
+    }
+  }
+  return rows;
+}
+
+/** Trail for the author archive: Home → G-will Chijioke → Page N. */
+function authorCrumbs(page: number) {
+  const trail = [
+    { name: 'Home', path: '/' },
+    { name: 'G-will Chijioke', path: '/author/gwill/' },
+  ];
+  if (page > 1) trail.push({ name: `Page ${page}`, path: `/author/gwill/page/${page}/` });
+  return trail;
+}
+
+/**
+ * /author/gwill/ hero + stat row lifted from the captured record so the
+ * avatar, socials and `.about-stat` markup stay byte-identical (applySiteStats
+ * owns the numbers at render). The intro paragraph drops its inline 56ch cap
+ * (606px at 17px) for the 680 measure carried by `.author-intro`.
+ */
+function authorHero(): string {
+  const record = (pages() as any[]).find((p) => String(p.canonical || '') === '/author/gwill/');
+  const body = String(record?.body || '');
+  const start = body.indexOf('<div class="about-hero">');
+  if (start < 0) return '';
+  const stats = body.indexOf('<div class="about-stats">', start);
+  if (stats < 0) return body.slice(start);
+  const block = body.slice(stats).match(/^<div class="about-stats">[\s\S]*?<\/div>\s*<\/div>/);
+  return body.slice(start, stats + (block ? block[0].length : 0)).replace(
+    '<p style="font-size:17px;color:var(--mid);line-height:1.7;max-width:56ch">',
+    '<p class="author-intro">',
+  );
 }
 
 /** The full archive body: visible head → chips → 9 rows → brand pager. */
@@ -224,8 +312,39 @@ export function archiveBody(options: ArchiveBodyOptions): string {
   let activeRoute: string | null = null;
   let rows: RowPost[];
   let head = '';
+  let chips = true;
+  let label = '';
 
-  if (options.kind === 'category') {
+  if (options.kind === 'tag') {
+    const slug = String(options.tagSlug || '').replace(/^\/+|\/+$/g, '');
+    const name = tagNameOf(slug);
+    basePath = `/tag/${slug}/`;
+    chips = false;
+    rows = tagPosts(slug);
+    const total = rows.length;
+    head = `<section class="section-sm" style="padding-top:var(--sp-6);padding-bottom:0;position:relative">
+<div class="wrap">
+<nav class="breadcrumb" style="margin-bottom:var(--sp-4)" aria-label="Breadcrumb"><ol class="breadcrumb-list"></ol></nav>
+<div class="arch-hero">
+<p class="arch-kicker">&gt;_ /tag/${esc(slug)}</p>
+<h1 class="arch-title">${esc(name)}</h1>
+<p class="arch-strip"><span class="arch-strip__prompt">&gt;_</span> ${total} ${total === 1 ? 'post' : 'posts'} tagged ${esc(name)}</p>
+</div>
+</div>
+</section>`;
+  } else if (options.kind === 'author') {
+    basePath = '/author/gwill/';
+    chips = false;
+    rows = archivePosts();
+    label = `<p class="label" style="margin-bottom:var(--sp-5)">All posts by G-will Chijioke</p>
+<h2 class="screen-reader-text">Posts by this author</h2>`;
+    head = `<section class="section-sm" style="padding-top:var(--sp-6);padding-bottom:0;position:relative">
+<div class="wrap">
+${crumbNavHtml(authorCrumbs(page))}
+${authorHero()}
+</div>
+</section>`;
+  } else if (options.kind === 'category') {
     const route = String(options.catRoute || '').replace(/^\/+|\/+$/g, '');
     const tax = catTax().find((record) => routeOf(record) === route);
     const leaf = tax ? leafOf(tax) : (route.split('/').pop() || '');
@@ -270,12 +389,13 @@ export function archiveBody(options: ArchiveBodyOptions): string {
   const totalPages = Math.max(1, Math.ceil(rows.length / ARCHIVE_PAGE_SIZE));
   const start = (page - 1) * ARCHIVE_PAGE_SIZE;
   const slice = rows.slice(start, start + ARCHIVE_PAGE_SIZE);
-  const listTop = options.kind === 'category' ? 'padding-top:var(--sp-6)' : 'padding-top:var(--sp-8)';
+  const listTop = options.kind === 'all'
+    ? 'padding-top:var(--sp-8)'
+    : options.kind === 'author' ? 'padding-top:0' : 'padding-top:var(--sp-6)';
 
   return `${head}
 <section class="section-sm" style="${listTop};padding-bottom:var(--sp-8)">
-<div class="wrap">
-${chipsHtml(activeRoute)}
+<div class="wrap">${chips ? `\n${chipsHtml(activeRoute)}` : ''}${label ? `\n${label}` : ''}
 <div class="arch-rows">
 ${slice.map(rowHtml).join('\n')}
 </div>

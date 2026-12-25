@@ -1,12 +1,21 @@
 ---
+// DEVICE DV-4 — tag archives render through the shared list engine
+// (`src/lib/archive.ts`): kicker `>_ /tag/<slug>`, H1 tag name, strip
+// `>_ N posts tagged <Name>` (full total), 358×81 rows (9 per page, no chips
+// row), brand pager. Membership is parsed from the captured tag records.
 import CapturedPage from '../../components/CapturedPage.astro';
 import { tagPaths } from '../../lib/routes';
+import { archiveBody } from '../../lib/archive';
 
 export function getStaticPaths() {
   return tagPaths();
 }
 
 const { data } = Astro.props as any;
+const path = String(data.canonical || '/');
+const match = path.match(/^\/tag\/([^/]+)\/$/);
+const tagSlug = match ? match[1] : String(data.route || '');
+const pageData = { ...data, body: archiveBody({ kind: 'tag', tagSlug, page: 1 }) };
 ---
 
-<CapturedPage data={data} />
+<CapturedPage data={pageData} />

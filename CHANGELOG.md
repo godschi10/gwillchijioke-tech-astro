@@ -1,3 +1,7 @@
+## 0.9.82
+
+- DEVICE DV-4 — tag (12 pages) and author (5 pages) archives moved onto the CP-3 row engine (last old card grid gone): tag pages kicker `>_ /tag/<slug>`, H1 tag name, strip `>_ N posts tagged <Name>` (totals 10/11/11/15/10/15), 358×81 rows, pager, no chips; author archive rebuilt over all 41 posts (9+9+9+9+5) — restores the 4 missing survivor posts — with the stat row kept and the intro capped 680; rows cap 960 at ≥1024.
+
 ## 0.9.81
 
 - DEVICE DV-2 fix (tablet 768): hero split 55/45 → 52/48 (768 cover 374 / text 326; 1024 494 / 436; 1280 580 / 516), hero H2 clamp 4 at ≥768 so the title no longer clips at 768 (was 106 vs 79 — needed 4 lines), HERO_SIZES → `(max-width: 420px) 358px, (max-width: 767px) 100vw, (max-width: 1023px) 374px, (max-width: 1200px) 494px, 600px` — DPR2 picks 768w / 1024w / full, 1 request.

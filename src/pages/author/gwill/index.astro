@@ -1,6 +1,12 @@
 ---
+// DEVICE DV-4 — /author/gwill/ on the shared list engine (`src/lib/archive.ts`):
+// captured hero (avatar, socials, stat row) → All 41 posts as 358×81 rows
+// (9 per page, 5 pages) → brand pager. Page 1 of 5.
 import CapturedPage from '../../../components/CapturedPage.astro';
 import data from '../../../data/content/pages/author-gwill.json';
+import { archiveBody } from '../../../lib/archive';
+
+const page = { ...(data as any), body: archiveBody({ kind: 'author', page: 1 }) };
 ---
 
-<CapturedPage data={data} />
+<CapturedPage data={page} />

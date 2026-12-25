@@ -3309,3 +3309,15 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   .arch-rows { max-width: 960px; margin-left: auto; margin-right: auto; }
   .search-page-grid { max-width: 960px; margin-left: auto; margin-right: auto; }
 }
+
+/* ══ DV-4 · tag + author archives on the list engine ══════════════════════
+   The 960 cap above rides `.arch-rows`, so it now covers every archive
+   family (/all-posts/, the six categories, the six tag archives, and
+   /author/gwill/ + pages 2–5). The author intro swaps its captured inline
+   56ch (606px at 17px) for the 680 measure. */
+.author-intro {
+  max-width: 680px;
+  font-size: 17px;
+  line-height: 1.7;
+  color: var(--mid);
+}
