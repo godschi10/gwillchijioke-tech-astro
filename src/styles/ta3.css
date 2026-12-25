@@ -737,9 +737,9 @@
   text-overflow: ellipsis;
 }
 .toc-strip__chev { flex: 0 0 auto; font-size: 12px; line-height: 1; color: var(--dim); }
-/* Sticky strip is the phone-only affordance: at >=768 the sidebar TOC is
-   present, so the strip is not needed on PCs/tablets. */
-@media (min-width: 768px) {
+/* Sticky strip serves phone + tablet (<=1023): at >=1024 the sidebar TOC
+   returns, so the strip is not needed on PC. (DV-1: was 768px) */
+@media (min-width: 1024px) {
   .toc-strip { display: none; }
 }
 
@@ -3213,4 +3213,27 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   font-size: 14px;
   font-weight: 600;
   color: var(--text);
+}
+
+/* ══ DV-1 · DEVICE programme — tablet (768–1023) rung ═══════════════════
+   The theme re-opens the 2-col article grid at 768–1023 (theme.css:2142–2148):
+   beat it here so the tablet reads single-column at a 680 content measure
+   (wrap max 728 = 680 + 2×24 padding; covers the whole column incl. the
+   end-stack siblings). >=1024 keeps 602+300 / 768+300; <=767 untouched. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .article-layout { grid-template-columns: 1fr; }
+  .sidebar-sticky, .toc-sidebar { display: none; }
+  #top > .wrap { max-width: 728px; }
+  .toc-mobile { display: block; }
+}
+
+/* Legal pages (/privacy-policy/, /disclaimer/): .lp-toc, H2s and prose are
+   siblings inside .lp-main > .wrap, so one cap fixes all three together —
+   680 content at every >=768 (768–1023: 728 − 2×24; >=1024: 744 − 2×32).
+   Phones stay on the default wrap (358 content at 390). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .lp-main .wrap { max-width: 728px; }
+}
+@media (min-width: 1024px) {
+  .lp-main .wrap { max-width: 744px; }
 }

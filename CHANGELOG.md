@@ -1,3 +1,7 @@
+## 0.9.78
+
+- DEVICE DV-1 — tablet (768–1023) gets its own layout: article collapses to a single 680 column (`#top > .wrap` 728, sidebar + toc-sidebar hidden), the sticky TOC strip serves 768–1023 (hidden only ≥1024) and the top `<details>` TOC is shown at 768–1023 (.toc-mobile display block); legal pages capped at 680 content at every ≥768 (728/744 wrap). 1024/1280 two-column untouched; 390 untouched.
+
 ## 0.9.77
 
 - ARTICLE BL-5 — AuthorCard v2 + Post-nav v2 (King: the two blocks "blend but are ugly"): card is a green-glow gradient panel (radius 16) with a 64px avatar + 8px console dot, name 18/800, a derived `41 posts · since 2025` stat line and a real 44px `All posts ›` button (plain "More posts by…" link removed); prev/next are 358×86 rows with mirrored 44px arrow tiles, mono `Previous` / `Next` labels (glyph aria-hidden), hover nudge, no badges.
