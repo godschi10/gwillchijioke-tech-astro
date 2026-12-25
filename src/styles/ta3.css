@@ -3105,3 +3105,23 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   font-size: 12px;
   color: var(--dim);
 }
+
+/* BL-4 — Spotify track façade: a track has no poster image, so the tile is a
+   152px centred surface with a ▶ Play Spotify label. embed-facades.js swaps
+   the button for the real open.spotify.com iframe on click. */
+.prose .wp-block-embed.is-provider-spotify .wp-block-embed__wrapper > .gwill-embed-facade--spotify {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 152px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-align: center;
+}

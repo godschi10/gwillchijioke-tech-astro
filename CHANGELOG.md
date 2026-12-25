@@ -1,3 +1,8 @@
+## 0.9.74
+
+- ARTICLE BL-4 — Spotify iframe on the Gutenberg showcase becomes a click-to-load façade (`▶ Play Spotify`, 358×152, data-gwill-src path reused, no JS change): pre-click 0 iframes, full scroll 0 requests to spotifycdn/encore (was 21, ~2.67 MB); showcase scroll bytes 3.33 MB → ~0.6 MB; click loads 1 Spotify iframe.
+- Privacy §05 updated in the same ship: "Videos, Spotify players and X posts are click-to-load…", the "One exception: the Gutenberg elements showcase…" sentence removed.
+
 ## 0.9.73
 
 - ARTICLE BL-3 — prose block polish: `pre` border rgba(240,237,230,.09); prose `<details> summary` 48px, radius 10, subtle bg + border, 14/600; blockquote 2px green rule + subtle bg, radius 12, 15.5/1.6; tables scroll wrapper, 14px cells, hairlines; inline code 13.5 mono on .06 radius 5; figcaption 12px dim.
