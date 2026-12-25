@@ -1,3 +1,7 @@
+## 0.9.76
+
+- Sticky TOC strip fixes (King): it now hides when the author card (.ac-card / .author-box) enters view — the JS was still querying .author-box, which BL-2 replaced, so it never hid; also hides once the prose bottom passes the bar. On >=768 (sidebar TOC present) the strip is display:none.
+
 ## 0.9.75
 
 - BL-4 tidy: in-prose Gutenberg <details> block (showcase) on the hairline grammar — bg rgba(255,255,255,.02), border rgba(240,237,230,.09), radius 10, summary 48px 14/600 inherit text colour padding 0 16; Spotify façade tile restyled to the same tokens (border .09, bg .02, radius 12, label rgba(0,255,145,.92) mono 12.5/700, ▶ kept).

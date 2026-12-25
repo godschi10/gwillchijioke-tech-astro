@@ -737,6 +737,12 @@
   text-overflow: ellipsis;
 }
 .toc-strip__chev { flex: 0 0 auto; font-size: 12px; line-height: 1; color: var(--dim); }
+/* Sticky strip is the phone-only affordance: at >=768 the sidebar TOC is
+   present, so the strip is not needed on PCs/tablets. */
+@media (min-width: 768px) {
+  .toc-strip { display: none; }
+}
+
 
 /* 3. Sheet — bottom panel reusing .toc-list, 60vh cap, internal scroll. */
 .toc-sheet {

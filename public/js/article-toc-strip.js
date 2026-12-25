@@ -21,7 +21,7 @@
 
   var header = document.querySelector('.site-header');
   var toc = document.querySelector('.toc-mobile');
-  var author = document.querySelector('.author-box');
+  var author = document.querySelector('.ac-card, .author-box');
   var prose = document.querySelector('.prose');
   var h2s = Array.prototype.slice.call(document.querySelectorAll('.prose h2[id]'));
   if (!h2s.length) return;
@@ -127,6 +127,7 @@
   var shown = false;
   function shouldShow() {
     if (author && author.getBoundingClientRect().top < window.innerHeight) return false;
+    if (prose && prose.getBoundingClientRect().bottom <= line) return false;
     if (toc && toc.getClientRects().length) {
       return toc.getBoundingClientRect().bottom <= headerH;
     }
