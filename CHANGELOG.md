@@ -1,3 +1,7 @@
+## 0.9.90
+
+- AUTHOR AU-1 — `/author/gwill/` (all 5 pages via `authorHero()`): native `.au-hero` (old captured hero gone): kicker → identity row (72/88 avatar s=180 no srcset + green dot, H1, mono role line `>_ web developer & android tester · lagos`) → trimmed bio → 3 text chips (GitHub/X/LinkedIn, 44px) → one mono stats line (`>_ 41 posts · 6 categories · writing since 2025`, from siteStats(), 22px) → label → rows. First post row at y451 @390 (was 834), hero 253 (was 704); page −2.9 KB raw / −1.06 KB gz; avatar −6.2 KB (s=180); `aria-hidden` prompts.
+
 ## 0.9.89
 
 - Search close no longer jerks the page: `closeOnly()` (X and Escape) and the open/clear focus calls now use `focus({ preventScroll: true })` — the sticky-header toggle focus was letting the browser scroll the page up (3000 -> 2550 at 1280, 3000 -> 2582 at 390); closing now leaves scrollY untouched.

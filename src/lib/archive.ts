@@ -17,12 +17,14 @@
 //     field, `fragments.tags` is an empty div), so the captured tag bodies'
 //     post anchors are parsed in page order and deduped against posts();
 //     tag pages show the full total in the strip and NO chips row;
-//   · author pages list archivePosts() in full (41 posts = 9+9+9+9+5) and
-//     keep the captured hero (avatar, socials, stat row) above the rows.
+//   · author pages list archivePosts() in full (41 posts = 9+9+9+9+5);
+//     AUTHOR AU-1 replaces the captured hero with a native `.au-hero`
+//     (identity row, role line, trimmed bio, 3 chips, mono stats line).
 import { posts, taxonomies, pages, pagination } from './routes';
 import { parsePostByline } from './post-meta';
 import { plainText, crumbNavHtml } from './breadcrumbs';
 import { local } from './media';
+import { siteStats } from './site-stats';
 import { catGlyphSvg } from '../data/cat-glyphs';
 
 export const ARCHIVE_PAGE_SIZE = 9;
@@ -284,24 +286,30 @@ function authorCrumbs(page: number) {
   return trail;
 }
 
+// AUTHOR AU-1 — gravatar avatar for the author hero: one s=180 request (the
+// captured srcset pulled s=240 at DPR2, 21,128 B vs 14,965 B).
+const AUTHOR_AVATAR =
+  'https://secure.gravatar.com/avatar/6f6a6d0ec2479e2dd49499176bcb82a27a68a6c01249913c1cd74cd69487412e?s=180&d=robohash&r=g';
+
 /**
- * /author/gwill/ hero + stat row lifted from the captured record so the
- * avatar, socials and `.about-stat` markup stay byte-identical (applySiteStats
- * owns the numbers at render). The intro paragraph drops its inline 56ch cap
- * (606px at 17px) for the 680 measure carried by `.author-intro`.
+ * AUTHOR AU-1 — native /author/gwill/ hero, one point for all 5 author pages:
+ * kicker → identity row (avatar + H1 + role line) → trimmed bio → 3 social
+ * chips → mono stats line. The counters come from siteStats() at build time
+ * (the `.about-stat` regex in applySiteStats() never matches this markup).
  */
 function authorHero(): string {
-  const record = (pages() as any[]).find((p) => String(p.canonical || '') === '/author/gwill/');
-  const body = String(record?.body || '');
-  const start = body.indexOf('<div class="about-hero">');
-  if (start < 0) return '';
-  const stats = body.indexOf('<div class="about-stats">', start);
-  if (stats < 0) return body.slice(start);
-  const block = body.slice(stats).match(/^<div class="about-stats">[\s\S]*?<\/div>\s*<\/div>/);
-  return body.slice(start, stats + (block ? block[0].length : 0)).replace(
-    '<p style="font-size:17px;color:var(--mid);line-height:1.7;max-width:56ch">',
-    '<p class="author-intro">',
-  );
+  const s = siteStats();
+  return `<div class="au-hero">
+<p class="label label-green">&gt;_ /author</p>
+<div class="au-id"><span class="au-av"><img src="${AUTHOR_AVATAR}" width="180" height="180" loading="lazy" alt=""></span><div><h1>G-will Chijioke</h1><p class="au-role"><span aria-hidden="true">&gt;_</span> web developer &amp; android tester · lagos</p></div></div>
+<p class="au-bio">I write about the stack I run and the devices I test.</p>
+<div class="au-socials">
+<a class="au-chip" href="https://github.com/godschi10" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+<a class="au-chip" href="https://x.com/godschi10" target="_blank" rel="noopener noreferrer">X ↗</a>
+<a class="au-chip" href="https://linkedin.com/in/godschi10" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+</div>
+<p class="au-stats"><span aria-hidden="true">&gt;_</span> ${s.guides} posts · ${s.categories} categories · writing since ${s.since}</p>
+</div>`;
 }
 
 /** The full archive body: visible head → chips → 9 rows → brand pager. */
