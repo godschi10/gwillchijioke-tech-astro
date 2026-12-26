@@ -3423,9 +3423,17 @@ html { scroll-padding-top: var(--header-h); }
    (hover:none) and (pointer:coarse) drawer block: header-row 56/border-none/
    padding 20, .site-nav none, .hamburger flex, .logo 15px). ───────────────── */
 @media (min-width: 1024px) {
-  .site-header .header-row { padding: 6px var(--sp-8); }
+  /* HD-5: three-zone row — logo | centred nav | actions (CTA + search) */
+  .site-header .header-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 24px;
+    align-items: center;
+    padding: 6px var(--sp-8);
+  }
   .site-header .logo { font-size: 17px; }
-  .site-header .site-nav { display: flex; margin-left: 28px; gap: 0; }
+  .site-header .site-nav { display: flex; justify-self: center; margin-left: 0; gap: 0; }
+  .site-header .header-actions { margin-left: 0; }
   .site-header .site-nav-list { gap: 20px; }
   .site-header .site-nav-list > li > a {
     display: inline-flex;
@@ -3763,7 +3771,7 @@ html { scroll-padding-top: var(--header-h); }
 .ft-brand { min-width: 0; }
 .ft-brand .logo { display: inline-flex; }
 .ft-tag {
-  margin: 10px 0 0;
+  margin: 12px 0 0;
   max-width: 34ch;
   font-size: 13.5px;
   line-height: 1.5;
@@ -3784,7 +3792,7 @@ html { scroll-padding-top: var(--header-h); }
 .ft-stats > span { color: var(--green); }
 
 /* chips — the .au-chip grammar; phones hold 3+2 (grid), ≥768 one flex row */
-.ft-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ft-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .ft-chip {
   display: inline-flex;
   align-items: center;
@@ -3848,7 +3856,7 @@ html { scroll-padding-top: var(--header-h); }
 /* phones: 4 <details>, closed by default, hairline between groups.
    Desktop columns are hidden; the summary is 44 tall with a +/− caret. */
 .ft-cols { display: none; }
-.ft-accs { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.ft-accs { margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, .07); }
 .ft-acc { border-top: 1px solid rgba(255, 255, 255, .07); }
 .ft-acc:first-child { border-top: 0; }
 .ft-sum {
@@ -3915,7 +3923,8 @@ html { scroll-padding-top: var(--header-h); }
 @media (max-width: 767px) {
   /* the fixed 56px tab bar sits over the page end — clear it like the old
      .site-footer padding-bottom did */
-  .ft { padding-bottom: var(--btm-tab-h); }
+  .ft { padding-bottom: 76px; }
+  .ft-bottom { margin-top: 20px; }
   /* closed groups carry no boxes at all: the summary shows, the rows are
      unrendered until the group opens (7 visible anchors closed, 20 open) */
   .ft-acc:not([open]) > .ft-links { display: none; }
@@ -3932,14 +3941,14 @@ html { scroll-padding-top: var(--header-h); }
   .ft-cols {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-top: 18px;
+    column-gap: 24px;
+    margin-top: 20px;
   }
   .ft-col { min-width: 0; }
   .ft-col .ft-h { margin: 0 0 8px; }
   .ft-bottom {
     margin-top: 12px;
-    padding-top: 12px;
+    padding-top: 20px;
     padding-bottom: 16px;
     flex-direction: row;
     align-items: center;
@@ -3949,19 +3958,22 @@ html { scroll-padding-top: var(--header-h); }
 }
 
 @media (min-width: 1024px) {
+  .ft { padding-bottom: 24px; }
   .ft-grid {
     display: grid;
-    grid-template-columns: 269px minmax(0, 1fr);
+    grid-template-columns: 280px minmax(0, 1fr);
     grid-template-areas: "brand cols" "socials socials";
-    gap: 16px;
+    gap: 16px 40px;
     align-items: start;
   }
   .ft-brand { grid-area: brand; }
   .ft-cols {
     grid-area: cols;
-    grid-template-columns: repeat(4, minmax(0, 180px));
-    justify-content: space-between;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 24px;
+    justify-content: normal;
     margin-top: 0;
   }
-  .ft-socials { grid-area: socials; margin-top: 4px; }
+  .ft-socials { grid-area: socials; margin-top: 28px; }
+  .ft-bottom { padding-top: 20px; }
 }

@@ -1,3 +1,8 @@
+## 0.9.95
+
+- HD-5 header spacing — CTA moved inside `.header-actions`; ≥1024 `.header-row` is a three-zone grid (`auto 1fr auto`, column-gap 24) with the nav centred (`justify-self:center`, margins zeroed): logo→nav equals nav→CTA at every width (51/51 @1024, 72/72 @1066, 134/134 @1280), CTA→search 10, nav 542, header 64.
+- FO-2 footer spacing — brand column 280 + 40 gap to the columns; `.ft-cols` even `repeat(4,1fr)` with 24 gaps (no more space-between); chips margin-top 28, bottom bar padding-top 20; phone rhythm 12/16/20/20 with padding-bottom 76; 768 cols gap 24 margin-top 20. Footer 519 @≥1024, 613 @768, 639 @390.
+
 ## 0.9.94
 
 - King: the green line under the sticky header when scrolling is gone — removed `.site-header.is-scrolled` `box-shadow: 0 1px 0 rgba(0,255,145,.14)` (theme.css); the scrolled state keeps its darker bg + blur + grey hairline only.
