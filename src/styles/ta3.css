@@ -11,6 +11,11 @@
    Width-only: 768–1023 already flex (HD-1), >=1024 hidden (HD-1). ────────── */
 @media (max-width: 767px) {
   .site-header .hamburger { display: flex; }
+  /* HD-3: phones have no Esc key - the drawer close is a plain 44x44 x tile.
+     The theme's "ESC x" pill is 75 wide (::before content "esc", 0 14 padding);
+     aria-label="Close menu" still names the button. 768-1023 keeps ESC x. */
+  .mno-x::before { content: none; }
+  .mno-x { width: 44px; padding: 0; }
 }
 
 /* ── A1b · HD-2: 3-item bottom tab bar (Home · Categories · Tools) — each
@@ -3448,4 +3453,149 @@ html { scroll-padding-top: var(--header-h); }
 .site-header .header-cta:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 @media (hover: hover) {
   .site-header .header-cta:hover { text-shadow: 0 0 14px rgba(0, 255, 145, .45); }
+}
+
+/* ══ HD-3 · HEADER programme — search overlay in the brand grammar ═════════
+   The dropdown was theme.css's generic centred 480px card (top:72, 16px
+   input, 10px-padded rows with full-width rules). It now speaks the same
+   language as the header: a 520px panel bolted to the header content edge
+   (>=768) and a 12px sheet under the bar (<=767), 48px input with the green
+   `>_` prompt, 44px rows (48 on phone), 44x44 close. JS is untouched:
+   search-dropdown.js still owns open/close, the combobox keys, Esc ->
+   #search-toggle focus, and the lazy index fetch on first open.
+
+   Geometry: `.site-header` carries backdrop-filter, so it is the containing
+   block for this fixed child. 100% there = the header width, and the header
+   row is max-width:1180 centred with 24px (768–1023) / 32px (>=1024) side
+   padding, so the content-edge offset is max(pad, (100% - 1180)/2 + pad). */
+
+@keyframes sd-rise-ta3 {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── phone (<=767) default: a sheet under the 56px bar + its 1px rule ───── */
+.search-dropdown {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  top: 65px;
+  transform: none;
+  padding: 12px;
+  border-radius: 14px;
+  background: #0f1013;
+  border: 1px solid rgba(240, 237, 230, .10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+}
+/* theme.css:not([hidden]) sets border-colour + shadow at (0,2,0) — match it
+   and swap the -50% entrance keyframes for the right-aligned panel (a
+   translateX(-50%) run would slide the panel in from off-centre). */
+.search-dropdown:not([hidden]) {
+  animation-name: sd-rise-ta3;
+  border-color: rgba(240, 237, 230, .10);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+}
+.search-dropdown-inner { padding: 0; }
+
+/* ── >=768 · 520px panel, right edge on the header content edge, 72 under
+   the bar (64 + 8). 768–1023 pads 24px (theme --sp-6), >=1024 pads 32px. ── */
+@media (min-width: 768px) {
+  .search-dropdown {
+    --hpad: 32px;
+    left: auto;
+    right: max(var(--hpad), calc((100% - var(--content-w)) / 2 + var(--hpad)));
+    width: 520px;
+    top: calc(var(--header-h) + 8px);
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .search-dropdown { --hpad: 24px; }
+}
+
+/* ── input · 48px, radius 10, .03 wash, 15px text, 36px left pad for the
+   `>_` prompt (premium-borders' `input:not(...)` = 0,2,1 outranks a single
+   class, so the chain carries three classes). ─────────────────────────── */
+.search-dropdown .search-input-wrap .search-dropdown-input {
+  height: 48px;
+  padding-left: 36px;
+  border-radius: 10px;
+  border-color: rgba(240, 237, 230, .10);
+  background: rgba(255, 255, 255, .03);
+  font-size: 15px;
+}
+.search-dropdown .search-input-wrap .search-dropdown-input:focus {
+  border-color: var(--green);
+  background: rgba(0, 255, 145, .05);
+}
+/* premium-borders.css pins every input border with !important (WCAG 1.4.11
+   control boundary) from a 6-:not() chain — (0,6,1). The panel grammar asks
+   for the quiet .10 hairline, so an ID (1,1,0) is what outranks it, scoped
+   to :not(:focus) so the green focus boundary stays. */
+.search-dropdown #search-input:not(:focus) { border-color: rgba(240, 237, 230, .10) !important; }
+.search-dropdown-form { align-items: center; }
+.search-input-wrap::before { color: rgba(0, 255, 145, .92); font-size: 13px; }
+.search-input-wrap:focus-within::before { color: rgba(0, 255, 145, .92); }
+
+/* ── close ✕ 44x44 on the same radius/border as the field ──────────────── */
+.search-dropdown-close { border-radius: 10px; border-color: rgba(240, 237, 230, .10); }
+
+/* ── result rows · 44px (48 on phone), radius 10, no full-width rule, green
+   hover/focus wash and a green aria-selected row. ─────────────────────── */
+.search-results.has-results { border-top-color: rgba(240, 237, 230, .10); padding-top: 10px; }
+.search-result-item {
+  min-height: 44px;
+  padding: 8px 10px;
+  border-bottom: 0;
+  border-radius: 10px;
+  gap: 10px;
+}
+@media (hover: hover) {
+  .search-result-item:hover { background: rgba(0, 255, 145, .06); }
+}
+.search-result-item:focus-visible {
+  background: rgba(0, 255, 145, .06);
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.search-result-item[aria-selected="true"],
+.search-result-item.highlighted {
+  background: rgba(0, 255, 145, .06);
+  box-shadow: inset 0 0 0 1px rgba(0, 255, 145, .22);
+}
+.search-result-item[aria-selected="true"] .sr-title { color: var(--green); }
+
+/* HD-3 · the dropdown builds its result badges from the theme's category
+   classes (.badge-webdev / -android / -software → old purple/teal, the only
+   place those classes still render). Inside the panel they wear the brand
+   badge: 24px mono 10.5/700 green on .06, radius 6. (0,2,0) beats theme's
+   .badge-webdev (0,1,0) without !important. */
+.search-dropdown .badge {
+  height: 24px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  border-color: rgba(0, 255, 145, .22);
+  background: rgba(0, 255, 145, .06);
+  color: rgba(0, 255, 145, .92);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* ── helper line · 11.5 mono in --dim ─────────────────────────────────── */
+.search-dropdown-footer {
+  font-size: 11.5px;
+  color: var(--dim);
+  border-top-color: rgba(240, 237, 230, .10);
+  padding-top: 10px;
+}
+
+/* ── phone rows are 48px (thumb target) ───────────────────────────────── */
+@media (max-width: 767px) {
+  .search-result-item { min-height: 48px; }
 }

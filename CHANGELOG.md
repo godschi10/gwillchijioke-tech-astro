@@ -1,3 +1,7 @@
+## 0.9.87
+
+- HEADER HD-3 — search dropdown in the brand grammar: panel 520 wide right-aligned to the header content edge (`top: header-h + 8` = 72) at ≥768, phone sheet x12 w366 top 65; 48px input with green `>_` prompt, 44×44 close, 11.5 mono helper, radius 14 hairline panel `#0f1013` + shadow; result badges now the green brand badge (24 / 10.5 / r6) instead of the old purple/teal palette, `aria-selected` green; drawer close at ≤767 becomes a 44×44 ✕ (`ESC ✖` kept 768–1023). Index still lazy (0 bytes at load).
+
 ## 0.9.86
 
 - HEADER HD-2 — phone hamburger: `.site-header .hamburger` re-enabled `display:flex` (44×44, right of search) at ≤767 — header = logo · search · hamburger (57); tab bar 4 → 3 items (Home · Categories · Tools; the Menu tab goes — the hamburger opens the same `#mob-nav` drawer); drawer Esc/close now returns focus to the visible header toggle (was BODY).
