@@ -86,11 +86,13 @@
 .tool-filter::placeholder { color: var(--dim); opacity: 1; }
 .tool-filter:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
 
-/* Sticky band = the chips row ONLY (44 + 8 + 8 + 1 = 61px). Search stays in flow. */
+/* Sticky band = the chips row ONLY (44 + 8 + 8 + 1 = 61px). Search stays in flow.
+   HD-1: top is the shared --header-h (56 <=767 / 64 >=768), not 57 — the old
+   constant sat 45px behind the 102px two-row header at >=768. */
 .tool-chips-bar {
   position: -webkit-sticky;
   position: sticky;
-  top: 57px;
+  top: var(--header-h);
   z-index: 40;
   margin-top: 8px;
   padding: 8px 0;
@@ -673,10 +675,10 @@
 .toc-mobile .toc-list li.toc-h3 a.active { padding-left: 50px; }
 
 /* 1. Bar — fixed under the header (JS pins top to the measured header height;
-   57px is the phone header). Hidden by default. */
+   --header-h is the CSS default: 56 <=767 / 64 >=768). Hidden by default. */
 .toc-strip {
   position: fixed;
-  top: 57px;
+  top: var(--header-h);
   left: 0;
   right: 0;
   z-index: 190;
@@ -2756,8 +2758,9 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 
 /* ══ LEGAL LP-1→LP-3 · /privacy-policy/ — hero LAST UPDATED stamp, .lp-toc
    card (head + 8 × 44px rows → #priv-s1..8, single column) and eight flat
-   sections: H2 20/800 with a green mono .lp-num (8px gap, scroll-margin
-   76px), prose 15.5/1.65 at --text .88, inline code for the three storage
+   sections: H2 20/800 with a green mono .lp-num (8px gap; HD-1 anchor offset
+   is the additive pair: html scroll-padding-top var(--header-h) + 12px
+   scroll-margin on .lp-main h2 → lands 68 @390 / 76 @>=768), prose 15.5/1.65 at --text .88, inline code for the three storage
    keys, hairline between sections + 24px padding. ═══════════════════════ */
 .lp-hero { padding-top: var(--sp-6); padding-bottom: 0; }
 .lp-hero .about-hero { margin-bottom: 14px; }
@@ -2829,7 +2832,6 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
   line-height: 1.25;
   letter-spacing: -.01em;
   color: var(--text);
-  scroll-margin-top: 76px;
 }
 .lp-num {
   font-family: var(--font-mono);
@@ -3349,4 +3351,90 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
 #gt-tool .console .gt-toolbar select {
   height: 44px;
   min-height: 44px;
+}
+
+/* ══ HD-1 · HEADER programme — ONE 64px row at >=768, 7-link nav + Start
+   here › CTA at >=1024, width-only regimes, --header-h ═════════════════════
+   Before: >=768 fine-pointer rendered TWO rows — .header-row 57 + .header-row-2
+   44 (−1 overlap) = 102px on every page, because the nav sat in row 2. The
+   nav is now inside .header-row (Header.astro), .header-row-2 is removed from
+   the markup, and the pointer special-cases in theme.css are overridden so
+   the regimes are WIDTH-ONLY:
+     <=767     56px row, unchanged (logo + search 44, no hamburger — HD-2)
+     768–1023  64px row: logo | search 44 | hamburger 44 — no link list, no CTA
+     >=1024    64px row: logo | 7-link nav | Start here › | search
+   theme.css still owns the phone row; nothing below runs at <=767. */
+
+:root { --header-h: 56px; }
+@media (min-width: 768px) { :root { --header-h: 64px; } }
+
+/* Anchor offsets are ADDITIVE — html scroll-padding-top (the bar) + heading
+   scroll-margin-top (12px breathing room) → 68 @390 (56+12) / 76 @>=768
+   (64+12). Replaces theme.css's 68/108 pair and the old .lp-h2 76px. Never
+   fold the 12 into the bar: one side stays the bar, the other stays 12. */
+html { scroll-padding-top: var(--header-h); }
+.prose h2[id], .prose h3[id] { scroll-margin-top: 12px; }
+.lp-main h2 { scroll-margin-top: 12px; }
+
+/* Search overlay: 8px under the bar. Was top:72 at every width (the base
+   rule out-ordered both top:60 media blocks) → 64 @<=767, 72 @>=768. */
+.search-dropdown { top: calc(var(--header-h) + 8px); }
+
+/* CTA — >=1024 only; display:none keeps it out of layout + tab order below. */
+.header-cta {
+  display: none;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* ── >=768 · the single 64px bar: row 63 + 1px bottom rgba(255,255,255,.08)
+   (global box-sizing is border-box, so min-height 64 = 63 + the 1px rule) ── */
+@media (min-width: 768px) {
+  .site-header { border-bottom: 0; }
+  .site-header .header-row {
+    min-height: 64px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+  }
+  /* 768–1023 — INCLUDING the (768–1023, hover:hover, pointer:fine) block in
+     theme.css that showed .site-nav and hid .hamburger. Width-only: no link
+     list, no CTA, hamburger shown, on touch and fine-pointer alike. */
+  .site-header .site-nav { display: none; }
+  .site-header .header-cta { display: none; }
+  .site-header .hamburger { display: flex; }
+}
+
+/* ── >=1024 · logo | nav | CTA | search, and the same row on coarse pointers
+   (overrides theme's (min-width:1024px) and (max-width:1024px) and
+   (hover:none) and (pointer:coarse) drawer block: header-row 56/border-none/
+   padding 20, .site-nav none, .hamburger flex, .logo 15px). ───────────────── */
+@media (min-width: 1024px) {
+  .site-header .header-row { padding: 6px var(--sp-8); }
+  .site-header .logo { font-size: 17px; }
+  .site-header .site-nav { display: flex; margin-left: 28px; gap: 0; }
+  .site-header .site-nav-list { gap: 20px; }
+  .site-header .site-nav-list > li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  /* becomes active on /about/ now that `current` strips BASE_NS; the 2px
+     bottom rule is theme.css's > a::after (scaleX(1) on .active). */
+  .site-header .site-nav-list > li > a:hover,
+  .site-header .site-nav-list > li > a:focus-visible,
+  .site-header .site-nav-list > li > a.active { color: var(--green); }
+  .site-header .header-cta { display: inline-flex; }
+  .site-header .hamburger { display: none; }
+}
+
+.site-header .header-cta:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .site-header .header-cta:hover { text-shadow: 0 0 14px rgba(0, 255, 145, .45); }
 }

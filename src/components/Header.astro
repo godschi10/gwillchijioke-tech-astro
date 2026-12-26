@@ -5,10 +5,13 @@
 //
 // Notifications are parked until a real push backend exists. The bell is disabled.
 // owned by the vibe-comments push surface, which arrives in P3 with a Worker backend.
-import { url } from '../lib/url';
+import { url, BASE_NS } from '../lib/url';
 import NavList from './NavList.astro';
 
-const current = Astro.url.pathname;
+// HD-1: Astro.url.pathname carries the deploy base (/gwillchijioke-tech-astro/…)
+// while NAV hrefs are site-root-relative, so the old `current` never matched and
+// `isActive()` never fired ("nav-link active" was 0 in dist). Strip the base.
+const current = Astro.url.pathname.replace(BASE_NS, '') || '/';
 ---
 
 <header class="site-header">
@@ -16,6 +19,14 @@ const current = Astro.url.pathname;
     <a href={url('/')} class="logo"
       ><span class="prompt">&gt;_</span><span class="gap"></span><span class="name">gwillchijioke</span><span class="cursor"></span></a
     >
+
+    <!-- HD-1: the primary nav lives in the single 64px row (>=1024 only; the
+         theme hides .site-nav <=1023). The old second header row is gone. -->
+    <nav class="site-nav" aria-label="Primary navigation">
+      <NavList mode="header" current={current} />
+    </nav>
+
+    <a class="header-cta" href={url('/start-here/')}>Start here ›</a>
 
     <div class="header-actions">
       <button class="icon-btn" id="search-toggle" type="button" aria-label="Search" aria-expanded="false" aria-controls="search-dropdown" data-gwill-search-toggle>
@@ -76,12 +87,6 @@ const current = Astro.url.pathname;
       </div>
     </div>
   </div>
-
-  <nav class="header-row-2" aria-label="Primary navigation">
-    <div class="site-nav">
-      <NavList mode="header" current={current} />
-    </div>
-  </nav>
 </header>
 
 <!-- ═══ mobile nav overlay ═══ -->
