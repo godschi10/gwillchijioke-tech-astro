@@ -3952,12 +3952,16 @@ html { scroll-padding-top: var(--header-h); }
   .ft-grid {
     display: grid;
     grid-template-columns: 269px minmax(0, 1fr);
+    grid-template-areas: "brand cols" "socials socials";
     gap: 16px;
     align-items: start;
   }
+  .ft-brand { grid-area: brand; }
   .ft-cols {
+    grid-area: cols;
     grid-template-columns: repeat(4, minmax(0, 180px));
     justify-content: space-between;
     margin-top: 0;
   }
+  .ft-socials { grid-area: socials; margin-top: 4px; }
 }

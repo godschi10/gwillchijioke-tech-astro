@@ -78,13 +78,14 @@ const linkAttrs = (l: FooterLink) =>
       >
       <p class="ft-tag">Android, web engineering and the stack underneath both.</p>
       <p class="ft-stats"><span aria-hidden="true">&gt;_</span> {stats.guides} posts · {stats.categories} categories · since {stats.since}</p>
-      <div class="ft-socials">
-        {
-          SOCIALS.map((s) => (
-            <a class="ft-chip" href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>
-          ))
-        }
-      </div>
+    </div>
+
+    <div class="ft-socials">
+      {
+        SOCIALS.map((s) => (
+          <a class="ft-chip" href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>
+        ))
+      }
     </div>
 
     <div class="ft-cols">
