@@ -3599,3 +3599,40 @@ html { scroll-padding-top: var(--header-h); }
 @media (max-width: 767px) {
   .search-result-item { min-height: 48px; }
 }
+
+/* ══ HD-4 · HEADER programme — search polish (CSS only) ═════════════════
+   .sr-title was nowrap+ellipsis (theme.css:1372, (0,1,0)); 2-line clamp here
+   (0,3,0) so result titles read whole. Clear = plain dim glyph in the field;
+   close = bordered tile that speaks the drawer's ESC language at >=768. */
+.search-dropdown .search-result-item .sr-title {
+  white-space: normal;
+  text-overflow: clip;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.search-dropdown .search-clear { color: var(--dim); background: transparent; }
+@media (hover: hover) {
+  .search-dropdown .search-clear:hover { color: var(--green); background: transparent; }
+}
+@media (min-width: 768px) {
+  .search-dropdown .search-dropdown-close {
+    width: auto;
+    min-width: 44px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .search-dropdown .search-dropdown-close::before {
+    content: "esc";
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+}

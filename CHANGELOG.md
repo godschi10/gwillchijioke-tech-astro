@@ -1,3 +1,7 @@
+## 0.9.88
+
+- HEADER HD-4 — search polish (CSS only): result titles 2-line clamp (`.sr-title` no longer nowrap/ellipsis — the Redis Sentinel title reads whole, row grows ~122); clear = plain dim glyph inside the field; search close at ≥768 speaks the drawer's `ESC ✕` language (::before `esc`, width auto) while ≤767 stays a 44×44 ✕ tile. Closes the header programme (HD-1 → HD-4).
+
 ## 0.9.87
 
 - HEADER HD-3 — search dropdown in the brand grammar: panel 520 wide right-aligned to the header content edge (`top: header-h + 8` = 72) at ≥768, phone sheet x12 w366 top 65; 48px input with green `>_` prompt, 44×44 close, 11.5 mono helper, radius 14 hairline panel `#0f1013` + shadow; result badges now the green brand badge (24 / 10.5 / r6) instead of the old purple/teal palette, `aria-selected` green; drawer close at ≤767 becomes a 44×44 ✕ (`ESC ✖` kept 768–1023). Index still lazy (0 bytes at load).
