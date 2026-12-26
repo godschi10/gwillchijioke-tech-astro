@@ -556,7 +556,7 @@ Table of Contents
 		toggles.forEach( function ( t ) { t.setAttribute( 'aria-expanded', 'true' ); } );
 		input.setAttribute( 'aria-expanded', 'true' );
 		syncClear();
-		setTimeout( function () { input.focus(); }, 100 );
+		setTimeout( function () { input.focus( { preventScroll: true } ); }, 100 );
 	}
 
 	// v1.16.92: the in-field "x" is visible only while there is text.
@@ -589,7 +589,7 @@ Table of Contents
 		// Return the keyboard focus to the control that opened the search;
 		// without this, Escape drops focus on <body> and the next Tab starts
 		// from the top of the document.
-		if ( toggles[0] ) toggles[0].focus();
+		if ( toggles[0] ) toggles[0].focus( { preventScroll: true } );
 	}
 
 	// v1.16.92 (King clarification): the in-field "x" clears ALL text
@@ -603,7 +603,7 @@ Table of Contents
 		activeIndex = -1;
 		input.removeAttribute( 'aria-activedescendant' );
 		syncClear();
-		input.focus();
+		input.focus( { preventScroll: true } );
 	}
 
 	// In-field "x": clear all text, form stays open.

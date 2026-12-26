@@ -1,3 +1,7 @@
+## 0.9.89
+
+- Search close no longer jerks the page: `closeOnly()` (X and Escape) and the open/clear focus calls now use `focus({ preventScroll: true })` — the sticky-header toggle focus was letting the browser scroll the page up (3000 -> 2550 at 1280, 3000 -> 2582 at 390); closing now leaves scrollY untouched.
+
 ## 0.9.88
 
 - HEADER HD-4 — search polish (CSS only): result titles 2-line clamp (`.sr-title` no longer nowrap/ellipsis — the Redis Sentinel title reads whole, row grows ~122); clear = plain dim glyph inside the field; search close at ≥768 speaks the drawer's `ESC ✕` language (::before `esc`, width auto) while ≤767 stays a 44×44 ✕ tile. Closes the header programme (HD-1 → HD-4).
