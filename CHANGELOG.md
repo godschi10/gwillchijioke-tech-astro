@@ -1,3 +1,7 @@
+## 0.9.94
+
+- King: the green line under the sticky header when scrolling is gone — removed `.site-header.is-scrolled` `box-shadow: 0 1px 0 rgba(0,255,145,.14)` (theme.css); the scrolled state keeps its darker bg + blur + grey hairline only.
+
 ## 0.9.93
 
 - FOOTER FO-1 polish — desktop chip row: `.ft-socials` moved out of the brand column to its own grid child; at ≥1024 the grid areas `"brand cols" / "socials socials"` put the 5 chips on one full-width row below the columns (was 2 rows in the 269 column). Footer 463 at ≥1024 (≤500); 768 unchanged (597, one row in flow); 390 unchanged (591, 3+2, accordion closed).
