@@ -1,3 +1,7 @@
+## 0.9.86
+
+- HEADER HD-2 — phone hamburger: `.site-header .hamburger` re-enabled `display:flex` (44×44, right of search) at ≤767 — header = logo · search · hamburger (57); tab bar 4 → 3 items (Home · Categories · Tools; the Menu tab goes — the hamburger opens the same `#mob-nav` drawer); drawer Esc/close now returns focus to the visible header toggle (was BODY).
+
 ## 0.9.85
 
 - HEADER HD-1 — single-row header at ≥768: 64px bar (was 102 two-tier — `.header-row-2` gone), ≥1024 logo · 7-link nav (13/600, 44px tall, gap 20, active green + underline + aria-current) · `Start here ›` CTA (44px) · search; 768–1023 logo · search · hamburger with no links; breakpoints width-only (pointer special-cases overridden); active state fixed (base stripped in Header.astro, aria-current in NavList); `--header-h` var (56/64) drives chips-bar top (was 45px behind the header), TOC strip default, search top (64/72) and additive anchor offsets (scroll-padding var(--header-h) + scroll-margin 12 → landing 68/76).

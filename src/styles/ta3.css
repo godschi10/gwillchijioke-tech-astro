@@ -5,9 +5,19 @@
    · C3 archives + footer · D services CTA.
    ========================================================================== */
 
-/* ── A1 · one menu trigger on phones: header keeps logo + Search only ───── */
+/* ── A1 · HEADER HD-2: phone keeps the header hamburger beside Search ──────
+   The drawer's only trigger now that the tab-bar Menu item is gone. Row =
+   logo | search 44 | hamburger 44; 56px row (57 incl. the header 1px rule).
+   Width-only: 768–1023 already flex (HD-1), >=1024 hidden (HD-1). ────────── */
 @media (max-width: 767px) {
-  .site-header .hamburger { display: none !important; }
+  .site-header .hamburger { display: flex; }
+}
+
+/* ── A1b · HD-2: 3-item bottom tab bar (Home · Categories · Tools) — each
+   tab fills one third of the row (130 × 56 at 390, ≥44 tap). The Menu tab is
+   gone; the header hamburger opens the same #mob-nav drawer. ─────────────── */
+@media (max-width: 767px) {
+  .mob-btm .mtb-t { flex: 1 1 0; min-width: 0; }
 }
 
 /* ── A2 · search overlay hint copy on phones ────────────────────────────── */
@@ -3360,7 +3370,8 @@ body.page-id-461 .about-hero h1 { margin-bottom: 8px !important; }
    nav is now inside .header-row (Header.astro), .header-row-2 is removed from
    the markup, and the pointer special-cases in theme.css are overridden so
    the regimes are WIDTH-ONLY:
-     <=767     56px row, unchanged (logo + search 44, no hamburger — HD-2)
+     <=767     56px row: logo | search 44 | hamburger 44 (HD-2 — the tab-bar
+               Menu item is gone, the header hamburger is the only trigger)
      768–1023  64px row: logo | search 44 | hamburger 44 — no link list, no CTA
      >=1024    64px row: logo | 7-link nav | Start here › | search
    theme.css still owns the phone row; nothing below runs at <=767. */
