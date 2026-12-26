@@ -1,11 +1,127 @@
 ---
-// Footer — generated. Markup lives in src/data/site/footer-html.ts, transcribed from the LIVE
-// served capture so icon paths, copy and class names stay byte-faithful.
-// Regenerate with: python3 scripts/gen-footer.py
-import { BASE_NS } from '../lib/url';
-import { sanitizeHtml } from '../lib/sanitize';
-import FOOTER_HTML from '../data/site/footer.html?raw';
-const html = sanitizeHtml(FOOTER_HTML.replaceAll('%BASE%', BASE_NS));
+// Footer — FO-1: native rewrite, no captured html, no sanitizeHtml.
+//
+// One markup contract in `.ft-*`: brand block (logo → tagline → mono identity
+// line from siteStats() → 5 social text chips), then the 4 GROUPS rendered
+// TWICE — desktop columns with <h2 class="ft-h"> (hidden ≤767) and phone
+// <details> accordions with <span class="ft-h"> (hidden ≥768, all closed) —
+// then the bottom bar (© line + back to top). Counters come from siteStats()
+// at build time; internal hrefs go through url() so the Pages subpath holds;
+// external links carry their own target/rel (nothing passes a sanitizer now).
+import { url } from '../lib/url';
+import { siteStats } from '../lib/site-stats';
+
+const stats = siteStats();
+
+const SOCIALS = [
+  { label: 'GitHub', href: 'https://github.com/godschi10' },
+  { label: 'X', href: 'https://x.com/godschi10' },
+  { label: 'Pinterest', href: 'https://www.pinterest.com/gwillchijioke/' },
+  { label: 'YouTube', href: 'https://youtube.com/@gwillchijioke' },
+  { label: 'Threads', href: 'https://www.threads.net/@gwillchijioke' },
+];
+
+interface FooterLink {
+  label: string;
+  href: string;
+  /** External (Network) link — absolute href, opens in a new tab. */
+  ext?: boolean;
+}
+
+const GROUPS: { title: string; links: FooterLink[] }[] = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'Android', href: '/category/android/' },
+      { label: 'Web Dev', href: '/category/web-dev/' },
+      { label: 'Software', href: '/category/software/' },
+    ],
+  },
+  {
+    title: 'Site',
+    links: [
+      { label: 'Tools', href: '/tools/' },
+      { label: 'Start Here', href: '/start-here/' },
+      { label: 'About', href: '/about/' },
+      { label: 'Resources', href: '/resources/' },
+      { label: 'Contact', href: '/contact/' },
+      { label: 'Services', href: '/services/' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Disclaimer', href: '/disclaimer/' },
+      { label: 'Privacy', href: '/privacy-policy/' },
+    ],
+  },
+  {
+    title: 'Network',
+    links: [
+      { label: 'Portfolio', href: 'https://godschi10.github.io/portfolio-astro/', ext: true },
+      { label: 'Finance', href: 'https://godschi10.github.io/finance-astro/', ext: true },
+    ],
+  },
+];
+
+const linkAttrs = (l: FooterLink) =>
+  l.ext
+    ? { href: l.href, target: '_blank', rel: 'noopener noreferrer' }
+    : { href: url(l.href) };
 ---
 
-<Fragment set:html={html} />
+<footer class="ft" aria-label="Footer">
+  <div class="wrap ft-grid">
+    <div class="ft-brand">
+      <a href={url('/')} class="logo logo-sm"
+        ><span class="prompt">&gt;_</span><span class="gap"></span><span class="name">gwillchijioke</span><span class="cursor"></span></a
+      >
+      <p class="ft-tag">Android, web engineering and the stack underneath both.</p>
+      <p class="ft-stats"><span aria-hidden="true">&gt;_</span> {stats.guides} posts · {stats.categories} categories · since {stats.since}</p>
+      <div class="ft-socials">
+        {
+          SOCIALS.map((s) => (
+            <a class="ft-chip" href={s.href} target="_blank" rel="noopener noreferrer">{s.label} ↗</a>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="ft-cols">
+      {
+        GROUPS.map((g) => (
+          <div class="ft-col">
+            <h2 class="ft-h"><span class="ft-prompt" aria-hidden="true">&gt;_</span> {g.title}</h2>
+            <div class="ft-links">
+              {g.links.map((l) => (
+                <a class="ft-link" {...linkAttrs(l)}>{l.label}</a>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="ft-accs">
+      {
+        GROUPS.map((g) => (
+          <details class="ft-acc">
+            <summary class="ft-sum"><span class="ft-h"><span class="ft-prompt" aria-hidden="true">&gt;_</span> {g.title}</span></summary>
+            <div class="ft-links">
+              {g.links.map((l) => (
+                <a class="ft-link" {...linkAttrs(l)}>{l.label}</a>
+              ))}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="wrap ft-bottom">
+    <p class="ft-copy">&copy; 2026 G-will Chijioke</p>
+    <a class="ft-top js-to-top" data-to-top href="#top"
+      ><span aria-hidden="true">&gt;_</span> back to top <span aria-hidden="true">↑</span></a
+    >
+  </div>
+</footer>

@@ -3745,3 +3745,219 @@ html { scroll-padding-top: var(--header-h); }
   .au-av, .au-av img { width: 88px; height: 88px; }
   .au-role { font-size: 12px; }
 }
+
+/* ── FO-1 · footer: native .ft-* surface ─────────────────────────────────
+   Markup: footer.ft > .wrap.ft-grid (.ft-brand / .ft-cols / .ft-accs)
+   + .wrap.ft-bottom. The 4 GROUPS render TWICE — desktop columns with
+   h2.ft-h (≥768) and phone <details> accordions with span.ft-h (≤767, all
+   closed) — so 33 anchors sit in the DOM and only 20 are visible at ≥768
+   (13 dupes carry no client rects). No `.site-footer`, no `.footer-*`; the
+   old footer rules stay dead. */
+.ft {
+  background: transparent;
+  border-top: 1px solid rgba(240, 237, 230, .09);
+  padding-top: 28px;
+}
+
+/* brand block: logo → tagline → mono identity line → 5 social text chips */
+.ft-brand { min-width: 0; }
+.ft-brand .logo { display: inline-flex; }
+.ft-tag {
+  margin: 10px 0 0;
+  max-width: 34ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--dim);
+}
+.ft-stats {
+  margin: 8px 0 0;
+  height: 22px;
+  line-height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.ft-stats > span { color: var(--green); }
+
+/* chips — the .au-chip grammar; phones hold 3+2 (grid), ≥768 one flex row */
+.ft-socials { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ft-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.ft-chip:active { border-color: rgba(240, 237, 230, .30); background: rgba(0, 255, 145, .06); color: var(--green); }
+.ft-chip:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .ft-chip:hover { border-color: rgba(240, 237, 230, .30); background: rgba(0, 255, 145, .06); color: var(--green); }
+}
+
+/* one heading grammar for h2.ft-h (desktop) and span.ft-h (summary):
+   mono 10.5/700 uppercase, ls .08em, green — no counter, no ::before */
+.ft-h {
+  display: block;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(0, 255, 145, .92);
+}
+.ft-prompt { margin-right: 2px; }
+
+/* link rows — 44 tall at every width */
+.ft-links { display: grid; gap: 0; }
+.ft-link {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.ft-link:active { color: var(--green); }
+.ft-link:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .ft-link:hover { color: var(--green); }
+}
+
+/* phones: 4 <details>, closed by default, hairline between groups.
+   Desktop columns are hidden; the summary is 44 tall with a +/− caret. */
+.ft-cols { display: none; }
+.ft-accs { margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, .07); }
+.ft-acc { border-top: 1px solid rgba(255, 255, 255, .07); }
+.ft-acc:first-child { border-top: 0; }
+.ft-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 44px;
+  padding: 0;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ft-sum::-webkit-details-marker { display: none; }
+.ft-sum::marker { content: ''; }
+.ft-sum::after {
+  content: "+";
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1;
+  color: rgba(0, 255, 145, .92);
+}
+.ft-acc[open] .ft-sum::after { content: "\2212"; }
+
+/* bottom bar: © line + `>_ back to top ↑` (stacked on phones) */
+.ft-bottom {
+  margin-top: 8px;
+  padding-top: 8px;
+  padding-bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, .07);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.ft-copy {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 22px;
+  color: var(--dim);
+}
+.ft-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--green);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.ft-top:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+@media (max-width: 767px) {
+  /* the fixed 56px tab bar sits over the page end — clear it like the old
+     .site-footer padding-bottom did */
+  .ft { padding-bottom: var(--btm-tab-h); }
+  /* closed groups carry no boxes at all: the summary shows, the rows are
+     unrendered until the group opens (7 visible anchors closed, 20 open) */
+  .ft-acc:not([open]) > .ft-links { display: none; }
+  /* 5 chips, 3 + 2 rows: flex-wrap alone packs 4 in the 358px content box */
+  .ft-socials {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    justify-items: start;
+  }
+}
+
+@media (min-width: 768px) {
+  .ft-accs { display: none; }
+  .ft-cols {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .ft-col { min-width: 0; }
+  .ft-col .ft-h { margin: 0 0 8px; }
+  .ft-bottom {
+    margin-top: 12px;
+    padding-top: 12px;
+    padding-bottom: 16px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ft-grid {
+    display: grid;
+    grid-template-columns: 269px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .ft-cols {
+    grid-template-columns: repeat(4, minmax(0, 180px));
+    justify-content: space-between;
+    margin-top: 0;
+  }
+}

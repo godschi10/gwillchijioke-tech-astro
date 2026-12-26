@@ -1,3 +1,7 @@
+## 0.9.92
+
+- FOOTER FO-1 — native `Footer.astro` in `.ft-*` (captured `footer.html` + `gen-footer.py` retired): brand block (logo, tagline, mono `>_ 41 posts · 6 categories · since 2025` from siteStats, 5 text chips GitHub/X/Pinterest/YouTube/Threads, 0 SVG), one heading grammar `>_ EXPLORE …` (mono 10.5/700 green), dual render from one GROUPS const — 4 columns with the 4 H2s at ≥768 (168 @768, 154 @1024, 180 @1280; no orphan), 4 closed `<details>` accordions at ≤767 (summaries 44, rows 44); bottom bar © + `>_ back to top ↑` (ft-top js-to-top data-to-top, 44) with the credit and Back-to-home dropped → 20 visible anchors; border-top .09. Footer 1,070 → 591 @390, 838 → 597 @768, 399 @desktop; footer HTML −1.5 KB gz.
+
 ## 0.9.91
 
 - Author AU-1 nit: `.au-role` gets `text-wrap: balance` — the role line wraps as two balanced lines on phone instead of leaving `LAGOS` as an orphan.
