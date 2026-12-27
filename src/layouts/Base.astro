@@ -120,7 +120,7 @@ const allLdJson = [
   ...ldJson,
 ].filter(Boolean);
 const scriptHashes = [frameGuard, orgSchema, siteSchema, ...allLdJson].map(sh).join(' ');
-const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://platform.twitter.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CMS_ORIGIN} ${COMMENTS_ORIGIN} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN} ${FORMS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
+const csp = `default-src 'self'; script-src 'self' ${scriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${CMS_ORIGIN} ${COMMENTS_ORIGIN} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN} ${FORMS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN}; upgrade-insecure-requests`;
 ---
 
 <!doctype html>
