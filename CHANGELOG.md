@@ -1,3 +1,7 @@
+## 0.9.104
+
+- Search results rendered blank: the search card template carried `class="card reveal"` — `.reveal` starts at `opacity:0` and is revealed by premium.js's IntersectionObserver, which runs at load before the client-rendered results exist, so the 30 cards stayed invisible. Removed `reveal` from the search-client card template (both the results page and the dropdown share it); results now render immediately.
+
 ## 0.9.103
 
 - P3 follow-up: the deploy workflows set `PUBLIC_COMMENTS_ORIGIN` explicitly (old WP host) and overrode the code default — fallback updated to `https://comments.gwillchijioke.qzz.io` in `deploy.yml` + `deploy-cloudflare.yml` (CMS_ORIGIN untouched) so CI builds carry the self-hosted comments origin.

@@ -38,7 +38,7 @@
     var excerpt = core ? core.highlight(item.excerpt || '', qtoks) : esc(item.excerpt || '');
     var cat = esc(item.cat || 'Post');
     var date = dateLabel(item.date);
-    return '<article class="card reveal">' +
+    return '<article class="card">' +
       '<div class="card-body">' +
         '<span class="badge badge-cat">' + cat + '</span>' +
         '<h3><a href="' + esc(item.url) + '">' + title + '</a></h3>' +
