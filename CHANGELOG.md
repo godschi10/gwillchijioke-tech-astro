@@ -1,10 +1,14 @@
+## 0.9.101
+
+- Security audit tidy: CSP `img-src` origin dedupe (`CMS_ORIGIN`/`COMMENTS_ORIGIN` share the default host — `new Set` in Base.astro, one qzz.io per page); last two repo-side `/home/` strings redacted (the CHANGELOG note now says "absolute home-directory path literals"; the held gutenberg record's captured comment excerpt uses `<local-path>/…`). 88/88 CSP, 57/57 hashes, build 88 pages.
+
 ## 0.9.100
 
 - Security audit (neutral prompt, tech site) — fixes: CSP `script-src` dropped the unused `https://platform.twitter.com` allowance (no published page loads X widgets; the only X embed lived in the unpublished Gutenberg showcase); CSP meta added to the 30 redirect stubs and `offline.html` (`default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'`) so all 88 pages carry a policy (was 57). Re-hashed: 57 inline scripts, 0 unmatched. Recorded (no code fix possible/needed): build-tool npm advisories (astro→svgo, wrangler→miniflare; breaking-downgrade only, no runtime exposure), GitHub Pages header ceiling (meta CSP + meta referrer + `_headers` for Cloudflare/Netlify), comment guest token in localStorage (anonymous, no privilege), 163 history commits with the old Gmail (rewrite = King's call).
 
 ## 0.9.99
 
-- Security audit report-1 pass on this repo: internal machine paths redacted from all tracked files (26 files: 7 Python generators, 18 audit scripts, CHANGELOG) — `/home/opc/...` literals replaced with `os.path.expanduser("~")` / `process.env.HOME` so the scripts stay portable; repo commit email → GitHub noreply; `.gitignore` hardened with `*.pem`, `*.key`, `id_rsa*`, `.DS_Store`.
+- Security audit report-1 pass on this repo: internal machine paths redacted from all tracked files (26 files: 7 Python generators, 18 audit scripts, CHANGELOG) — absolute home-directory path literals replaced with `os.path.expanduser("~")` / `process.env.HOME` so the scripts stay portable; repo commit email → GitHub noreply; `.gitignore` hardened with `*.pem`, `*.key`, `id_rsa*`, `.DS_Store`.
 - Verified in the same pass: CSP meta on all 57 real pages with 57/57 inline-script hashes matching on a fresh build; no untrusted feed/href path (comments escaped, search index local); no `allowScripts`; secrets scan 0.
 
 ## 0.9.98
