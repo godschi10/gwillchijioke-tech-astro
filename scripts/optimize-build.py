@@ -20,7 +20,7 @@ LIVE_ORIGIN = SITE_ORIGIN + ('' if BASE == '/' else BASE.rstrip('/'))
 COMMENTS_ORIGIN = (
     os.environ.get('PUBLIC_COMMENTS_ORIGIN')
     or os.environ.get('COMMENTS_ORIGIN')
-    or 'https://gwillchijioke.qzz.io'
+    or 'https://comments.gwillchijioke.qzz.io'
 ).rstrip('/')
 CMS_ORIGIN = (
     os.environ.get('PUBLIC_CMS_ORIGIN')
@@ -412,9 +412,19 @@ def rewrite_old_origin(html: str) -> str:
         r'\1"__COMMENTS_ORIGIN__"',
         html,
     )
+    # P3 (2026-12-27): setup the whole CSP meta tag aside. Since comments moved
+    # to their own host, the policy now carries BOTH the comments origin and
+    # the legacy/CMS WordPress host (img-src, media-src, read-only week); the
+    # old-origin rewrite below must not touch either of them.
+    csp_tags = []
+
+    def _stash_csp(m):
+        csp_tags.append(m.group(1))
+        return '__CSP_TAG_%d__' % (len(csp_tags) - 1)
+
     html = re.sub(
         r'(<meta\s+http-equiv="Content-Security-Policy"[^>]*>)',
-        lambda m: m.group(1).replace(COMMENTS_ORIGIN, '__COMMENTS_ORIGIN__'),
+        _stash_csp,
         html,
         flags=re.I,
     )
@@ -435,6 +445,8 @@ def rewrite_old_origin(html: str) -> str:
         html = html.replace(old, LIVE_ORIGIN)
         html = html.replace(quote(old, safe=''), quote(LIVE_ORIGIN, safe=''))
     html = html.replace('__COMMENTS_ORIGIN__', COMMENTS_ORIGIN)
+    for i, tag in enumerate(csp_tags):
+        html = html.replace('__CSP_TAG_%d__' % i, tag)
     return html
 
 

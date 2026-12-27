@@ -6,7 +6,9 @@
 
 const DEFAULT_SITE_ORIGIN = 'https://godschi10.github.io';
 const DEFAULT_BASE_PATH = '/gwillchijioke-tech-astro';
-const DEFAULT_COMMENTS_ORIGIN = 'https://gwillchijioke.qzz.io';
+// P3 (2026-12-27): comments moved to the self-hosted API host (matches
+// src/lib/site-config.ts). CMS_ORIGIN stays on the WordPress host.
+const DEFAULT_COMMENTS_ORIGIN = 'https://comments.gwillchijioke.qzz.io';
 const DEFAULT_CMS_ORIGIN = 'https://gwillchijioke.qzz.io';
 
 // Cloudflare Pages exposes the preview URL at build time. Use it only for

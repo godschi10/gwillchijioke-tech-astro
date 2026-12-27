@@ -13,9 +13,12 @@ function clean(value: string | undefined, fallback = ''): string {
   return String(value || fallback).trim().replace(/\/$/, '');
 }
 
+// P3 (2026-12-27): the comment client talks to the self-hosted comments API
+// (Go + SQLite on the micro) instead of the WordPress host. The old WP origin
+// stays in the CSP connect-src/form-action for the read-only week only.
 export const COMMENTS_ORIGIN = origin(
   env.PUBLIC_COMMENTS_ORIGIN || env.COMMENTS_ORIGIN,
-  'https://gwillchijioke.qzz.io',
+  'https://comments.gwillchijioke.qzz.io',
 );
 
 export const CMS_ORIGIN = origin(

@@ -202,8 +202,8 @@
       '<li class="comments-error-state" role="alert">' +
         '<span class="comments-error-icon" aria-hidden="true">!</span>' +
         '<div class="comments-error-copy">' +
-          '<strong>The thread didn’t load.</strong>' +
-          '<p>Try again, or post your comment anyway.</p>' +
+          '<strong>Could not load comments.</strong>' +
+          '<p>Or post your comment anyway.</p>' +
           '<div class="comments-error-actions">' +
             '<button type="button" class="comments-retry">Try again</button>' +
             '<a href="' + esc(window.location.pathname.replace(/\/[^/]+\/?$/, '/') + 'all-posts/') + '">Read other posts</a>' +
@@ -511,7 +511,7 @@
         .then(function (result) {
           if (!result.ok || result.data.success === false) {
             var msg = result.data.message || 'Your reply could not be posted.';
-            if (result.status === 429) msg = 'Give it a moment before trying again.';
+            if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
             throw new Error(msg);
           }
           if (result.data.status === 'approved') {
@@ -519,7 +519,7 @@
           } else {
             f.querySelector('[name="comment"]').value = '';
             status.className = 'comment-status is-ok';
-            status.textContent = result.data.message || 'Thanks. Your reply is awaiting moderation.';
+            status.textContent = result.data.message || 'Reply received — it appears once approved.';
           }
         })
         .catch(function (err) { status.className = 'comment-status is-error'; status.textContent = err.message || 'Your reply could not be posted.'; })
@@ -710,12 +710,12 @@
       .then(function (result) {
         if (!result.ok || result.data.success === false) {
           var msg = result.data.message || 'Your comment could not be posted.';
-          if (result.status === 429) msg = 'Give it a moment before trying again.';
+          if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
           throw new Error(msg);
         }
         if (bodyEl) { bodyEl.value = ''; if (charCount) charCount.textContent = '0'; }
         setReply(0, '');
-        setStatus(result.data.message || (result.data.status === 'approved' ? 'Your comment is live.' : 'Thanks. Your comment is awaiting moderation.'), 'ok');
+        setStatus(result.data.message || (result.data.status === 'approved' ? 'Your comment is live.' : 'Comment received — it appears once approved.'), 'ok');
         if (result.data.status === 'approved') {
           threadCache.at = 0;
           loadComments(true);

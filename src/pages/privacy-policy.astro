@@ -49,7 +49,7 @@ const SECTIONS: Section[] = [
     id: 'priv-s3',
     title: 'Comments',
     paras: [
-      `Comments run on a separate WordPress install at gwillchijioke.qzz.io. When you post, that site receives your name, email, comment text and, for replies, which comment you are replying to. It keeps comments as long as the thread lives; ask me and I will delete yours (07). Opening a comment thread also stores a guest token in your browser (04).`,
+      `Comments are served by a self-hosted comments API at comments.gwillchijioke.qzz.io, running on my own server. When you post, that service receives your name, your email address, your comment text and, for replies, which comment you are replying to. It stores your name and comment as written, keeps your email only as a one-way hash (not the address itself), and stores a hashed IP address tied to a guest token for rate limiting. Comments stay until deleted (06); ask me and I will delete yours (07). Opening a comment thread also stores a guest token in your browser (04).`,
     ],
   },
   {
@@ -69,7 +69,7 @@ const SECTIONS: Section[] = [
     paras: [
       `Some posts carry media: YouTube (privacy-enhanced domain), Vimeo, Spotify and X. Videos, Spotify players and X posts are click-to-load — nothing is requested from those providers until you press play or load.`,
       `Once an embed loads, that provider sees your IP address and may set its own cookies under its own policy (Google/YouTube, Vimeo, Spotify, X).`,
-      `Avatars come from Gravatar; poster images come from the embed providers; comments from gwillchijioke.qzz.io. GitHub Pages serves the pages and Cloudflare runs the form worker — both keep ordinary server logs (IP, user agent, time).`,
+      `Avatars come from Gravatar; poster images come from the embed providers; comments from comments.gwillchijioke.qzz.io. GitHub Pages serves the pages, Cloudflare runs the form worker, and my server runs the comments API — each keeps ordinary server logs (IP, user agent, time).`,
     ],
   },
   {
@@ -77,7 +77,7 @@ const SECTIONS: Section[] = [
     id: 'priv-s6',
     title: 'How long',
     paras: [
-      `Contact and newsletter rows stay in the worker's storage until I delete them — there is no automatic expiry. The rate-limit key (raw IP) expires after about an hour. Comments stay on qzz.io until deleted. Browser keys stay until you clear them or the session ends.`,
+      `Contact and newsletter rows stay in the worker's storage until I delete them — there is no automatic expiry. The rate-limit key (raw IP) expires after about an hour. Comments stay on comments.gwillchijioke.qzz.io until deleted. Browser keys stay until you clear them or the session ends.`,
     ],
   },
   {

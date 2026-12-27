@@ -1,3 +1,7 @@
+## 0.9.102
+
+- P3 comments cutover — comment client now points at the self-hosted API `comments.gwillchijioke.qzz.io` (`COMMENTS_ORIGIN` + optimize-build/post-build defaults + site-env synced; 13 pages `data-api-origin`); CSP `connect-src`/`form-action` gain the host (legacy qzz.io kept for the read-only week); comment strings: 429 line, pending fallbacks, load-error block `Could not load comments.` / `Or post your comment anyway.` / `Try again`; `.comments-retry` 34 → 44px. Privacy §03/§05/§06 updated to the self-hosted API wording (hashed email/IP; new host).
+
 ## 0.9.101
 
 - Security audit tidy: CSP `img-src` origin dedupe (`CMS_ORIGIN`/`COMMENTS_ORIGIN` share the default host — `new Set` in Base.astro, one qzz.io per page); last two repo-side `/home/` strings redacted (the CHANGELOG note now says "absolute home-directory path literals"; the held gutenberg record's captured comment excerpt uses `<local-path>/…`). 88/88 CSP, 57/57 hashes, build 88 pages.
