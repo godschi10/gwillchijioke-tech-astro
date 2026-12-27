@@ -12,6 +12,7 @@ import {
   ToolSchema,
   validate,
 } from './schemas';
+import heldSlugs from '../data/content/held.json';
 import type { z } from 'zod';
 
 export interface RouteEntry {
@@ -43,11 +44,120 @@ const taxonomyFiles = import.meta.glob('../data/content/taxonomies/*.json', { ea
 const paginationFiles = import.meta.glob('../data/content/pagination/*.json', { eager: true });
 const toolFiles = import.meta.glob('../data/content/tools/*.json', { eager: true });
 
-export const posts = () => load(postFiles, PostSchema, 'post');
+// A+1 — publish filter. held.json is the King's withheld list (28 slugs). The
+// post records keep the single-encoded WP slug (`…-%f0%9f%94%84`) and so does
+// held.json, but match the decoded form too so a literal emoji slug can never
+// slip past. Files stay on disk; every collection read below (posts, taxonomies,
+// pagination) hides the held set, so the whole site derives from the published
+// posts alone.
+const decodeOnce = (value: string) => {
+  try { return decodeURIComponent(value); } catch { return value; }
+};
+const HELD = new Set<string>(((heldSlugs as string[]) || []).map((s) => String(s).toLowerCase()));
+const HELD_DECODED = new Set<string>(Array.from(HELD).map(decodeOnce));
+
+export function isHeldSlug(value: unknown): boolean {
+  let s = String(value ?? '').trim();
+  if (!s) return false;
+  for (let i = 0; i < 3; i += 1) {
+    const low = s.toLowerCase();
+    if (HELD.has(low) || HELD_DECODED.has(low)) return true;
+    const next = decodeOnce(s);
+    if (next === s) break;
+    s = next;
+  }
+  return false;
+}
+
+const isHeldPost = (post: any): boolean =>
+  isHeldSlug(post?.slug) || isHeldSlug(String(post?.canonical || '').replace(/^\/+|\/+$/g, ''));
+
+const postCats = (post: any): string[] =>
+  String(post?.articleClass || '')
+    .split(/\s+/)
+    .filter((token) => token.startsWith('category-'))
+    .map((token) => token.slice('category-'.length));
+
+const postTags = (post: any): string[] =>
+  String(post?.articleClass || '')
+    .split(/\s+/)
+    .filter((token) => token.startsWith('tag-'))
+    .map((token) => token.slice('tag-'.length));
+
+// Archive page size (ARCHIVE_PAGE_SIZE in archive.ts): 9 rows per page.
+const ARCHIVE_ROWS = 9;
+
+export const posts = () =>
+  load(postFiles, PostSchema, 'post').filter((post: any) => !isHeldPost(post));
+
 export const pages = () => load(pageFiles, PageSchema, 'page');
-export const taxonomies = () => load(taxonomyFiles, TaxonomySchema, 'taxonomy');
-export const pagination = () => load(paginationFiles, PaginationSchema, 'pagination');
+
+// A+1 — categories and tags are derived from the published set: a category
+// survives only while a published post carries its `category-<leaf>` token, a
+// tag only while a published post carries `tag-<slug>`. Empty children follow
+// their parent out (/category/gutenberg/, /category/ai/, Android Tutorials).
+export const taxonomies = () => {
+  const published = posts() as any[];
+  const cats = new Set(published.flatMap(postCats));
+  const tags = new Set(published.flatMap(postTags));
+  return load(taxonomyFiles, TaxonomySchema, 'taxonomy').filter((tax: any) => {
+    const route = String(tax.route || '').replace(/^\/+|\/+$/g, '');
+    if (!route) return true;
+    const leaf = route.split('/').filter(Boolean).pop() || '';
+    if (tax.kind === 'category') return cats.has(leaf);
+    if (tax.kind === 'tag') return tags.has(leaf);
+    return true;
+  });
+};
+
+// A+1 — pagination is re-derived from the published counts: keep only the
+// captured /page/N/ records whose page still exists (all-posts/author = posts,
+// category = own-category posts, tag = tagged posts, 9 rows per page).
+export const pagination = () => {
+  const published = posts() as any[];
+  const catCount = new Map<string, number>();
+  const tagCount = new Map<string, number>();
+  for (const post of published) {
+    const own = postCats(post)[0] || '';
+    if (own) catCount.set(own, (catCount.get(own) || 0) + 1);
+    for (const tag of new Set(postTags(post))) tagCount.set(tag, (tagCount.get(tag) || 0) + 1);
+  }
+  const pagesOf = (count: number) => Math.ceil(count / ARCHIVE_ROWS);
+  return load(paginationFiles, PaginationSchema, 'pagination').filter((record: any) => {
+    const m = String(record.canonical || '').match(/^(.*\/)page\/(\d+)\/$/);
+    if (!m) return true;
+    const base = m[1];
+    const page = Number(m[2]);
+    let total = 0;
+    if (base === '/all-posts/' || base === '/author/gwill/') total = pagesOf(published.length);
+    else if (base.startsWith('/category/')) {
+      const leaf = base.replace(/^\/category\//, '').replace(/\/$/, '').split('/').filter(Boolean).pop() || '';
+      total = pagesOf(catCount.get(leaf) || 0);
+    } else if (base.startsWith('/tag/')) {
+      const slug = base.replace(/^\/tag\//, '').replace(/\/$/, '');
+      total = pagesOf(tagCount.get(slug) || 0);
+    } else return true;
+    return page > 1 && page <= total;
+  });
+};
+
 export const tools = () => load(toolFiles, ToolSchema, 'tool');
+
+/** A+1 — one redirect stub per held post URL; all point at /all-posts/. */
+export function heldRedirectPaths(): RouteEntry[] {
+  const seen = new Set<string>();
+  const entries: RouteEntry[] = [];
+  for (const value of Object.values(postFiles) as any[]) {
+    const post = value?.default ?? value;
+    if (!post || !isHeldPost(post)) continue;
+    const canonical = String(post.canonical || post.url || `/${post.slug}/`);
+    const path = decodeOnce(canonical).replace(/^\/+|\/+$/g, '');
+    if (!path || seen.has(path)) continue;
+    seen.add(path);
+    entries.push({ params: { legacy: path }, props: { to: '/all-posts/' } });
+  }
+  return entries;
+}
 
 const decode = (value: string) => {
   try { return decodeURIComponent(value); } catch { return value; }

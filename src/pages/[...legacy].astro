@@ -1,0 +1,16 @@
+---
+// A+1 — withheld (unpublished) post URLs become redirect stubs to /all-posts/.
+// postPaths() no longer emits them, so the rest route only generates the held
+// set; Astro ranks the single-segment [slug] route above a rest route, so
+// published posts are untouched.
+import RedirectStub from '../components/RedirectStub.astro';
+import { heldRedirectPaths } from '../lib/routes';
+
+export function getStaticPaths() {
+  return heldRedirectPaths();
+}
+
+const { to } = Astro.props as any;
+---
+
+<RedirectStub to={to} title="Redirecting to all posts" />

@@ -94,7 +94,7 @@ const catName = (badgeOf(String(post?.fragments?.header || '')).name
   || catSlug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')).trim();
 ---
 
-{cards.length > 0 && (
+{cards.length >= 2 && (
   <section class="related-posts related-in-cat" aria-labelledby="related-posts-title">
     <h2 class="related-posts__heading" id="related-posts-title">
       <span class="related-posts__prompt">&gt;_</span> More in {catName}

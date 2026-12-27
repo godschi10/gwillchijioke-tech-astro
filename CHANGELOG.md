@@ -1,3 +1,7 @@
+## 0.9.96
+
+- A+1 (King's A+ call) — the 28 held posts unpublished (24 template + 3 placeholders + Gutenberg showcase): 13 posts remain (Web Dev 8 · Android 2 · Software 3) · 3 categories · 18 tools. Filter in routes.ts/posts()/taxonomies/pagination + held-aware search index & feeds; 28 held URLs → 200 redirect stubs to /all-posts/ (noindex, follow); removed archives (gutenberg, ai, android-tutorials, page-2s) gone; all-posts/author 9+4 (2 pages); single-page archives print no pager; related block needs ≥2 cards; /category/ 3 tiles 3-up from 768 (no wide tile); home re-curated to 3 bands (3/3/2) + single Cloudflare hero; counts 13/3/18 everywhere; build 88 pages.
+
 ## 0.9.95
 
 - HD-5 header spacing — CTA moved inside `.header-actions`; ≥1024 `.header-row` is a three-zone grid (`auto 1fr auto`, column-gap 24) with the nav centred (`justify-self:center`, margins zeroed): logo→nav equals nav→CTA at every width (51/51 @1024, 72/72 @1066, 134/134 @1280), CTA→search 10, nav 542, header 64.

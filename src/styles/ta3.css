@@ -3977,3 +3977,27 @@ html { scroll-padding-top: var(--header-h); }
   .ft-socials { grid-area: socials; margin-top: 28px; }
   .ft-bottom { padding-top: 20px; }
 }
+
+/* ══ A+1 · /category/ index after the 3-category set (Web Dev · Software ·
+   Android): the 5-tile wide AI tile is gone from the markup (no
+   .cat-tile--wide), so the grid goes 3 columns from 768 (no orphan third tile
+   at 2-up) and stays 3 at >=1024 (DV-3). On the phone's 2-column grid the odd
+   last tile takes the old wide row so the third tile is not a half-width
+   orphan. */
+@media (min-width: 768px) {
+  .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  .cat-grid > .cat-tile:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    min-height: 104px;
+    justify-content: center;
+  }
+  .cat-grid > .cat-tile:last-child:nth-child(odd) .cat-tile__link {
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 auto;
+  }
+  .cat-grid > .cat-tile:last-child:nth-child(odd) .cat-tile__body { flex: 1 1 auto; }
+}

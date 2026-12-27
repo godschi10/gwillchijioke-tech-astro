@@ -41,8 +41,16 @@ const pathFromCanonical = (canonical) => {
 
 const HIDDEN = /^(test(?:-\d+)?$|tested-and-working|pagination-playground|qa-mode-test)/i;
 
+// A+1 — withheld posts (held.json) stay out of the search corpus, matched on
+// the raw slug and its decoded form (post records keep the single-encoded WP slug).
+const heldRaw = JSON.parse(readFileSync('src/data/content/held.json', 'utf8'));
+const decodeOnce = (s = '') => { try { return decodeURIComponent(String(s)); } catch { return String(s); } };
+const HELD = new Set(heldRaw.map((s) => String(s).toLowerCase()));
+const HELD_DECODED = new Set([...HELD].map(decodeOnce));
+const isHeldSlug = (slug = '') => HELD.has(String(slug).toLowerCase()) || HELD_DECODED.has(String(slug).toLowerCase());
+
 const posts = list('src/data/content/posts')
-  .filter((p) => !HIDDEN.test(String(p.slug || '')) && !HIDDEN.test(String(p.title || '')))
+  .filter((p) => !HIDDEN.test(String(p.slug || '')) && !HIDDEN.test(String(p.title || '')) && !isHeldSlug(p.slug))
   .map((p) => {
   const header = p.fragments?.header || '';
   const badge = header.match(/<span[^>]*class="[^"]*badge[^"]*"[^>]*>([\s\S]*?)<\/span>/i);

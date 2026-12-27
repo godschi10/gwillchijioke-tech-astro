@@ -7,7 +7,7 @@ import NewsletterCompact from '../components/NewsletterCompact.astro';
 import AuthorCard from '../components/AuthorCard.astro';
 import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
-import { postPaths } from '../lib/routes';
+import { postPaths, isHeldSlug } from '../lib/routes';
 import { buildPostSchema, cleanMetadata } from '../lib/post-schema';
 import { parseCrumbs, crumbsFor, crumbNavHtml } from '../lib/breadcrumbs';
 import { SITE } from '../data/site/nav';
@@ -113,6 +113,8 @@ function parsePostNav(raw: string): PostNavItem[] {
     const hrefRaw = (openTag.match(/\bhref="([^"]+)"/i) || [])[1] || '';
     const title = ((m[2].match(/<span class="post-nav-title">([\s\S]*?)<\/span>/i) || [])[1] || '').trim();
     if (!hrefRaw || !title) continue;
+    // A+1 — a withheld neighbour drops out of the post nav (never link a removed URL).
+    if (isHeldSlug(hrefRaw.replaceAll('%BASE%', '').replace(/^\/+|\/+$/g, ''))) continue;
     items.push({
       kind,
       href: hrefRaw.replaceAll('%BASE%', BASE_NS),

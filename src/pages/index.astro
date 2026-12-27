@@ -11,7 +11,7 @@ import NewsletterBand from '../components/NewsletterBand.astro';
 import ToolsDoor from '../components/ToolsDoor.astro';
 import home from '../data/content/home.json';
 import heldSlugs from '../data/content/held.json';
-import { posts } from '../lib/routes';
+import { posts, isHeldSlug } from '../lib/routes';
 import { siteStats } from '../lib/site-stats';
 import { parsePostByline } from '../lib/post-meta';
 import { shortDate } from '../lib/dates';
@@ -116,7 +116,8 @@ const catSections = sections.filter((s: any) => s.filters.length === 0 && s.card
 // from every band's card list BEFORE picking the lead. An image URL already
 // used higher on the page (hero or an earlier band lead) is never reused —
 // the later lead falls back to the text-led variant. Held slugs stay out of
-// this (TA-4b).
+// this (TA-4b), and A+1 drops them from the cards too so the bands can only
+// show published posts.
 const imgKey = (raw: string) => {
   const rel = String(raw || '').replace(/^%BASE%/, '').replace(/^https?:\/\/[^/]+/, '');
   // Optimized `.webp` twin and the -WxH size step are the same uploaded image.
@@ -130,7 +131,10 @@ const cardSlug = (c: any) => {
 };
 const bands = catSections
   .map((sec: any) => {
-    const cards = (sec.cards || []).filter((c: any) => cardSlug(c) !== String(featuredPost.slug));
+    const cards = (sec.cards || []).filter((c: any) => {
+      const slug = cardSlug(c);
+      return slug !== String(featuredPost.slug) && !isHeldSlug(slug);
+    });
     if (cards.length < 2) return null;
     let lead = { ...cards[0], lead: true };
     if (lead.img) {

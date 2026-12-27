@@ -26,15 +26,11 @@ export const NAV: NavItem[] = [
   {
     label: 'Android',
     href: '/category/android/',
+    // A+1 — the Android Tutorials child category is empty (its only post is
+    // withheld), so the submenu entry is gone with the route. Classes kept
+    // verbatim; NavList only renders the caret/sub-menu when children exist.
     classes:
       'menu-item menu-item-type-taxonomy menu-item-object-category menu-item-has-children menu-item-92 has-submenu',
-    children: [
-      {
-        label: 'Android Tutorials',
-        href: '/category/android/android-tutorials/',
-        classes: 'menu-item menu-item-type-custom menu-item-object-custom menu-item-172 menu-item--sub',
-      },
-    ],
   },
   {
     label: 'Web Dev',

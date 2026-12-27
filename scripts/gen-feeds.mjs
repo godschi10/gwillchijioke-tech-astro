@@ -5,10 +5,17 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { LIVE_ORIGIN, SITE_NAME } from './site-env.mjs';
 
 const postsDir = 'src/data/content/posts';
+// A+1 — withheld posts (held.json) stay out of the feeds, matched on the raw
+// slug and its decoded form (post records keep the single-encoded WP slug).
+const heldRaw = JSON.parse(readFileSync('src/data/content/held.json', 'utf8'));
+const decodeOnce = (s = '') => { try { return decodeURIComponent(String(s)); } catch { return String(s); } };
+const HELD = new Set(heldRaw.map((s) => String(s).toLowerCase()));
+const HELD_DECODED = new Set([...HELD].map(decodeOnce));
+const isHeldSlug = (slug = '') => HELD.has(String(slug).toLowerCase()) || HELD_DECODED.has(String(slug).toLowerCase());
 const posts = readdirSync(postsDir)
   .filter((f) => f.endsWith('.json'))
   .map((f) => JSON.parse(readFileSync(`${postsDir}/${f}`, 'utf8')))
-  .filter((p) => !p.noindex)
+  .filter((p) => !p.noindex && !isHeldSlug(p.slug))
   .sort((a, b) => (a.slug < b.slug ? 1 : -1));
 
 // Pages that exist as routes, in the live site's own URL shapes.

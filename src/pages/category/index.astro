@@ -109,7 +109,7 @@ const tileHtml = (t: any, wide = false) => {
 };
 
 const gridHtml = tiles
-  .map((t, i) => tileHtml(t, tiles.length % 2 === 1 && i === tiles.length - 1))
+  .map((t) => tileHtml(t, false))
   .join('\n');
 
 const body = `<section class="section-sm" style="padding-top:var(--sp-6);padding-bottom:0;position:relative">

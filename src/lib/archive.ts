@@ -20,7 +20,7 @@
 //   · author pages list archivePosts() in full (41 posts = 9+9+9+9+5);
 //     AUTHOR AU-1 replaces the captured hero with a native `.au-hero`
 //     (identity row, role line, trimmed bio, 3 chips, mono stats line).
-import { posts, taxonomies, pages, pagination } from './routes';
+import { posts, taxonomies } from './routes';
 import { parsePostByline } from './post-meta';
 import { plainText, crumbNavHtml } from './breadcrumbs';
 import { local } from './media';
@@ -53,6 +53,14 @@ const catsOf = (post: any): string[] =>
     .split(/\s+/)
     .filter((token) => token.startsWith('category-'))
     .map((token) => token.slice('category-'.length));
+
+// A+1 — the post record's own `tag-<slug>` articleClass tokens are the
+// structured tag source (they always agreed with the captured tag bodies).
+const tagsOf = (post: any): string[] =>
+  String(post.articleClass || '')
+    .split(/\s+/)
+    .filter((token) => token.startsWith('tag-'))
+    .map((token) => token.slice('tag-'.length));
 
 const catTax = (): any[] =>
   (taxonomies() as any[]).filter((tax) => tax.kind === 'category' && tax.route);
@@ -122,6 +130,8 @@ interface RowPost {
   read: string;
   /** The post's OWN first category token ('' = uncategorised placeholder). */
   cat: string;
+  /** The post's own `tag-<slug>` tokens (A+1 tag membership source). */
+  tags: string[];
   cover: RowCover | null;
 }
 
@@ -166,6 +176,7 @@ function archivePosts(leaf?: string): RowPost[] {
         dateText: byline.dateText,
         read: byline.read,
         cat: cats[0] || '',
+        tags: tagsOf(post),
         cover: coverOf(post),
       };
     })
@@ -199,6 +210,8 @@ function chipsHtml(activeRoute: string | null): string {
 }
 
 function pagerHtml(page: number, totalPages: number, basePath: string): string {
+  // A+1 — single-page archives print no pager at all (no dead "Page 1 of 1").
+  if (totalPages <= 1) return '';
   const hrefFor = (num: number) =>
     local(num === 1 ? basePath : `${basePath}page/${num}/`);
   const prev = page > 1
@@ -241,39 +254,13 @@ const TAG_NAMES: Record<string, string> = {
 const tagNameOf = (slug: string): string => TAG_NAMES[slug] || pretty(slug);
 
 /**
- * Posts carrying a tag, in captured archive order (page 1, then page 2…),
- * deduped. Membership is parsed from the captured tag records' post anchors:
- * every card links its post 2× (image + title) plus once more on the CTA, and
- * the bodies are the only place the tag → post relation exists.
+ * A+1 — posts carrying a tag, newest first like every other archive. The
+ * post record's own `tag-<slug>` articleClass tokens are the source; held
+ * slugs are already gone through posts(), and the captured tag bodies are no
+ * longer parsed (membership agreed with the tokens).
  */
 function tagPosts(slug: string): RowPost[] {
-  const all = archivePosts();
-  const bySlug = new Map<string, RowPost>();
-  for (const post of all) bySlug.set(post.slug, post);
-  const sources: any[] = [];
-  const tax = (taxonomies() as any[]).find((t) => t.kind === 'tag' && String(t.route || '') === slug);
-  const first = tax || (pages() as any[]).find((p) => String(p.canonical || '') === `/tag/${slug}/`);
-  if (first) sources.push(first);
-  const rest = (pagination() as any[])
-    .filter((p) => String(p.canonical || '').startsWith(`/tag/${slug}/page/`))
-    .sort((a, b) => Number((String(a.canonical).match(/page\/(\d+)\/$/) || [])[1] || 0)
-      - Number((String(b.canonical).match(/page\/(\d+)\/$/) || [])[1] || 0));
-  sources.push(...rest);
-  const seen = new Set<string>();
-  const rows: RowPost[] = [];
-  for (const source of sources) {
-    for (const match of String(source.body || '').matchAll(/<a\b[^>]*\bhref="%BASE%\/([^"]*)"[^>]*>/gi)) {
-      const path = match[1].replace(/^\/+|\/+$/g, '');
-      let post = bySlug.get(path);
-      if (!post) {
-        try { post = bySlug.get(decodeURIComponent(path)); } catch { post = undefined; }
-      }
-      if (!post || seen.has(post.slug)) continue;
-      seen.add(post.slug);
-      rows.push(post);
-    }
-  }
-  return rows;
+  return archivePosts().filter((post) => post.tags.includes(slug));
 }
 
 /** Trail for the author archive: Home → G-will Chijioke → Page N. */
