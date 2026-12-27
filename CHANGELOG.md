@@ -1,3 +1,7 @@
+## 0.9.97
+
+- A+2 — the 12 short notes are merged as full articles: fragments.body ← the drafted HTML (571–756 words, 4–5 H2s, /contact/ CTA each), descriptions updated (127–147), read-times set (3 min ×11, redis 4 min), home.json band reads/excerpts synced. TOC present on 12/12; `1 min read` gone from dist.
+
 ## 0.9.96
 
 - A+1 (King's A+ call) — the 28 held posts unpublished (24 template + 3 placeholders + Gutenberg showcase): 13 posts remain (Web Dev 8 · Android 2 · Software 3) · 3 categories · 18 tools. Filter in routes.ts/posts()/taxonomies/pagination + held-aware search index & feeds; 28 held URLs → 200 redirect stubs to /all-posts/ (noindex, follow); removed archives (gutenberg, ai, android-tutorials, page-2s) gone; all-posts/author 9+4 (2 pages); single-page archives print no pager; related block needs ≥2 cards; /category/ 3 tiles 3-up from 768 (no wide tile); home re-curated to 3 bands (3/3/2) + single Cloudflare hero; counts 13/3/18 everywhere; build 88 pages.
