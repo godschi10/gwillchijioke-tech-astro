@@ -22,32 +22,37 @@ import { url } from '../lib/url';
       </nav>
 
       <div class="about-hero">
-        <p class="label label-green">>_ /search</p>
+        <p class="label label-green">&gt;_ /search</p>
         <div class="about-intro">
           <div class="about-text">
             <h1 id="search-page-heading" style="font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.1;margin:16px 0;letter-spacing:-.03em">Search</h1>
-            <p id="search-page-count" class="search-page-count">Find a post, tool or page.</p>
+            <p id="search-page-strip" class="search-page-strip" hidden><span class="search-page-strip__prompt" aria-hidden="true">&gt;_</span> <span id="search-page-strip-text">searching…</span></p>
+            <p id="search-page-sub" class="search-page-count">Search every post, tool and page on the site.</p>
 
             <form class="search-page-form" action={url('/search/')} method="get" role="search">
               <label class="screen-reader-text" for="search-page-input">Search the site</label>
-              <input
-                class="search-dropdown-input"
-                type="text"
-                id="search-page-input"
-                name="s"
-                placeholder="Search the site, tools and pages…"
-                autocomplete="off"
-                autocapitalize="off"
-                spellcheck="false"
-              />
-              <button class="btn btn-primary" type="submit">Search</button>
+              <div class="search-page-field">
+                <span class="search-page-prompt" aria-hidden="true">&gt;_</span>
+                <input
+                  class="search-dropdown-input"
+                  type="text"
+                  id="search-page-input"
+                  name="s"
+                  placeholder="Search the site, tools and pages…"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  spellcheck="false"
+                />
+              </div>
+              <button class="search-page-submit" type="submit">Search</button>
             </form>
           </div>
         </div>
       </div>
 
       <h2 class="screen-reader-text">Search results</h2>
-      <div class="grid-3 search-page-grid" id="search-page-results"></div>
+      <nav class="arch-chips search-type-chips" id="search-type-chips" aria-label="Filter results by type" hidden></nav>
+      <div class="arch-rows search-rows" id="search-page-results"></div>
       <div class="screen-reader-text" id="search-page-status" role="status" aria-live="polite"></div>
 
     </div>

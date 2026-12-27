@@ -1,3 +1,7 @@
+## 0.9.105
+
+- SR-1 — `/search/` upgraded to the row-engine grammar: mono strip `>_ 30 results for “word”` (singular `1 result`, `searching…`, `0 results`), 48px search input + 44px Search button, results as `/all-posts/` `.post-row` rows 358/720/950/960×81 with 56×56 glyph lead (category glyph / `>_` tool / `/` page), title suffix ` - G-will Chijioke` stripped, meta `Web Dev · 27 Jul 2026` / `Tool` / `Page`, type chips All/Posts/Tools/Pages (aria-pressed, client-side filter, no refetch), empty + no-query states. docH 5,439 → 3,820 @390; 1 index fetch; no `reveal`.
+
 ## 0.9.104
 
 - Search results rendered blank: the search card template carried `class="card reveal"` — `.reveal` starts at `opacity:0` and is revealed by premium.js's IntersectionObserver, which runs at load before the client-rendered results exist, so the 30 cards stayed invisible. Removed `reveal` from the search-client card template (both the results page and the dropdown share it); results now render immediately.

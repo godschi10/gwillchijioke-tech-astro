@@ -1,41 +1,130 @@
-/* Search results page — uses the theme's existing tokens and card vocabulary.
-   This is the WordPress surface restored, not a new design system. */
+/* Search results page — header strip, 48px search row, the /all-posts/ row
+   engine (.post-row), type chips (client filter over the fetched index) and
+   the empty state. Tokens and row/chip classes come from ta3.css. */
+.search-page-strip {
+  margin: 12px 0 0;
+  height: 22px;
+  line-height: 22px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-page-strip[hidden] { display: none; }
+.search-page-strip__prompt { color: var(--green); }
+
+/* Same 22px slot as the strip, so swapping strip <-> sub-line never shifts the
+   form below it. */
+.search-page-count {
+  margin: 12px 0 0;
+  height: 22px;
+  line-height: 22px;
+  color: var(--mid);
+  font-size: 15.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-page-count[hidden] { display: none; }
+
+/* Search row: 48px field (green >_ prompt inset 36) + 44px submit chip. */
 .search-page-form {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   max-width: 640px;
   margin: var(--sp-5) 0 0;
 }
-
-.search-page-form .search-dropdown-input {
-  padding-left: 14px;
-  padding-right: 14px;
-  min-height: 44px;
-}
-
-.search-page-form .btn {
-  flex: none;
-}
-
-.search-page-count {
-  margin: 12px 0 0;
-  color: var(--mid);
-  font-size: 17px;
-  line-height: 1.7;
-}
-
-.search-page-grid {
-  margin-top: var(--sp-8);
-  padding-bottom: var(--sp-8);
-}
-
-.search-page-grid .card {
+.search-page-field {
+  position: relative;
+  flex: 1 1 auto;
   min-width: 0;
 }
+.search-page-prompt {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: rgba(0, 255, 145, .92);
+  pointer-events: none;
+}
+.search-page-form .search-dropdown-input {
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 14px 0 36px;
+  border: 1px solid rgba(240, 237, 230, .10);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .03);
+  font-size: 15px;
+}
+/* premium-borders.css pins every input border with !important (WCAG 1.4.11);
+   the search row asks for the quiet .10 hairline, so an ID outranks it while
+   :not(:focus) keeps the green focus boundary. */
+#search-page-input:not(:focus) { border-color: rgba(240, 237, 230, .10) !important; }
+.search-page-submit {
+  flex: none;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid rgba(0, 255, 145, .22);
+  border-radius: 10px;
+  background: rgba(0, 255, 145, .06);
+  color: rgba(0, 255, 145, .92);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.search-page-submit:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+@media (hover: hover) {
+  .search-page-submit:hover { border-color: rgba(0, 255, 145, .45); background: rgba(0, 255, 145, .10); }
+}
+
+/* Type chips above the list — .arch-chip grammar, aria-pressed active state. */
+.search-type-chips { margin: 0 0 16px; }
+.search-type-chips[hidden] { display: none; }
+.search-type-chips .arch-chip { font-family: inherit; cursor: pointer; }
+.search-type-chips .arch-chip[aria-pressed="true"] {
+  border-color: rgba(0, 255, 145, .22);
+  background: rgba(0, 255, 145, .06);
+  color: var(--green);
+}
+.search-type-chips .arch-chip:disabled { opacity: .45; cursor: default; }
+
+/* Results: the archive row engine, one list, 8px apart. The 960 cap (>=1024)
+   rides .arch-rows from ta3.css. The :empty reserve keeps the footer below
+   the fold until the index resolves, so results landing never shift it. */
+.arch-rows.search-rows {
+  gap: 8px;
+  padding-bottom: var(--sp-8);
+}
+#search-page-results:empty { min-height: 100vh; }
+.search-rows .post-row__glyph--txt {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+}
+.search-rows .post-row__meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+/* theme.css's global mark padding (0 2px) splits a highlighted prefix off its
+   own word ("Word Press"); inside the row title the mark sits flush. */
+.search-rows .post-row__title mark { padding: 0; }
 
 .search-page-empty {
-  grid-column: 1 / -1;
   padding: var(--sp-5);
   border: 1px solid var(--border);
   border-radius: var(--r);
@@ -43,7 +132,10 @@
   color: var(--mid);
   line-height: 1.7;
 }
-
-.search-page-empty strong {
-  color: var(--text);
+.search-page-empty strong { color: var(--text); }
+.search-page-empty__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
 }
