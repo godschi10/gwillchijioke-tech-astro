@@ -7,6 +7,7 @@ import NewsletterCompact from '../components/NewsletterCompact.astro';
 import AuthorCard from '../components/AuthorCard.astro';
 import { BASE_NS, url } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
+import { shortCapturedDates } from '../lib/dates';
 import { postPaths, isHeldSlug } from '../lib/routes';
 import { buildPostSchema, cleanMetadata } from '../lib/post-schema';
 import { parseCrumbs, crumbsFor, crumbNavHtml } from '../lib/breadcrumbs';
@@ -126,7 +127,7 @@ function parsePostNav(raw: string): PostNavItem[] {
 }
 
 // Every fragment carries %BASE% placeholders; substitute once here.
-const f = (html: string) => sanitizeHtml((html || '').replaceAll('%BASE%', BASE_NS));
+const f = (html: string) => sanitizeHtml(shortCapturedDates((html || '').replaceAll('%BASE%', BASE_NS)));
 const headerHtml = buildArticleHeader(fragments.header, description);
 const shareHtml = buildShareRow(fragments.share);
 const postNav = parsePostNav(fragments.postNav);

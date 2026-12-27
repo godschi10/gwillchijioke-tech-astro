@@ -1,3 +1,7 @@
+## 0.9.98
+
+- Article byline dates normalised to the short form across all 13: `shortCapturedDates()` is now whitespace-tolerant and runs on every fragment (header included) — `27 Jul 2026`, `UPDATED 11 Aug 2026` instead of the captured `July 27, 2026`; cards/rails unchanged; 0 long-form dates in dist.
+
 ## 0.9.97
 
 - A+2 — the 12 short notes are merged as full articles: fragments.body ← the drafted HTML (571–756 words, 4–5 H2s, /contact/ CTA each), descriptions updated (127–147), read-times set (3 min ×11, redis 4 min), home.json band reads/excerpts synced. TOC present on 12/12; `1 min read` gone from dist.

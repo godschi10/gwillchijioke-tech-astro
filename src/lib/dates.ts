@@ -20,12 +20,17 @@ export function shortDate(value: string | undefined | null): string {
 }
 
 // Captured archive markup: <time datetime="2026-08-27T17:01:00+00:00">August 27, 2026</time>
+// Header fragments carry whitespace / an inner <span class="meta-updated">updated</span>
+// around the date text, so the whole <time> inner is searched (lazy, any markup).
 export function shortCapturedDates(html: string): string {
   return String(html || '').replace(
-    /(<time\b[^>]*datetime="(\d{4})-(\d{2})-(\d{2})[^"]*"[^>]*>)([A-Z][a-z]+ \d{1,2}, \d{4})(<\/time>)/g,
-    (all, open: string, y: string, mo: string, d: string, _text: string, close: string) => {
+    /(<time\b[^>]*datetime="(\d{4})-(\d{2})-(\d{2})[^"]*"[^>]*>)([\s\S]*?)(<\/time>)/g,
+    (all, open: string, y: string, mo: string, d: string, inner: string, close: string) => {
       const mon = MONTHS[Number(mo) - 1];
-      return mon ? `${open}${Number(d)} ${mon} ${y}${close}` : all;
+      if (!mon) return all;
+      const short = `${Number(d)} ${mon} ${y}`;
+      const next = inner.replace(/[A-Z][a-z]+ \d{1,2}, \d{4}/, short);
+      return `${open}${next}${close}`;
     },
   );
 }
