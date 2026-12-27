@@ -6,13 +6,14 @@ keeps the served markup and is routed under its real URL.
 """
 import json
 import os
+HOME = os.path.expanduser("~")
 import re
 import ssl
 import urllib.parse
 import urllib.request
 
 HOST = "https://gwillchijioke.qzz.io"
-OUT = "/home/opc/work/tech-astro/src/data/content/pagination"
+OUT = f"{HOME}/work/tech-astro/src/data/content/pagination"
 os.makedirs(OUT, exist_ok=True)
 CTX = ssl.create_default_context()
 CTX.check_hostname = False

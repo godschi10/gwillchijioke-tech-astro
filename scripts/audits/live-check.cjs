@@ -1,4 +1,4 @@
-const p=require('puppeteer-core');const C='/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const p=require('puppeteer-core');const C=(process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 (async()=>{const b=await p.launch({executablePath:C,headless:'new',args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
 const pg=await b.newPage();await pg.setViewport({width:390,height:844,deviceScaleFactor:2,isMobile:true,hasTouch:true});
 const errs=[];pg.on('pageerror',e=>errs.push(String(e).slice(0,90)));

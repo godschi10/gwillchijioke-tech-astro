@@ -1,5 +1,5 @@
 const puppeteer=require('puppeteer-core');
-const CHROME='/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const CHROME=(process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 (async()=>{
  const b=await puppeteer.launch({executablePath:CHROME,headless:'new',args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--ignore-certificate-errors']});
  for(const [k,u] of [['live','https://gwillchijioke.qzz.io/ai-post-1/'],['port','http://127.0.0.1:8099/gwillchijioke-tech-astro/ai-post-1/']]){

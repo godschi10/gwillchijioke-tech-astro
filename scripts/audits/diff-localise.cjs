@@ -1,5 +1,5 @@
 const puppeteer = require('puppeteer-core');
-const CHROME = '/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const CHROME = (process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 
 (async () => {
   const browser = await puppeteer.launch({

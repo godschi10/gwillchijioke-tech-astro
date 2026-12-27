@@ -1,10 +1,10 @@
 const puppeteer = require('puppeteer-core');
 const fs = require('fs');
 
-const CHROME = '/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const CHROME = (process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 const LIVE = 'https://gwillchijioke.qzz.io/';
 const PORT = 'http://127.0.0.1:8099/gwillchijioke-tech-astro/';
-const OUT = '/home/opc/work/tech-astro/parity';
+const OUT = (process.env.HOME||'')+'/work/tech-astro/parity';
 
 const VIEWPORTS = [
   { name: 'desktop-1440', width: 1440, height: 900, isMobile: false, hasTouch: false },

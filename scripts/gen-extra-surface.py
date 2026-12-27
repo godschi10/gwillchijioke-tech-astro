@@ -11,6 +11,7 @@ Taxonomy JSON additionally carries `route` so Astro can generate clean paths.
 """
 import json
 import os
+HOME = os.path.expanduser("~")
 import re
 import ssl
 import urllib.parse
@@ -19,8 +20,8 @@ import urllib.request
 HOST = "https://gwillchijioke.qzz.io"
 BASE = "https://127.0.0.1"
 ORIGIN = HOST
-PAGE_OUT = "/home/opc/work/tech-astro/src/data/content/pages"
-TAX_OUT = "/home/opc/work/tech-astro/src/data/content/taxonomies"
+PAGE_OUT = f"{HOME}/work/tech-astro/src/data/content/pages"
+TAX_OUT = f"{HOME}/work/tech-astro/src/data/content/taxonomies"
 os.makedirs(PAGE_OUT, exist_ok=True)
 os.makedirs(TAX_OUT, exist_ok=True)
 

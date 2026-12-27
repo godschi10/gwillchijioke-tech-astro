@@ -1,4 +1,4 @@
-const p=require('puppeteer-core');const C='/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const p=require('puppeteer-core');const C=(process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 const PAGES=[['/all-posts/','/all-posts/'],['/category/','/category/'],['/author/gwill/','/author/gwill/'],['/tag/android/','/tag/android/']];
 (async()=>{const b=await p.launch({executablePath:C,headless:'new',args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--ignore-certificate-errors']});
 const probe=async(u)=>{const pg=await b.newPage();await pg.setViewport({width:1440,height:900});

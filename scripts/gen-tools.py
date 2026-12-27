@@ -13,6 +13,7 @@ Outputs:
 """
 import json
 import os
+HOME = os.path.expanduser("~")
 import re
 import ssl
 import urllib.request
@@ -43,10 +44,10 @@ CSS_NAME = {
     "docker-compose-validator": "tools-docker-compose-validator-v1196.css",
 }
 
-OUTD = "/home/opc/work/tech-astro/src/data/content/tools"
+OUTD = f"{HOME}/work/tech-astro/src/data/content/tools"
 os.makedirs(OUTD, exist_ok=True)
-os.makedirs("/home/opc/work/tech-astro/public/css/tools", exist_ok=True)
-os.makedirs("/home/opc/work/tech-astro/public/js/tools", exist_ok=True)
+os.makedirs(f"{HOME}/work/tech-astro/public/css/tools", exist_ok=True)
+os.makedirs(f"{HOME}/work/tech-astro/public/js/tools", exist_ok=True)
 
 CTX = ssl.create_default_context()
 CTX.check_hostname = False
@@ -117,8 +118,8 @@ for slug in SLUGS:
     # stylesheet + script, verbatim
     css_file = CSS_NAME.get(slug, f"tools-{slug}.css")
     js_file = JS_NAME.get(slug, f"tools-{slug}.js")
-    for kind, name, dest in (("css", css_file, f"/home/opc/work/tech-astro/public/css/tools/{slug}.css"),
-                             ("js", js_file, f"/home/opc/work/tech-astro/public/js/tools/{slug}.js")):
+    for kind, name, dest in (("css", css_file, f"{HOME}/work/tech-astro/public/css/tools/{slug}.css"),
+                             ("js", js_file, f"{HOME}/work/tech-astro/public/js/tools/{slug}.js")):
         try:
             data = get(f"{THEME}/{kind}/{name}")
             open(dest, "wb").write(data)

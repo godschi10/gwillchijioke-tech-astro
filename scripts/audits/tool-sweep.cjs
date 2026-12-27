@@ -1,4 +1,4 @@
-const p=require('puppeteer-core');const C='/home/opc/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
+const p=require('puppeteer-core');const C=(process.env.HOME||'')+'/.cache/ms-playwright/chromium-1255/chrome-linux-arm64/chrome';
 const SLUGS=['apk-size-analyzer','bulk-htaccess-redirect','config-explainer','conventional-commits','cron-expression-generator','debug-log-analyzer','docker-compose-validator','htaccess-generator','htaccess-nginx-converter','image-compressor','json-formatter','nginx-config-generator','password-generator','qr-generator','schema-generator','serialize-unserialize','sqlite-mysql-converter','wp-config-generator'];
 (async()=>{const b=await p.launch({executablePath:C,headless:'new',args:['--no-sandbox','--disable-gpu','--disable-dev-shm-usage']});
 let ok=0,bad=[];

@@ -1,3 +1,8 @@
+## 0.9.99
+
+- Security audit report-1 pass on this repo: internal machine paths redacted from all tracked files (26 files: 7 Python generators, 18 audit scripts, CHANGELOG) — `/home/opc/...` literals replaced with `os.path.expanduser("~")` / `process.env.HOME` so the scripts stay portable; repo commit email → GitHub noreply; `.gitignore` hardened with `*.pem`, `*.key`, `id_rsa*`, `.DS_Store`.
+- Verified in the same pass: CSP meta on all 57 real pages with 57/57 inline-script hashes matching on a fresh build; no untrusted feed/href path (comments escaped, search index local); no `allowScripts`; secrets scan 0.
+
 ## 0.9.98
 
 - Article byline dates normalised to the short form across all 13: `shortCapturedDates()` is now whitespace-tolerant and runs on every fragment (header included) — `27 Jul 2026`, `UPDATED 11 Aug 2026` instead of the captured `July 27, 2026`; cards/rails unchanged; 0 long-form dates in dist.
@@ -434,7 +439,7 @@
 
 - Tool audit round 2 — 10+ checks per tool across all 18 tools (load errors, axe, responsive overflow at 320/360/390/768/1280, labels, keyboard focus, field affordance, button names, interaction errors, happy path, variation, invalid input, reset). All 18 pass 10-12 checks each, 0 failures.
 - Fixed the one real finding: bulk-htaccess-redirect row inputs (`col-old`/`col-new`) had only placeholders, no accessible names — added aria-label "Old URL"/"New URL" and aria-label "Remove row" to the row delete button.
-- Harness: `scripts/tool-deep-audit.mjs` (repeatable 10-round per-tool audit) + JSON results in `/home/opc/work/audits/`.
+- Harness: `scripts/tool-deep-audit.mjs` (repeatable 10-round per-tool audit) + JSON results in `<local-work>/audits/`.
 
 ## 0.9.25
 

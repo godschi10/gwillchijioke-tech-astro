@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import os
+HOME = os.path.expanduser("~")
 """Repair three broken CSS comments in the ported theme.css.
 
 The LIVE theme's style.css carries three `/*` openers that were stripped by past edits.
@@ -17,7 +19,7 @@ inserted/removed delimiters.
 import sys
 
 PATH = "src/styles/theme.css"
-ORIG = "/home/opc/work/tech-truth/style.css"
+ORIG = f"{HOME}/work/tech-truth/style.css"
 
 src = open(PATH, encoding="utf-8").read()
 before = len(src)

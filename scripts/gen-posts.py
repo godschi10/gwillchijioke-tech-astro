@@ -8,6 +8,7 @@ Concurrency is modest (4) so a 1-vCPU box isn't thrashed.
 """
 import json
 import os
+HOME = os.path.expanduser("~")
 import re
 import sys
 import urllib.parse
@@ -17,8 +18,8 @@ from concurrent.futures import ThreadPoolExecutor
 HOST = "https://gwillchijioke.qzz.io"
 ORIGIN = HOST
 SITEMAP = f"{HOST}/wp-sitemap-posts-post-1.xml"
-SLUGS_FILE = "/home/opc/work/tech-truth/slugs.txt"
-OUTDIR = "/home/opc/work/tech-astro/src/data/content/posts"
+SLUGS_FILE = f"{HOME}/work/tech-truth/slugs.txt"
+OUTDIR = f"{HOME}/work/tech-astro/src/data/content/posts"
 os.makedirs(OUTDIR, exist_ok=True)
 
 

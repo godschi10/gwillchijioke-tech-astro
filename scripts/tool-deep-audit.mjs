@@ -9,8 +9,8 @@ import * as pw from 'playwright';
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const BASE = 'http://127.0.0.1:8099/gwillchijioke-tech-astro';
-const AXE = readFileSync('/home/opc/node_modules/axe-core/axe.min.js', 'utf8');
-const OUT = process.env.OUT || '/home/opc/work/audits/tool-deep-audit.json';
+const AXE = readFileSync((process.env.HOME||'')+'/node_modules/axe-core/axe.min.js', 'utf8');
+const OUT = process.env.OUT || (process.env.HOME||'')+'/work/audits/tool-deep-audit.json';
 
 const TOOLS = ['apk-size-analyzer','bulk-htaccess-redirect','config-explainer','conventional-commits','cron-expression-generator','debug-log-analyzer','docker-compose-validator','htaccess-generator','htaccess-nginx-converter','image-compressor','json-formatter','nginx-config-generator','password-generator','qr-generator','schema-generator','serialize-unserialize','sqlite-mysql-converter','wp-config-generator'];
 

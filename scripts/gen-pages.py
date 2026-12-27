@@ -10,24 +10,25 @@ Filter bars / pagination are captured markup; their behaviour is a later phase (
 """
 import json
 import os
+HOME = os.path.expanduser("~")
 import re
 
 PAGES = [
-    ("all-posts", "/home/opc/work/tech-truth/all-posts.html"),
-    ("category-index", "/home/opc/work/tech-truth/category-index.html"),
-    ("author-gwill", "/home/opc/work/tech-truth/author.html"),
-    ("tag-android", "/home/opc/work/tech-truth/tag.html"),
-    ("about", "/home/opc/work/tech-truth/about.html"),
-    ("privacy", "/home/opc/work/tech-truth/privacy.html"),
-    ("disclaimer", "/home/opc/work/tech-truth/disclaimer.html"),
-    ("resources", "/home/opc/work/tech-truth/resources.html"),
-    ("start-here", "/home/opc/work/tech-truth/start-here.html"),
-    ("contact", "/home/opc/work/tech-truth/contact.html"),
-    ("tools", "/home/opc/work/tech-truth/tools.html"),
-    ("search", "/home/opc/work/tech-truth/search.html"),
-    ("notfound", "/home/opc/work/tech-truth/notfound.html"),
+    ("all-posts", f"{HOME}/work/tech-truth/all-posts.html"),
+    ("category-index", f"{HOME}/work/tech-truth/category-index.html"),
+    ("author-gwill", f"{HOME}/work/tech-truth/author.html"),
+    ("tag-android", f"{HOME}/work/tech-truth/tag.html"),
+    ("about", f"{HOME}/work/tech-truth/about.html"),
+    ("privacy", f"{HOME}/work/tech-truth/privacy.html"),
+    ("disclaimer", f"{HOME}/work/tech-truth/disclaimer.html"),
+    ("resources", f"{HOME}/work/tech-truth/resources.html"),
+    ("start-here", f"{HOME}/work/tech-truth/start-here.html"),
+    ("contact", f"{HOME}/work/tech-truth/contact.html"),
+    ("tools", f"{HOME}/work/tech-truth/tools.html"),
+    ("search", f"{HOME}/work/tech-truth/search.html"),
+    ("notfound", f"{HOME}/work/tech-truth/notfound.html"),
 ]
-OUTDIR = "/home/opc/work/tech-astro/src/data/content/pages"
+OUTDIR = f"{HOME}/work/tech-astro/src/data/content/pages"
 os.makedirs(OUTDIR, exist_ok=True)
 ORIGIN = "https://gwillchijioke.qzz.io"
 

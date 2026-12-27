@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import os
+HOME = os.path.expanduser("~")
 """Extract homepage content from the LIVE capture into truth JSON.
 
 The served bytes are the oracle. Real markup facts this encodes:
@@ -13,8 +15,8 @@ Emits src/data/content/home.json.
 import json
 import re
 
-SRC = "/home/opc/work/tech-truth/home.html"
-OUT = "/home/opc/work/tech-astro/src/data/content/home.json"
+SRC = f"{HOME}/work/tech-truth/home.html"
+OUT = f"{HOME}/work/tech-astro/src/data/content/home.json"
 
 html = open(SRC, encoding="utf-8", errors="replace").read()
 

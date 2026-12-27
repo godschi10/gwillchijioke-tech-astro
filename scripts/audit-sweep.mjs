@@ -13,8 +13,8 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const BASE = 'http://127.0.0.1:8099/gwillchijioke-tech-astro';
-const DIST = '/home/opc/work/tech-astro/dist';
-const AXE_PATH = '/home/opc/node_modules/axe-core/axe.min.js';
+const DIST = (process.env.HOME||'')+'/work/tech-astro/dist';
+const AXE_PATH = (process.env.HOME||'')+'/node_modules/axe-core/axe.min.js';
 
 // Enumerate routes from dist HTML files
 function routes() {
