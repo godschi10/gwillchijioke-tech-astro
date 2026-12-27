@@ -14,3 +14,9 @@ public/rss.xml
 public/sitemap.xml
 public/search-index.json
 public/robots.txt
+
+# secrets & OS junk (security audit)
+*.pem
+*.key
+id_rsa*
+.DS_Store
