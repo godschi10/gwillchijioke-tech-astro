@@ -20,7 +20,7 @@ jobs:
     env:
       SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://godschi10.github.io' }}
       BASE_PATH: ${{ vars.BASE_PATH || '/gwillchijioke-tech-astro' }}
-      PUBLIC_COMMENTS_ORIGIN: ${{ vars.PUBLIC_COMMENTS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
+      PUBLIC_COMMENTS_ORIGIN: ${{ vars.PUBLIC_COMMENTS_ORIGIN || 'https://comments.gwillchijioke.qzz.io' }}
       PUBLIC_CMS_ORIGIN: ${{ vars.PUBLIC_CMS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
       SITE_NAME: ${{ vars.SITE_NAME || 'G-will Chijioke' }}
     steps:

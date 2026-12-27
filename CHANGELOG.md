@@ -1,3 +1,7 @@
+## 0.9.103
+
+- P3 follow-up: the deploy workflows set `PUBLIC_COMMENTS_ORIGIN` explicitly (old WP host) and overrode the code default — fallback updated to `https://comments.gwillchijioke.qzz.io` in `deploy.yml` + `deploy-cloudflare.yml` (CMS_ORIGIN untouched) so CI builds carry the self-hosted comments origin.
+
 ## 0.9.102
 
 - P3 comments cutover — comment client now points at the self-hosted API `comments.gwillchijioke.qzz.io` (`COMMENTS_ORIGIN` + optimize-build/post-build defaults + site-env synced; 13 pages `data-api-origin`); CSP `connect-src`/`form-action` gain the host (legacy qzz.io kept for the read-only week); comment strings: 429 line, pending fallbacks, load-error block `Could not load comments.` / `Or post your comment anyway.` / `Try again`; `.comments-retry` 34 → 44px. Privacy §03/§05/§06 updated to the self-hosted API wording (hashed email/IP; new host).

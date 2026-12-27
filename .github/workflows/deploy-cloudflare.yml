@@ -20,7 +20,7 @@ jobs:
     env:
       SITE_ORIGIN: ${{ vars.CF_SITE_ORIGIN || 'https://gwillchijioke-tech-astro.pages.dev' }}
       BASE_PATH: ${{ vars.CF_BASE_PATH || '/' }}
-      PUBLIC_COMMENTS_ORIGIN: ${{ vars.PUBLIC_COMMENTS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
+      PUBLIC_COMMENTS_ORIGIN: ${{ vars.PUBLIC_COMMENTS_ORIGIN || 'https://comments.gwillchijioke.qzz.io' }}
       PUBLIC_CMS_ORIGIN: ${{ vars.PUBLIC_CMS_ORIGIN || 'https://gwillchijioke.qzz.io' }}
       PUBLIC_COMMENTS_API_PATH: /api/comments
       SITE_NAME: ${{ vars.SITE_NAME || 'G-will Chijioke' }}
