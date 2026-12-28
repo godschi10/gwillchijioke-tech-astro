@@ -1,3 +1,7 @@
+## 0.9.106
+
+- P4 analytics live: Umami script tag (id c279254a…, `data-domains="godschi10.github.io"`) on the 57 real pages; CSP `script-src`/`connect-src` add `https://stats.gwillchijioke.qzz.io` (inline hashes unchanged 57/57); cookie dialog sentence → "No cookies. A self-hosted, cookieless counter (Umami) records page views — no personal data."; privacy gains the Analytics section (page path/referrer/browser/OS/device/country, no cookies, 90 days, own server); `no analytics` 0.
+
 ## 0.9.105
 
 - SR-1 — `/search/` upgraded to the row-engine grammar: mono strip `>_ 30 results for “word”` (singular `1 result`, `searching…`, `0 results`), 48px search input + 44px Search button, results as `/all-posts/` `.post-row` rows 358/720/950/960×81 with 56×56 glyph lead (category glyph / `>_` tool / `/` page), title suffix ` - G-will Chijioke` stripped, meta `Web Dev · 27 Jul 2026` / `Tool` / `Page`, type chips All/Posts/Tools/Pages (aria-pressed, client-side filter, no refetch), empty + no-query states. docH 5,439 → 3,820 @390; 1 index fetch; no `reveal`.

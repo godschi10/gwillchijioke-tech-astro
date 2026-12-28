@@ -125,7 +125,7 @@ const scriptHashes = [frameGuard, orgSchema, siteSchema, ...allLdJson].map(sh).j
 // P3 (2026-12-27): comments moved to the self-hosted API host; images stay on
 // the WordPress CMS, so img-src lists CMS_ORIGIN only (unchanged policy).
 const imgOrigins = [...new Set([CMS_ORIGIN].filter(Boolean))].join(' ');
-const csp = `default-src 'self'; script-src 'self' ${scriptHashes}; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${imgOrigins} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN} https://gwillchijioke.qzz.io ${FORMS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN} https://gwillchijioke.qzz.io; upgrade-insecure-requests`;
+const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://stats.gwillchijioke.qzz.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: ${imgOrigins} https://secure.gravatar.com https://i.ytimg.com https://pbs.twimg.com https://i.vimeocdn.com https://i.scdn.co; font-src 'self' data:; connect-src 'self' ${COMMENTS_ORIGIN} https://gwillchijioke.qzz.io https://stats.gwillchijioke.qzz.io ${FORMS_ORIGIN}; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://open.spotify.com https://platform.twitter.com https://platform.x.com; media-src 'self' blob: ${CMS_ORIGIN} https://www.youtube-nocookie.com https://player.vimeo.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' ${COMMENTS_ORIGIN} https://gwillchijioke.qzz.io; upgrade-insecure-requests`;
 ---
 
 <!doctype html>
@@ -141,6 +141,7 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes}; style-src 's
     <meta http-equiv="Content-Security-Policy" content={csp} />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <script is:inline set:html={frameGuard}></script>
+    <script is:inline defer src="https://stats.gwillchijioke.qzz.io/script.js" data-website-id="c279254a-b669-47b4-8591-ce2950506844" data-domains="godschi10.github.io"></script>
 
     <link rel="preload" href={url('/fonts/jetbrains-mono-latin-400.woff2')} as="font" type="font/woff2" crossorigin />
     {preloadImage && <link rel="preload" as="image" href={preloadImage.href} imagesrcset={preloadImage.imagesrcset} imagesizes={preloadImage.imagesizes} fetchpriority="high" />}
