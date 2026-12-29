@@ -29,8 +29,8 @@
   function redact(value) { return U.redact ? U.redact(value) : String(value || ''); }
   function plainText(html) { return U.plainText ? U.plainText(html) : ''; }
   function dateLabel(iso) { return U.dateLabel ? U.dateLabel(iso) : ''; }
-  function reactionBar(comment) { return U.reactionBar ? U.reactionBar(comment, state.counts, state.mine) : ''; }
-  function commentMarkup(comment, depth) { return U.commentMarkup ? U.commentMarkup(comment, depth, state.counts, state.mine) : ''; }
+  function reactionBar(comment) { var cid = String(comment.id); return U.reactionBar ? U.reactionBar(comment, state.counts[cid] || {}, state.mine[cid] || '') : ''; }
+  function commentMarkup(comment, depth) { var cid = String(comment.id); return U.commentMarkup ? U.commentMarkup(comment, depth, state.counts[cid] || {}, state.mine[cid] || '') : ''; }
 
 
   var openBtn = document.getElementById('comments-open');
