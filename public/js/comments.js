@@ -335,6 +335,16 @@
     if (toolbar) toolbar.hidden = comments.length === 0;
   }
 
+  // List fetch that carries the guest token (X-Vibe-Guest) so the server can
+  // mark the caller's own fresh comments with owns:true (Edit/Delete chords).
+  function listFetch(url) {
+    return ensureGuest().then(function (tok) {
+      var h = { Accept: 'application/json' };
+      if (tok) h['X-Vibe-Guest'] = tok;
+      return fetchWithTimeout(commentsFetchUrl(url), { cache: 'no-store', headers: h }, 10000);
+    });
+  }
+
   function loadReactions() {
     return ensureGuest().then(function (token) {
       if (!token) return;
@@ -396,10 +406,7 @@
     if (moreBtn) moreBtn.hidden = true;
 
     var reactionsPromise = loadReactions();
-    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    }, 10000)
+    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
         state.totalPages = Math.max(1, Number(res.headers.get('x-totalpages')) || 1);
@@ -427,10 +434,7 @@
     state.loadingMore = true;
     updateMore();
     var nextPage = state.page + 1;
-    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
-      cache: 'no-store',
-      headers: { Accept: 'application/json' }
-    }, 10000)
+    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
         return res.json();
@@ -749,7 +753,151 @@
       openInlineReply(reply);
       return;
     }
+
+    var editBtn = e.target.closest('.comment-edit-link');
+    if (editBtn) {
+      e.preventDefault();
+      startEdit(editBtn);
+      return;
+    }
+    var delBtn = e.target.closest('.comment-delete-link');
+    if (delBtn) {
+      e.preventDefault();
+      startDelete(delBtn);
+      return;
+    }
   });
+
+  function commentById(id) {
+    for (var i = 0; i < state.comments.length; i++) {
+      if (String(state.comments[i].id) === String(id)) return state.comments[i];
+    }
+    return null;
+  }
+
+  // Edit / Delete (own comment inside the 15-minute window): the server answers
+  // owns:true only inside the window, so the chips render only while valid.
+  function postAction(path, payload, done, fail) {
+    ensureGuest().then(function (tok) {
+      payload.guest = tok || '';
+      return fetchWithTimeout(api(path), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok || data.success === false) {
+          throw new Error(data.message || (res.status === 429 ? 'Too many requests — try again shortly.' : 'Try again.'));
+        }
+        done(data);
+      });
+    }).catch(function (err) { fail(err.message || 'Try again.'); });
+  }
+
+  function startEdit(btn) {
+    var li = btn.closest('li.comment');
+    if (!li) return;
+    var id = btn.getAttribute('data-edit-id');
+    var c = commentById(id);
+    var body = li.querySelector('.comment-body-inner');
+    if (!c || !body || body.querySelector('.comment-edit-box')) return;
+    var contentEl = body.querySelector('.comment-content');
+    if (contentEl) contentEl.hidden = true;
+    var box = document.createElement('div');
+    box.className = 'comment-edit-box';
+    var ta = document.createElement('textarea');
+    ta.className = 'comment-edit-input';
+    ta.rows = 3;
+    ta.value = plainText(c.content && c.content.rendered);
+    ta.setAttribute('aria-label', 'Edit comment');
+    var acts = document.createElement('div');
+    acts.className = 'comment-edit-actions';
+    var save = document.createElement('button');
+    save.type = 'button';
+    save.className = 'comment-edit-save';
+    save.textContent = 'Save';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'comment-edit-cancel';
+    cancel.textContent = 'Cancel';
+    var errEl = document.createElement('p');
+    errEl.className = 'comment-edit-error';
+    errEl.hidden = true;
+    acts.appendChild(save);
+    acts.appendChild(cancel);
+    box.appendChild(ta);
+    box.appendChild(acts);
+    box.appendChild(errEl);
+    body.insertBefore(box, body.querySelector('.comment-actions') || null);
+    ta.focus();
+    function close() {
+      box.remove();
+      if (contentEl) contentEl.hidden = false;
+      btn.focus();
+    }
+    cancel.addEventListener('click', close);
+    save.addEventListener('click', function () {
+      var text = ta.value.trim();
+      if (!text) return;
+      save.disabled = true;
+      errEl.hidden = true;
+      postAction('/api/comment/edit', { id: Number(id), content: text }, function () {
+        threadCache.at = 0;
+        loadComments(true);
+      }, function (msg) {
+        save.disabled = false;
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      });
+    });
+  }
+
+  function startDelete(btn) {
+    var li = btn.closest('li.comment');
+    if (!li) return;
+    var id = btn.getAttribute('data-delete-id');
+    var body = li.querySelector('.comment-body-inner');
+    if (!body || body.querySelector('.comment-delete-box')) return;
+    var box = document.createElement('div');
+    box.className = 'comment-delete-box';
+    var q = document.createElement('p');
+    q.className = 'comment-delete-q';
+    q.textContent = 'Delete this comment permanently?';
+    var acts = document.createElement('div');
+    acts.className = 'comment-edit-actions';
+    var del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'comment-delete-confirm';
+    del.textContent = 'Delete';
+    var cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'comment-edit-cancel';
+    cancel.textContent = 'Cancel';
+    var errEl = document.createElement('p');
+    errEl.className = 'comment-edit-error';
+    errEl.hidden = true;
+    acts.appendChild(del);
+    acts.appendChild(cancel);
+    box.appendChild(q);
+    box.appendChild(acts);
+    box.appendChild(errEl);
+    body.insertBefore(box, body.querySelector('.comment-actions') || null);
+    del.focus();
+    cancel.addEventListener('click', function () { box.remove(); btn.focus(); });
+    del.addEventListener('click', function () {
+      del.disabled = true;
+      errEl.hidden = true;
+      postAction('/api/comment/delete', { id: Number(id) }, function () {
+        threadCache.at = 0;
+        loadComments(true);
+      }, function (msg) {
+        del.disabled = false;
+        errEl.textContent = msg;
+        errEl.hidden = false;
+      });
+    });
+  }
 
   document.addEventListener('click', function (e) {
     if (e.target && e.target.id === 'comment-reply-cancel') {

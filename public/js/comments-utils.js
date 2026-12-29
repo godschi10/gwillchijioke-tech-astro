@@ -207,10 +207,13 @@
             '<span class="fn' + (isAuthor ? ' is-author-fn' : '') + '">' + esc(author) + '</span>' +
             (isAuthor ? '<span class="comment-author-badge">AUTHOR</span>' : '') +
             (comment.date ? '<time class="comment-date" datetime="' + esc(comment.date) + '">' + esc(dateLabel(comment.date)) + '</time>' : '') +
+            (comment.is_edited ? ' <span class="comment-edited">(edited)</span>' : '') +
           '</header>' +
           '<div class="comment-content">' + esc(content).replace(/\n/g, '<br />') + '</div>' +
           '<div class="comment-actions">' + reactionBar(comment, counts, mine) +
             '<button type="button" class="comment-reply-link" data-reply-id="' + esc(id) + '" data-reply-name="' + esc(comment.author_name || 'Guest') + '">Reply</button>' +
+            (comment.owns ? '<button type="button" class="comment-edit-link" data-edit-id="' + esc(id) + '">Edit</button>' +
+              '<button type="button" class="comment-delete-link" data-delete-id="' + esc(id) + '">Delete</button>' : '') +
           '</div>' +
         '</div>' +
       '</article>' +

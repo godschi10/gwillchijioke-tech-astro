@@ -1,3 +1,7 @@
+## 0.9.110
+
+- P2 guest edit/delete UI: `Edit` / `Delete` 44px chips on comments the guest owns (`owns` from the list, `X-Vibe-Guest` + `_fields=…,is_edited,owns`), inline editor (textarea 3 rows, `Save`/`Cancel` 44), Delete confirm `Delete this comment permanently?` + `Delete`/`Cancel`, `(edited)` marker after the date, strings from the API (`Comment updated.` / `Comment deleted.`); reload after action.
+
 ## 0.9.109
 
 - v2 client merge + API rename: comments.js/comments-utils.js now call `/api/comments`, `/api/guest`, `/api/reactions`, `/api/comment`, `/api/reaction` (no `/wp-json` paths left). Per-comment reactions fixed by construction: `commentMarkup(comment, depth, ctx)` slices each node's own counts/mine (replies no longer inherit the root's); reaction mirror in localStorage; `X-Vibe-Guest` header for the reactions GET; `ts` time-trap stamp; UTC date parse; search dedupe + full-thread; inline-reply refresh; AUTHOR pill (22px) with `is_author`; Edit/Delete chips + `(edited)`; CSS + tests (node --test).
