@@ -1,3 +1,7 @@
+## 0.9.108
+
+- Reaction counts still not shown on load: the `/wp-json/gwill/v1/reactions` GET returns `{counts, mine}` without a `success` key, and `loadReactions()` only applied the payload `if (data.success)` — so `state.counts` was never populated until a reaction POST. Now applies whenever `data.counts` is present.
+
 ## 0.9.107
 
 - Comment reactions rendered nothing: `comments.js` passed the whole `state.counts` / `state.mine` maps (keyed by comment id) into `GwillCommentsUtils.commentMarkup`, which expects the per-comment `{kind: count}` object and the `mine` kind string — so every reaction bar read `counts[def.kind]` as undefined and always showed 0/empty (the POST itself worked: 200, counts returned, then the re-render still showed nothing). Both helpers now pass `state.counts[id] || {}` and `state.mine[id] || ''`.

@@ -287,7 +287,7 @@
       })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          if (data && data.success) {
+          if (data && data.counts) {
             state.counts = data.counts || {};
             state.mine = data.mine || {};
           }
