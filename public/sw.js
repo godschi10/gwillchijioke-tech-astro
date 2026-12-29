@@ -2,7 +2,7 @@
  *
  * Network-first for navigations so articles stay fresh, stale-while-revalidate
  * for assets. Only same-origin GETs inside this deployment scope are touched;
- * WordPress REST comment calls and external images are left alone.
+ * API calls (/api/) and external images are left alone.
  */
 const VERSION = 'gwill-tech-pwa-__BUILD_ID__';
 const SCOPE = self.registration.scope;
@@ -34,10 +34,10 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(BASE.pathname)) return;
 
-  // WordPress REST calls, admin surfaces and previews stay live-only. Static
+  // API calls, admin-style surfaces and previews stay live-only. Static
   // uploads are normal images on this port, so they are cacheable.
   if (
-    url.pathname.includes('/wp-json/') ||
+    url.pathname.includes('/api/') ||
     url.pathname.includes('/wp-admin/') ||
     url.pathname.includes('/wp-login') ||
     url.search.includes('preview=') ||

@@ -10,16 +10,16 @@ The site has one deliberately narrow dynamic surface: public comments and reacti
 | Navigation, ads, footer and tab bar config | `src/data/site/**` | Astro build | On a code change | Front end |
 | Search index | `scripts/gen-search-index.mjs` → `dist/search-index.json` | Build, then fetched once per browser session | On every content deploy | Build |
 | Sitemap, RSS, robots, manifest | Build scripts → `dist/` | Build | On every deploy | Build |
-| Public comments (GET) | WordPress REST `/wp-json/wp/v2/comments` | Browser, when the comments panel opens | Continuously | WordPress |
-| Comment submission / guest token | WordPress `/wp-json/gwill/v1/*` | Browser, on submit or reaction | Continuously | WordPress |
-| Reactions (GET/POST) | WordPress `/wp-json/gwill/v1/reactions` and `/reaction` | Browser, after comments load | Continuously | WordPress |
+| Public comments (GET) | Comments API `GET /api/comments` (comments.gwillchijioke.qzz.io) | Browser, when the comments panel opens | Continuously | Self-hosted comments service |
+| Comment submission / guest token | Comments API `POST /api/comment`, `GET /api/guest` | Browser, on submit or reaction | Continuously | Self-hosted comments service |
+| Reactions (GET/POST) | Comments API `GET /api/reactions` and `POST /api/reaction` | Browser, after comments load | Continuously | Self-hosted comments service |
 | Optional comments edge cache | `functions/api/comments.ts` | Cloudflare request time when `PUBLIC_COMMENTS_API_PATH=/api/comments` | 60-second TTL | Cloudflare |
 | Service-worker offline cache | `public/sw.js` | Browser install/activate/fetch | On build ID change | Front end |
 
 ## Ownership boundary
 
 - **Captured content uses `src/lib/routes.ts` + Zod schemas, not Astro content collections.** That is deliberate for this byte-captured port; the route loader is the content layer and must stay the only entry point for posts, pages, taxonomies, pagination and tools.
-- **Build-time content is a frozen capture.** WordPress remains the design source and comment backend, but editing a WordPress post does not update this static site. The content owner must run the capture scripts, review the JSON diff, and deploy.
+- **Build-time content is a frozen capture.** Comments are served at runtime by the self-hosted comments service; the captured content files are not a live mirror of any CMS. The content owner must run the capture scripts, review the JSON diff, and deploy.
 - **Comments are runtime data.** Never bake comment counts or threads into HTML; the site would serve stale or private data.
 - **No user-specific data enters shared HTML.** Guest tokens and reaction identity stay in `localStorage`.
 - **Search is static data with a client engine.** The index is generated at build time; it is not a live search API.

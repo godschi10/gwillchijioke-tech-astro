@@ -24,6 +24,16 @@
     }
   ];
 
+  // Zero-state glyph (inside the summary pill): a plain plus disc.
+  var PLUS_GLYPH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+
+  function validKind(k) {
+    for (var i = 0; i < REACTIONS.length; i++) {
+      if (REACTIONS[i].kind === k) return true;
+    }
+    return false;
+  }
+
   var SECRET_PATTERNS = [
     /\b[A-Za-z0-9_-]{23,28}\.[A-Za-z0-9_-]{6}\.[A-Za-z0-9_-]{27,40}\b/g,
     /\b\d{6,12}:[A-Za-z0-9_-]{30,45}\b/g,
@@ -61,8 +71,16 @@
     return redact(holder.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
+  function parseUTC(iso) {
+    var s = String(iso == null ? '' : iso).trim();
+    // "YYYY-MM-DD HH:MM:SS" is UTC (GMStamp); browsers would read it as local
+    // time without the Z, shifting the calendar day near midnight (audit B14).
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(s)) return new Date(s.replace(' ', 'T') + 'Z');
+    return new Date(s);
+  }
+
   function dateLabel(iso) {
-    var d = new Date(iso);
+    var d = parseUTC(iso);
     if (isNaN(d.getTime())) return '';
     var now = new Date();
     var options = { month: 'short', day: 'numeric' };
@@ -74,8 +92,13 @@
     return '<span class="react-disc react-' + def.kind + '" aria-hidden="true">' + def.glyph + '</span>';
   }
 
+  // mine is ONE kind key for this comment ("" = none) — never a set. counts is
+  // this comment's own {kind: n} slice. Every render repaints all four options
+  // from those two values so a stale highlight can never survive a switch.
   function reactionBar(comment, counts, mine) {
+    counts = counts || {};
     var id = String(comment.id);
+    var mineKind = validKind(mine) ? mine : '';
     var ordered = REACTIONS.filter(function (def) {
       return (Number(counts[def.kind]) || 0) > 0;
     }).sort(function (a, b) {
@@ -84,51 +107,105 @@
     var total = ordered.reduce(function (sum, def) {
       return sum + (Number(counts[def.kind]) || 0);
     }, 0);
-    // Actual reactions only: one reaction = one disc; several = top three.
-    // Most-reacted stays first; no reactions = the default three-disc prompt.
-    var restDefaults = REACTIONS.filter(function (def) { return def.kind !== 'laugh'; });
-    var stack = (ordered.length ? ordered.slice(0, 3) : restDefaults)
-      .map(reactionDisc).join('');
-    var label = total > 0 ? String(total) : '';
-    var aria = total > 0 ? 'React to this comment. ' + total + ' reaction' + (total === 1 ? '' : 's') : 'React to this comment';
+
+    // Summary pill: up to 3 overlapping bubbles, most-reacted first (desc by
+    // count). Zero state = a single "+ React" prompt bubble, no count.
+    var stack = total > 0
+      ? ordered.slice(0, 3).map(reactionDisc).join('')
+      : '<span class="react-disc react-neutral react-plus" aria-hidden="true">' + PLUS_GLYPH + '</span>';
+    var totalLabel = total > 0 ? String(total) : 'React';
+    var aria = 'React to this comment. ' + total + ' reaction' + (total === 1 ? '' : 's');
+
     var options = REACTIONS.map(function (def) {
       var count = Number(counts[def.kind]) || 0;
+      var picked = mineKind === def.kind;
+      var label = def.label + (count > 0 ? ', ' + count + ' reaction' + (count === 1 ? '' : 's') : '');
       return '<button type="button" class="react-option" role="menuitemradio" aria-checked="' +
-        (mine === def.kind ? 'true' : 'false') + '" data-reaction-kind="' + def.kind +
-        '" data-comment-id="' + esc(id) + '" aria-label="' + def.label + '">' +
+        (picked ? 'true' : 'false') + '" data-reaction-kind="' + def.kind +
+        '" data-comment-id="' + esc(id) + '" aria-label="' + esc(label) + '">' +
         reactionDisc(def) +
+        '<span class="react-option-count" aria-hidden="true">' + (count > 0 ? String(count) : '') + '</span>' +
         '</button>';
     }).join('');
 
     var pickerId = 'reaction-picker-' + id;
-    return '<div class="comment-reactions" data-comment-id="' + esc(id) + '">' +
-      '<button type="button" class="react-summary" data-comment-id="' + esc(id) +
-        '" aria-haspopup="menu" aria-expanded="false" aria-controls="' + pickerId + '" aria-label="' + aria + '">' +
+    return '<div class="comment-reactions' + (mineKind ? ' is-mine' : '') + '" data-comment-id="' + esc(id) + '" data-mine="' + mineKind + '">' +
+      '<button type="button" class="react-summary" data-comment-id="' + esc(id) + '"' +
+        ' aria-haspopup="menu" aria-expanded="false" aria-controls="' + pickerId + '"' +
+        ' aria-pressed="' + (mineKind ? 'true' : 'false') + '"' +
+        ' aria-label="' + esc(aria) + '">' +
         '<span class="react-stack">' + stack + '</span>' +
-        '<span class="react-total">' + label + '</span>' +
+        '<span class="react-total">' + esc(totalLabel) + '</span>' +
       '</button>' +
-      '<div class="reaction-picker" id="' + pickerId + '" role="menu" hidden>' + options + '</div>' +
+      '<div class="reaction-picker" id="' + pickerId + '" role="menu" aria-label="Reactions" hidden>' + options + '</div>' +
+      '<span class="react-error" role="status" aria-live="polite" hidden></span>' +
     '</div>';
   }
 
-  function commentMarkup(comment, depth, counts, mine) {
+  // normalizeReactions(data) reads the reactions GET response
+  // {counts:{id:{kind:n}}, mine:{id:kind}} — a flat object with NO `success`
+  // wrapper (the regression fixture: such a response must still apply).
+  // Returns {counts, mine} with mine filtered to valid kinds, or null when the
+  // payload has no counts map.
+  function normalizeReactions(data) {
+    if (!data || !data.counts) return null;
+    var counts = data.counts || {};
+    var serverMine = data.mine || {};
+    var mine = {};
+    Object.keys(counts).forEach(function (cid) {
+      var kind = serverMine[cid];
+      if (kind && validKind(kind)) mine[cid] = kind;
+    });
+    return { counts: counts, mine: mine };
+  }
+
+  // searchComments(comments, query): flat, de-duplicated matches over the
+  // loaded thread (audit B15). Each result is a shallow copy without children,
+  // so a matching parent never drags its non-matching replies along and a
+  // matching child is listed once, not twice (under the parent and as a row).
+  // Author and text match against decoded plain text ("at&t" finds "AT&T").
+  function searchComments(comments, query) {
+    var q = String(query == null ? '' : query).trim().toLowerCase();
+    if (!q) return [];
+    return (comments || []).filter(function (comment) {
+      var text = plainText(comment.content && comment.content.rendered).toLowerCase();
+      return text.indexOf(q) !== -1 || String(comment.author_name || '').toLowerCase().indexOf(q) !== -1;
+    }).map(function (comment) {
+      var flat = {};
+      for (var k in comment) { if (k !== 'children') flat[k] = comment[k]; }
+      flat.children = [];
+      return flat;
+    });
+  }
+
+  function commentMarkup(comment, depth, ctx) {
+    // ctx = {counts: {id: {kind: n}}, mine: {id: kind}} — the WHOLE thread's
+    // maps. Each node slices its own entry by id; children recurse with the
+    // same ctx, so a reply can never inherit its parent's counts or highlight
+    // (B1 child-inherit bug: root slices were previously passed down).
+    ctx = ctx || {};
     var id = String(comment.id);
+    var counts = (ctx.counts && ctx.counts[id]) || {};
+    var mine = (ctx.mine && ctx.mine[id]) || '';
     var avatar = comment.author_avatar_urls && (comment.author_avatar_urls['96'] || comment.author_avatar_urls['48']);
     var content = plainText(comment.content && comment.content.rendered);
     var author = comment.author_name || 'Guest';
+    // is_author comes from the list (true only for desk replies) — the
+    // AUTHOR pill tells readers which comments are the site owner's (audit B2).
+    var isAuthor = comment.is_author === true || comment.is_author === 1 || comment.is_author === '1';
     var initial = author.trim().charAt(0).toUpperCase() || '?';
     var avatarMarkup = '<span class="comment-avatar-wrap" aria-hidden="true">' +
       '<span class="comment-avatar-fallback">' + esc(initial) + '</span>' +
       (avatar ? '<img class="comment-avatar" src="' + esc(avatar) + '" alt="" width="40" height="40" loading="lazy" decoding="async" />' : '') +
       '</span>';
-    var childCount = (comment.children || []).length;
-    var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, counts, mine); }).join('');
+    var children = (comment.children || []).map(function (child) { return commentMarkup(child, depth + 1, ctx); }).join('');
     return '<li class="comment' + (depth ? ' is-reply' : ' is-root') + '" data-depth="' + depth + '" id="comment-' + esc(id) + '">' +
       '<article class="comment-body">' +
         avatarMarkup +
         '<div class="comment-body-inner">' +
           '<header class="comment-meta">' +
-            '<span class="fn">' + esc(author) + '</span>' +
+            '<span class="fn' + (isAuthor ? ' is-author-fn' : '') + '">' + esc(author) + '</span>' +
+            (isAuthor ? '<span class="comment-author-badge">AUTHOR</span>' : '') +
             (comment.date ? '<time class="comment-date" datetime="' + esc(comment.date) + '">' + esc(dateLabel(comment.date)) + '</time>' : '') +
           '</header>' +
           '<div class="comment-content">' + esc(content).replace(/\n/g, '<br />') + '</div>' +
@@ -143,10 +220,14 @@
 
   window.GwillCommentsUtils = {
     REACTIONS: REACTIONS,
+    validKind: validKind,
     esc: esc,
     redact: redact,
     plainText: plainText,
+    parseUTC: parseUTC,
     dateLabel: dateLabel,
+    normalizeReactions: normalizeReactions,
+    searchComments: searchComments,
     reactionBar: reactionBar,
     commentMarkup: commentMarkup
   };

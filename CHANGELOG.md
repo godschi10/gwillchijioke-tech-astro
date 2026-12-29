@@ -1,3 +1,7 @@
+## 0.9.109
+
+- v2 client merge + API rename: comments.js/comments-utils.js now call `/api/comments`, `/api/guest`, `/api/reactions`, `/api/comment`, `/api/reaction` (no `/wp-json` paths left). Per-comment reactions fixed by construction: `commentMarkup(comment, depth, ctx)` slices each node's own counts/mine (replies no longer inherit the root's); reaction mirror in localStorage; `X-Vibe-Guest` header for the reactions GET; `ts` time-trap stamp; UTC date parse; search dedupe + full-thread; inline-reply refresh; AUTHOR pill (22px) with `is_author`; Edit/Delete chips + `(edited)`; CSS + tests (node --test).
+
 ## 0.9.108
 
 - Reaction counts still not shown on load: the `/wp-json/gwill/v1/reactions` GET returns `{counts, mine}` without a `success` key, and `loadReactions()` only applied the payload `if (data.success)` — so `state.counts` was never populated until a reaction POST. Now applies whenever `data.counts` is present.

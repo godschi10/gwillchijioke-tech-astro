@@ -1,5 +1,5 @@
 /**
- * Comments: WordPress data, guest submissions, plain-text rendering, and
+ * Comments: flat /api client, guest submissions, plain-text rendering, and
  * a redaction pass for credential-shaped strings.
  */
 (function () {
@@ -29,8 +29,9 @@
   function redact(value) { return U.redact ? U.redact(value) : String(value || ''); }
   function plainText(html) { return U.plainText ? U.plainText(html) : ''; }
   function dateLabel(iso) { return U.dateLabel ? U.dateLabel(iso) : ''; }
-  function reactionBar(comment) { var cid = String(comment.id); return U.reactionBar ? U.reactionBar(comment, state.counts[cid] || {}, state.mine[cid] || '') : ''; }
-  function commentMarkup(comment, depth) { var cid = String(comment.id); return U.commentMarkup ? U.commentMarkup(comment, depth, state.counts[cid] || {}, state.mine[cid] || '') : ''; }
+  // Each node slices its own counts/mine out of the thread maps inside
+  // commentMarkup (ctx = whole maps) — a reply never inherits its parent's.
+  function commentMarkup(comment, depth) { return U.commentMarkup ? U.commentMarkup(comment, depth, { counts: state.counts, mine: state.mine }) : ''; }
 
 
   var openBtn = document.getElementById('comments-open');
@@ -71,16 +72,59 @@
     loadingMore: false,
     replyId: 0,
     replyName: '',
+    formTs: 0,
+    syncing: {},
     guest: storedGuest()
   };
+  // Own reactions survive reload via the per-post localStorage mirror.
+  state.mine = rxMirrorRead();
 
 
   function storedGuest() {
     try { return localStorage.getItem('gwill_comment_guest_token') || ''; } catch (e) { return ''; }
   }
 
+  /* ── reaction mirror ────────────────────────────────────────────────────────
+   * One localStorage entry per post: gwill:rx:{postId} = {commentId: kind}.
+   * ONE kind per comment (never a set/array). Old shapes (arrays, sets, whole
+   * per-post maps with array values) are migrated on read — last valid kind
+   * wins; anything else is dropped. */
+  function rxMirrorKey() { return 'gwill:rx:' + postId; }
+
+  function rxMirrorRead() {
+    var out = {};
+    try {
+      var raw = localStorage.getItem(rxMirrorKey());
+      if (!raw) return out;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return out;
+      Object.keys(parsed).forEach(function (cid) {
+        var v = parsed[cid];
+        if (Object.prototype.toString.call(v) === '[object Object]') {
+          // older shape: {kind: true} map — first valid key wins
+          var keys = Object.keys(v).filter(function (k) { return U.validKind ? U.validKind(k) && v[k] : false; });
+          v = keys[0] || '';
+        }
+        if (Array.isArray(v)) {
+          v = v.filter(function (k) { return U.validKind ? U.validKind(k) : false; }).slice(-1)[0] || '';
+        }
+        if (U.validKind && U.validKind(v)) out[String(cid)] = v;
+      });
+    } catch (e) { /* storage is an enhancement, never a blocker */ }
+    return out;
+  }
+
+  function rxMirrorWrite() {
+    var out = {};
+    Object.keys(state.mine).forEach(function (cid) {
+      var kind = state.mine[cid];
+      if (kind && U.validKind && U.validKind(kind)) out[String(cid)] = kind;
+    });
+    try { localStorage.setItem(rxMirrorKey(), JSON.stringify(out)); } catch (e) { /* ignore */ }
+  }
+
   function fetchGuestToken() {
-    return fetchWithTimeout(api('/wp-json/gwill/v1/guest'), {
+    return fetchWithTimeout(api('/api/guest'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }).then(function (res) {
@@ -105,7 +149,7 @@
 
   function commentsFetchUrl(path) {
     if (!commentsApi) return api(path);
-    var match = /^\/wp-json\/wp\/v2\/comments\?(.*)$/.exec(path);
+    var match = /^\/api\/comments\?(.*)$/.exec(path);
     return match ? commentsApi + '?' + match[1] : api(path);
   }
 
@@ -175,6 +219,8 @@
 
   function openPanel() {
     setExpanded(true);
+    // Server-side time-trap anchor: the form-render timestamp (audit B8).
+    if (!state.formTs) state.formTs = Date.now();
     if (!state.loaded) loadComments();
   }
 
@@ -224,8 +270,8 @@
         var delta = totalFor(b) - totalFor(a);
         if (delta) return delta;
       }
-      var da = new Date(a.date || 0).getTime();
-      var db = new Date(b.date || 0).getTime();
+      var da = (U.parseUTC ? U.parseUTC(a.date || 0) : new Date(a.date || 0)).getTime();
+      var db = (U.parseUTC ? U.parseUTC(b.date || 0) : new Date(b.date || 0)).getTime();
       var order = state.sort === 'oldest' ? da - db : db - da;
       return reverse ? -order : order;
     });
@@ -238,9 +284,20 @@
     var comments = state.comments;
 
     if (q) {
-      var matching = comments.filter(function (comment) {
+      // Search the whole thread: pull the remaining pages first, then re-render.
+      if (state.loaded && !state.loadingMore && state.page < state.totalPages) loadMoreComments();
+      // Flat results, one row per match (U.searchComments): a matching parent
+      // no longer pulls in its non-matching replies and a matching child is
+      // not shown twice (audit B15). author_name is already plain text (the
+      // server decodes it), so `at&t` matches "AT&T".
+      var matching = U.searchComments ? U.searchComments(comments, state.query) : comments.filter(function (comment) {
         var text = plainText(comment.content && comment.content.rendered).toLowerCase();
         return text.indexOf(q) !== -1 || String(comment.author_name || '').toLowerCase().indexOf(q) !== -1;
+      }).map(function (comment) {
+        var flat = {};
+        for (var k in comment) { if (k !== 'children') flat[k] = comment[k]; }
+        flat.children = [];
+        return flat;
       });
       list.innerHTML = matching.length
         ? matching.map(function (comment) { return commentMarkup(comment, 0); }).join('')
@@ -281,16 +338,20 @@
   function loadReactions() {
     return ensureGuest().then(function (token) {
       if (!token) return;
-      return fetchWithTimeout(api('/wp-json/gwill/v1/reactions?post_id=' + encodeURIComponent(postId) + '&guest=' + encodeURIComponent(token)), {
+      return fetchWithTimeout(api('/api/reactions?post_id=' + encodeURIComponent(postId)), {
         cache: 'no-store',
-        headers: { Accept: 'application/json' }
+        // The guest token travels in a header, never the URL (audit B9).
+        headers: { Accept: 'application/json', 'X-Vibe-Guest': token }
       })
         .then(function (res) { return res.ok ? res.json() : null; })
         .then(function (data) {
-          if (data && data.counts) {
-            state.counts = data.counts || {};
-            state.mine = data.mine || {};
-          }
+          // Server truth wins: an id in counts with no mine entry = no
+          // reaction; the mirror fills in nothing once the server answered.
+          var applied = U.normalizeReactions ? U.normalizeReactions(data) : null;
+          if (!applied) return;
+          state.counts = applied.counts;
+          state.mine = applied.mine;
+          rxMirrorWrite();
         });
     }).catch(function () { /* reactions are an enhancement, not a blocker */ });
   }
@@ -335,14 +396,14 @@
     if (moreBtn) moreBtn.hidden = true;
 
     var reactionsPromise = loadReactions();
-    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }, 10000)
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
-        state.totalPages = Math.max(1, Number(res.headers.get('x-wp-totalpages')) || 1);
-        state.total = Math.max(0, Number(res.headers.get('x-wp-total')) || 0);
+        state.totalPages = Math.max(1, Number(res.headers.get('x-totalpages')) || 1);
+        state.total = Math.max(0, Number(res.headers.get('x-total')) || 0);
         return res.json();
       })
       .then(function (data) {
@@ -366,7 +427,7 @@
     state.loadingMore = true;
     updateMore();
     var nextPage = state.page + 1;
-    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }, 10000)
@@ -403,14 +464,14 @@
       setCount(threadCache.total);
       return;
     }
-    fetchWithTimeout(commentsFetchUrl('/wp-json/wp/v2/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls'), {
+    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }, 8000)
       .then(function (res) {
         if (!res.ok) throw new Error('count HTTP ' + res.status);
-        var total = Number(res.headers.get('x-wp-total'));
-        var pages = Math.max(1, Number(res.headers.get('x-wp-totalpages')) || 1);
+        var total = Number(res.headers.get('x-total'));
+        var pages = Math.max(1, Number(res.headers.get('x-totalpages')) || 1);
         return res.json().then(function (data) {
           if (Array.isArray(data)) {
             state.page = 1;
@@ -502,10 +563,10 @@
       if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; markInvalid(rc, status.id); return; }
       submit.disabled = true; submit.textContent = 'Posting…';
 
-      fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {
+      fetchWithTimeout(api('/api/comment'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '' })
+        body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '', ts: state.formTs || 0 })
       })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
         .then(function (result) {
@@ -515,7 +576,8 @@
             throw new Error(msg);
           }
           if (result.data.status === 'approved') {
-            loadComments();
+            threadCache.at = 0;
+            loadComments(true);
           } else {
             f.querySelector('[name="comment"]').value = '';
             status.className = 'comment-status is-ok';
@@ -528,14 +590,36 @@
   }
 
   function react(commentId, kind, button) {
-    if (button) button.disabled = true;
+    var cid = String(commentId);
+    if (!U.validKind || !U.validKind(kind)) return;
+    // One in-flight toggle per comment (is-syncing tap-block).
+    if (state.syncing[cid]) return;
+    var prevKind = state.mine[cid] || '';
+    var prevCounts = {};
+    var cur = state.counts[cid] || {};
+    Object.keys(cur).forEach(function (k) { prevCounts[k] = Number(cur[k]) || 0; });
+    var nextKind = prevKind === kind ? '' : kind;
+
+    // Optimistic: flip aria-checked / count immediately (one kind per guest
+    // per comment — a different kind replaces the old one).
+    var optCounts = {};
+    Object.keys(prevCounts).forEach(function (k) { optCounts[k] = prevCounts[k]; });
+    if (prevKind) optCounts[prevKind] = Math.max(0, (optCounts[prevKind] || 0) - 1);
+    if (nextKind) optCounts[nextKind] = (optCounts[nextKind] || 0) + 1;
+    state.counts[cid] = optCounts;
+    if (nextKind) state.mine[cid] = nextKind; else delete state.mine[cid];
+    state.syncing[cid] = true;
+    rxMirrorWrite();
+    closePickers();
+    repaintReactions(cid);
+
     ensureGuest().then(function (token) {
       if (!token) throw new Error('Reactions aren’t loading.');
-      return fetchWithTimeout(api('/wp-json/gwill/v1/reaction'), {
+      return fetchWithTimeout(api('/api/reaction'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ post_id: postId, comment_id: commentId, kind: kind, guest: token })
-      });
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Vibe-Guest': token },
+        body: JSON.stringify({ post_id: postId, comment_id: Number(commentId), kind: kind, guest: token })
+      }, 5000);
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
@@ -544,14 +628,69 @@
       })
       .then(function (result) {
         if (!result.ok || result.data.success === false) throw new Error(result.data.message || 'Reaction failed.');
-        state.counts[String(commentId)] = result.data.counts || {};
-        state.mine[String(commentId)] = result.data.mine || '';
-        renderThread();
+        // Reconcile with the server's answer for THIS comment only.
+        state.counts[cid] = result.data.counts || {};
+        if (result.data.mine && U.validKind(result.data.mine)) state.mine[cid] = result.data.mine;
+        else delete state.mine[cid];
+        rxMirrorWrite();
+        repaintReactions(cid);
       })
       .catch(function (err) {
-        setStatus(err.message || 'Reaction failed.', 'error');
-        if (button) button.disabled = false;
+        // Visible rollback + inline mono error on this comment's bar.
+        state.counts[cid] = prevCounts;
+        if (prevKind) state.mine[cid] = prevKind; else delete state.mine[cid];
+        repaintReactions(cid);
+        rxMirrorWrite();
+        showReactError(cid, err && err.message ? err.message : 'Reaction failed — try again.');
+      })
+      .finally(function () {
+        delete state.syncing[cid];
+        rxMirrorWrite();
+        var wrap = list && list.querySelector('.comment-reactions[data-comment-id="' + cid + '"]');
+        if (wrap) wrap.classList.remove('is-syncing');
+        if (button && document.contains(button)) button.disabled = false;
       });
+  }
+
+  function findComment(commentId, nodes) {
+    var cid = String(commentId);
+    nodes = nodes || state.comments || [];
+    for (var i = 0; i < nodes.length; i++) {
+      if (String(nodes[i].id) === cid) return nodes[i];
+      var kids = nodes[i].children || [];
+      for (var j = 0; j < kids.length; j++) {
+        if (String(kids[j].id) === cid) return kids[j];
+      }
+    }
+    return null;
+  }
+
+  // Swap ONLY this comment's reaction bar (summary + all four options) with a
+  // fresh render from its own counts/mine slice. No thread re-render, so no
+  // other comment changes and the scroll position holds.
+  function repaintReactions(commentId) {
+    if (!list || !U.reactionBar) return;
+    var cid = String(commentId);
+    var node = list.querySelector('.comment-reactions[data-comment-id="' + cid + '"]');
+    if (!node) return;
+    var comment = findComment(cid);
+    if (!comment) return;
+    var holder = document.createElement('div');
+    holder.innerHTML = U.reactionBar(comment, state.counts[cid] || {}, state.mine[cid] || '');
+    var fresh = holder.firstElementChild;
+    if (!fresh) return;
+    if (state.syncing[cid]) fresh.classList.add('is-syncing');
+    node.replaceWith(fresh);
+  }
+
+  function showReactError(commentId, message) {
+    if (!list) return;
+    var cid = String(commentId);
+    var wrap = list.querySelector('.comment-reactions[data-comment-id="' + cid + '"]');
+    var slot = wrap && wrap.querySelector('.react-error');
+    if (!slot) return;
+    slot.hidden = false;
+    slot.textContent = message || 'Reaction failed — try again.';
   }
   if (openBtn) openBtn.addEventListener('click', function () {
     if (state.opened) closePanel(); else openPanel();
@@ -690,7 +829,7 @@
     if (body.length < 2) { setStatus('Write a comment first.', 'error'); markInvalid(bodyEl, 'comment-status'); return; }
 
     if (submitEl) { submitEl.disabled = true; submitEl.value = 'Posting…'; }
-    fetchWithTimeout(api('/wp-json/gwill/v1/comment'), {
+    fetchWithTimeout(api('/api/comment'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({
@@ -699,7 +838,8 @@
         email: email,
         content: body,
         parent: state.replyId || 0,
-        gwill_hp: honeypot ? honeypot.value : ''
+        gwill_hp: honeypot ? honeypot.value : '',
+        ts: state.formTs || 0
       })
     })
       .then(function (res) {

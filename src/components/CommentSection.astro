@@ -1,7 +1,6 @@
 ---
 import { url } from '../lib/url';
-import { COMMENTS_WP_ORIGIN } from '../data/site/comments';
-import { COMMENTS_API_PATH } from '../lib/site-config';
+import { COMMENTS_ORIGIN, COMMENTS_API_PATH } from '../lib/site-config';
 import '../styles/comments.css';
 
 interface Props {
@@ -12,7 +11,7 @@ const { postId } = Astro.props;
 const id = String(postId);
 ---
 
-<section class="comments-area comments-rail" id="comments" aria-labelledby="comments-title" data-post-id={id} data-api-origin={COMMENTS_WP_ORIGIN} data-comments-api={COMMENTS_API_PATH ? url(COMMENTS_API_PATH) : ''}>
+<section class="comments-area comments-rail" id="comments" aria-labelledby="comments-title" data-post-id={id} data-api-origin={COMMENTS_ORIGIN} data-comments-api={COMMENTS_API_PATH ? url(COMMENTS_API_PATH) : ''}>
   <div class="comments-teaser">
     <div class="comments-teaser-copy">
       <p class="comments-kicker">Comments</p>

@@ -1,12 +1,12 @@
 /**
  * Cloudflare Pages Function: cached public comment thread reads.
  *
- * The browser keeps the direct WordPress REST path for GitHub Pages and for
+ * The browser keeps the direct comments API path for GitHub Pages and for
  * POST/guest-token calls. When built on Cloudflare, PUBLIC_COMMENTS_API_PATH
  * points the comments UI at this function, which adds a short edge cache with
  * stale-while-revalidate and stale-if-error behaviour.
  */
-const DEFAULT_COMMENTS_ORIGIN = 'https://gwillchijioke.qzz.io';
+const DEFAULT_COMMENTS_ORIGIN = 'https://comments.gwillchijioke.qzz.io';
 const CACHE_TTL_SECONDS = 60;
 const STALE_ERROR_SECONDS = 604800;
 
@@ -57,7 +57,7 @@ export async function onRequestGet(context: any): Promise<Response> {
   }
 
   const commentsOrigin = String(env.PUBLIC_COMMENTS_ORIGIN || DEFAULT_COMMENTS_ORIGIN).replace(/\/$/, '');
-  const upstream = new URL(`${commentsOrigin}/wp-json/wp/v2/comments`);
+  const upstream = new URL(`${commentsOrigin}/api/comments`);
   upstream.searchParams.set('post', post);
   for (const key of ['per_page', 'order', 'orderby', 'parent', 'page', '_fields']) {
     const value = incoming.searchParams.get(key);

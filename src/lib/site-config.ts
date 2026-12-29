@@ -14,8 +14,8 @@ function clean(value: string | undefined, fallback = ''): string {
 }
 
 // P3 (2026-12-27): the comment client talks to the self-hosted comments API
-// (Go + SQLite on the micro) instead of the WordPress host. The old WP origin
-// stays in the CSP connect-src/form-action for the read-only week only.
+// (Go + SQLite on the micro). This origin is the only comments host in the
+// CSP connect-src/form-action.
 export const COMMENTS_ORIGIN = origin(
   env.PUBLIC_COMMENTS_ORIGIN || env.COMMENTS_ORIGIN,
   'https://comments.gwillchijioke.qzz.io',
@@ -26,8 +26,8 @@ export const CMS_ORIGIN = origin(
   'https://gwillchijioke.qzz.io',
 );
 
-// Optional same-origin Pages Function path. Empty on GitHub Pages, where the
-// browser talks directly to the WordPress REST bridge.
+// Optional same-origin Pages Function path (/api/comments). Empty on GitHub
+// Pages, where the browser talks directly to the comments API.
 export const COMMENTS_API_PATH = clean(env.PUBLIC_COMMENTS_API_PATH);
 
 // TA-6: contact + newsletter worker (Cloudflare). Public origin; the submit
