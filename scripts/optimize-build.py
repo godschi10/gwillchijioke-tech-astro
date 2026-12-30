@@ -490,11 +490,8 @@ def write_sitemap():
     print('optimize-build: sitemap 0 urls (site-wide noindex)')
 
 
-def write_sw_build_id():
-    """Replace the service-worker cache placeholder with a reproducible build ID."""
-    path = DIST / 'sw.js'
-    if not path.is_file():
-        return
+def build_id():
+    """Reproducible build ID: `<package version>-<short sha>`."""
     try:
         version = json.loads((ROOT / 'package.json').read_text(encoding='utf-8')).get('version', '0')
     except Exception:
@@ -509,9 +506,19 @@ def write_sw_build_id():
             ).strip()
         except Exception:
             sha = 'local'
+    return f'{version}-{sha or "local"}'
+
+
+def write_sw_build_id(bid):
+    """Replace the service-worker cache placeholder with the same build ID that
+    the HTML ?v= asset URLs carry (SW cache keys include the query string, so
+    a new build is a cache miss — no stale client after a deploy)."""
+    path = DIST / 'sw.js'
+    if not path.is_file():
+        return
     text = path.read_text(encoding='utf-8', errors='surrogateescape')
     path.write_text(
-        text.replace('__BUILD_ID__', f'{version}-{sha or "local"}'),
+        text.replace('__BUILD_ID__', bid),
         encoding='utf-8',
         errors='surrogateescape',
     )
@@ -524,6 +531,7 @@ def main():
     pages = 0
     rewritten = 0
     twitter_removed = 0
+    bid = build_id()
     for path in DIST.rglob('*.html'):
         rel = path.relative_to(DIST)
         html = path.read_text(encoding='utf-8', errors='surrogateescape')
@@ -546,13 +554,16 @@ def main():
         new_html = rewrite_root_links(new_html)
         new_html = fix_pinterest_media(new_html)
         new_html = clean_meta(new_html, rel)
+        # Asset URLs are emitted as ?v=__BUILD_ID__ (lib/url.ts asset()) — stamp
+        # the build token into every page.
+        new_html = new_html.replace('__BUILD_ID__', bid)
         if new_html != html:
             path.write_text(new_html, encoding='utf-8', errors='surrogateescape')
         pages += 1
     write_sitemap()
     write_headers()
-    write_sw_build_id()
-    print(f'optimize-build: {pages} pages, {rewritten} image tags optimized, {twitter_removed} eager X widget(s) removed')
+    write_sw_build_id(bid)
+    print(f'optimize-build: {pages} pages, {rewritten} image tags optimized, {twitter_removed} eager X widget(s) removed, build {bid}')
     return 0
 
 

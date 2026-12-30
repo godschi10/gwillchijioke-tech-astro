@@ -1,3 +1,8 @@
+## 0.9.114
+
+- `?v=<build>` on every local `/js/*` script (asset() helper + build-time stamping of `__BUILD_ID__` into dist HTML and sw.js VERSION) — the service worker's cache-first asset branch keys on the full URL, so a new token is a cache miss and the first load after a deploy fetches the fresh script; the stale-cached-client window (old comments.js against a new server → "guest token invalid") is closed for all 19 script tags in 6 templates.
+- Validation copy mapped in comments.js: parent not found → `That comment is no longer there.`, unknown post → `Comments aren't open on this page.`, valid email required → `Enter a valid email address.`, content required → `Write a comment first.`, that name is reserved → `That name is reserved.`, author required → `Add your name.`, too long → `That comment is too long — 2,000 characters max.`
+
 ## 0.9.113
 
 - Reaction bar busy state: `.comment-reactions` carries `aria-busy="true"` while a reaction toggle is in flight and clears it at settle (previously only the comment list had aria-busy).

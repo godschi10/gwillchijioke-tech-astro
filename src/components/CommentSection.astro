@@ -1,5 +1,5 @@
 ---
-import { url } from '../lib/url';
+import { url, asset } from '../lib/url';
 import { COMMENTS_ORIGIN, COMMENTS_API_PATH } from '../lib/site-config';
 import '../styles/comments.css';
 
@@ -102,5 +102,5 @@ const id = String(postId);
   </div>
 </section>
 
-<script defer src={url('/js/comments-utils.js')}></script>
-<script defer src={url('/js/comments.js')}></script>
+<script defer src={asset('/js/comments-utils.js')}></script>
+<script defer src={asset('/js/comments.js')}></script>

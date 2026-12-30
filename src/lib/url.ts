@@ -10,6 +10,19 @@ export function url(path: string): string {
   return BASE + (path.startsWith('/') ? path.slice(1) : path);
 }
 
+/**
+ * Build-versioned asset URL. Appends ?v=__BUILD_ID__ (replaced with the same
+ * `version-sha` token that the service worker's cache VERSION carries at build
+ * time — see scripts/optimize-build.py). The SW cache-first branch matches on
+ * the full URL including the query, so a new build is always a cache miss and
+ * the first load after a deploy can never run the previous client (the stale
+ * comments.js that printed `guest token invalid`).
+ */
+export function asset(path: string): string {
+  const u = url(path);
+  return u + (u.includes('?') ? '&' : '?') + 'v=__BUILD_ID__';
+}
+
 /** Absolute URL for canonical / og:image / sitemap. */
 export function absUrl(path: string, site: URL | undefined): string {
   if (/^[a-z]+:\/\//i.test(path)) return path;

@@ -10,7 +10,7 @@ import CapturedPage from '../../components/CapturedPage.astro';
 import data from '../../data/content/pages/tools.json';
 import { GROUPS, type ToolGroup, type ToolItem } from '../../data/tools-groups';
 import { tools } from '../../lib/routes';
-import { url } from '../../lib/url';
+import { url, asset } from '../../lib/url';
 
 // 18 inline SVG icons (24x24 viewBox, 1.5 stroke, round caps, currentColor).
 const ICONS: Record<string, string> = {
@@ -131,4 +131,4 @@ const page = { ...(data as any), body: patchedBody };
 ---
 
 <CapturedPage data={page} />
-<script is:inline defer src={url('/js/tools-filter.js')}></script>
+<script is:inline defer src={asset('/js/tools-filter.js')}></script>

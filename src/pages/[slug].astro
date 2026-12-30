@@ -5,7 +5,7 @@ import CommentSection from '../components/CommentSection.astro';
 import RelatedPosts from '../components/RelatedPosts.astro';
 import NewsletterCompact from '../components/NewsletterCompact.astro';
 import AuthorCard from '../components/AuthorCard.astro';
-import { BASE_NS, url } from '../lib/url';
+import { BASE_NS, url, asset } from '../lib/url';
 import { sanitizeHtml } from '../lib/sanitize';
 import { shortCapturedDates } from '../lib/dates';
 import { postPaths, isHeldSlug } from '../lib/routes';
@@ -268,10 +268,10 @@ const crumbs = parsedCrumbs.length ? parsedCrumbs : [
     </Fragment>
   )}
 
-  <script defer src={url('/js/code-copy.js')}></script>
-  <script defer src={url('/js/lightbox.js')}></script>
-  <script defer src={url('/js/reading-progress.js')}></script>
-  <script defer src={url('/js/embed-facades.js')}></script>
-  <script defer src={url('/js/share.js')}></script>
-  {hasTocStrip && <script defer src={url('/js/article-toc-strip.js')}></script>}
+  <script defer src={asset('/js/code-copy.js')}></script>
+  <script defer src={asset('/js/lightbox.js')}></script>
+  <script defer src={asset('/js/reading-progress.js')}></script>
+  <script defer src={asset('/js/embed-facades.js')}></script>
+  <script defer src={asset('/js/share.js')}></script>
+  {hasTocStrip && <script defer src={asset('/js/article-toc-strip.js')}></script>}
 </Base>

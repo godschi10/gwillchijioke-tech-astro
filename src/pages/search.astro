@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { url } from '../lib/url';
+import { url, asset } from '../lib/url';
 ---
 
 <Base
@@ -58,5 +58,5 @@ import { url } from '../lib/url';
     </div>
   </section>
 
-  <script is:inline defer src={url('/js/search-page.js')}></script>
+  <script is:inline defer src={asset('/js/search-page.js')}></script>
 </Base>

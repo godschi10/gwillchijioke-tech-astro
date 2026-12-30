@@ -16,7 +16,7 @@ import Footer from '../components/Footer.astro';
 import CookieBanner from '../components/CookieBanner.astro';
 import MobileTabBar from '../components/MobileTabBar.astro';
 import { SITE } from '../data/site/nav';
-import { url, absUrl } from '../lib/url';
+import { url, absUrl, asset } from '../lib/url';
 import { jsonLd } from '../lib/json-ld';
 import { breadcrumbJson, type Crumb } from '../lib/breadcrumbs';
 import { COMMENTS_ORIGIN, CMS_ORIGIN, FORMS_ORIGIN } from '../lib/site-config';
@@ -187,14 +187,14 @@ const csp = `default-src 'self'; script-src 'self' ${scriptHashes} https://stats
 
 
     <!-- theme scripts, ported verbatim; deferred like the theme's own enqueue -->
-    <script defer src={url('/js/main.js')}></script>
-    <script defer src={url('/js/cookie-consent-simple.js')}></script>
-    <script defer src={url('/js/premium.js')}></script>
-    <script defer src={url('/js/forms.js')}></script>
-    <script defer src={url('/js/search-client.js')}></script>
-    <script defer src={url('/js/search-dropdown.js')}></script>
-    <script defer src={url('/js/pwa.js')}></script>
-    <script defer src={url('/js/back-to-top.js')}></script>
+    <script defer src={asset('/js/main.js')}></script>
+    <script defer src={asset('/js/cookie-consent-simple.js')}></script>
+    <script defer src={asset('/js/premium.js')}></script>
+    <script defer src={asset('/js/forms.js')}></script>
+    <script defer src={asset('/js/search-client.js')}></script>
+    <script defer src={asset('/js/search-dropdown.js')}></script>
+    <script defer src={asset('/js/pwa.js')}></script>
+    <script defer src={asset('/js/back-to-top.js')}></script>
     <slot name="head" />
   </head>
   <body class={bodyClass} data-gwill-search-index={url('/search-index.json')} data-gwill-search-home={url('/search/')}>

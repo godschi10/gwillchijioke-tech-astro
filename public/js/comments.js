@@ -36,6 +36,21 @@
     if (status === 401 || (data && (data.error === 'guest_required' || data.error === 'guest_invalid'))) return GUEST_FRIENDLY;
     return '';
   }
+
+  // Server 400 messages → plain sentences (designer/researcher call). The API
+  // keeps its own wording for other consumers; the UI never shows plumbing.
+  function humanMessage(msg) {
+    var k = String(msg || '').trim().toLowerCase();
+    if (!k) return '';
+    if (k === 'parent not found') return 'That comment is no longer there.';
+    if (k === 'unknown post') return "Comments aren't open on this page.";
+    if (k === 'valid email required') return 'Enter a valid email address.';
+    if (k === 'content required') return 'Write a comment first.';
+    if (k === 'that name is reserved') return 'That name is reserved.';
+    if (k === 'author required') return 'Add your name.';
+    if (k.indexOf('too long (max ') === 0) return 'That comment is too long — 2,000 characters max.';
+    return '';
+  }
   // Each node slices its own counts/mine out of the thread maps inside
   // commentMarkup (ctx = whole maps) — a reply never inherits its parent's.
   function commentMarkup(comment, depth) { return U.commentMarkup ? U.commentMarkup(comment, depth, { counts: state.counts, mine: state.mine }) : ''; }
@@ -630,7 +645,7 @@
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { adoptGuest(res, data); return { ok: res.ok, status: res.status, data: data }; }); })
         .then(function (result) {
           if (!result.ok || result.data.success === false) {
-            var msg = guestFriendly(result.status, result.data) || result.data.message || 'Your reply could not be posted.';
+            var msg = guestFriendly(result.status, result.data) || humanMessage(result.data.message) || result.data.message || 'Your reply could not be posted.';
             if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
             throw new Error(msg);
           }
@@ -709,7 +724,7 @@
         return result;
       })
       .then(function (result) {
-        if (!result.ok || result.data.success === false) throw new Error(guestFriendly(result.status, result.data) || result.data.message || 'Reaction failed.');
+        if (!result.ok || result.data.success === false) throw new Error(guestFriendly(result.status, result.data) || humanMessage(result.data.message) || result.data.message || 'Reaction failed.');
         // Reconcile with the server's answer for THIS comment only.
         state.counts[cid] = result.data.counts || {};
         if (result.data.mine && U.validKind(result.data.mine)) state.mine[cid] = result.data.mine;
@@ -867,7 +882,7 @@
       return res.json().catch(function () { return {}; }).then(function (data) {
         adoptGuest(res, data);
         if (!res.ok || data.success === false) {
-          throw new Error(guestFriendly(res.status, data) || data.message || (res.status === 429 ? 'Too many requests — try again shortly.' : 'Try again.'));
+          throw new Error(guestFriendly(res.status, data) || humanMessage(data.message) || data.message || (res.status === 429 ? 'Too many requests — try again shortly.' : 'Try again.'));
         }
         done(data);
       });
@@ -1079,7 +1094,7 @@
       })
       .then(function (result) {
         if (!result.ok || result.data.success === false) {
-          var msg = guestFriendly(result.status, result.data) || result.data.message || 'Your comment could not be posted.';
+          var msg = guestFriendly(result.status, result.data) || humanMessage(result.data.message) || result.data.message || 'Your comment could not be posted.';
           if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
           throw new Error(msg);
         }
