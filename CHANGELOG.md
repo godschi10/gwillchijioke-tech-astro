@@ -1,3 +1,7 @@
+## 0.9.113
+
+- Reaction bar busy state: `.comment-reactions` carries `aria-busy="true"` while a reaction toggle is in flight and clears it at settle (previously only the comment list had aria-busy).
+
 ## 0.9.112
 
 - MD-5 client: guest identity manager (`createGuestManager` single-flight, shape-check, adopt echo), adopt `X-Vibe-Guest` echo on list/reactions/reaction/post responses (one retry on 401), clear the reaction mirror on adoption, per-bar in-flight tap lock, inline reaction 429 line, friendly 401 line `Couldn't verify this browser — reload the page and try again.` (never `guest token invalid`).

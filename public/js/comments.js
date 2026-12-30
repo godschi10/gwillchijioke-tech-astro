@@ -685,6 +685,9 @@
     rxMirrorWrite();
     closePickers();
     repaintReactions(cid);
+    // Announce the in-flight state on the bar (QA nit: aria-busy was never set).
+    var busyBar = list && list.querySelector('.comment-reactions[data-comment-id="' + cid + '"]');
+    if (busyBar) busyBar.setAttribute('aria-busy', 'true');
 
     var sentToken = '';
     ensureGuest().then(function (token) {
@@ -726,7 +729,7 @@
         delete state.syncing[cid];
         rxMirrorWrite();
         var wrap = list && list.querySelector('.comment-reactions[data-comment-id="' + cid + '"]');
-        if (wrap) wrap.classList.remove('is-syncing');
+        if (wrap) { wrap.classList.remove('is-syncing'); wrap.removeAttribute('aria-busy'); }
         if (button && document.contains(button)) button.disabled = false;
       });
   }
@@ -758,7 +761,7 @@
     holder.innerHTML = U.reactionBar(comment, state.counts[cid] || {}, state.mine[cid] || '');
     var fresh = holder.firstElementChild;
     if (!fresh) return;
-    if (state.syncing[cid]) fresh.classList.add('is-syncing');
+    if (state.syncing[cid]) { fresh.classList.add('is-syncing'); fresh.setAttribute('aria-busy', 'true'); }
     node.replaceWith(fresh);
   }
 
