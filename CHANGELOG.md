@@ -1,3 +1,7 @@
+## 0.9.112
+
+- MD-5 client: guest identity manager (`createGuestManager` single-flight, shape-check, adopt echo), adopt `X-Vibe-Guest` echo on list/reactions/reaction/post responses (one retry on 401), clear the reaction mirror on adoption, per-bar in-flight tap lock, inline reaction 429 line, friendly 401 line `Couldn't verify this browser — reload the page and try again.` (never `guest token invalid`).
+
 ## 0.9.111
 
 - Guest ownership on submit: both the main form and inline-reply `POST /api/comment` now send `X-Vibe-Guest` (before, the server minted a fresh guest per submit so a guest never owned their own comment and never saw Edit/Delete). Paired with the server's `is_edited` list field, the owned flow works end to end (chips only when `owns`, editor, `(edited)` marker, delete confirm).

@@ -29,6 +29,13 @@
   function redact(value) { return U.redact ? U.redact(value) : String(value || ''); }
   function plainText(html) { return U.plainText ? U.plainText(html) : ''; }
   function dateLabel(iso) { return U.dateLabel ? U.dateLabel(iso) : ''; }
+  // MD-5: 401 guest_required / guest_invalid are diagnostics — the UI shows a
+  // plain-language line instead of the raw server message.
+  var GUEST_FRIENDLY = "Couldn't verify this browser — reload the page and try again.";
+  function guestFriendly(status, data) {
+    if (status === 401 || (data && (data.error === 'guest_required' || data.error === 'guest_invalid'))) return GUEST_FRIENDLY;
+    return '';
+  }
   // Each node slices its own counts/mine out of the thread maps inside
   // commentMarkup (ctx = whole maps) — a reply never inherits its parent's.
   function commentMarkup(comment, depth) { return U.commentMarkup ? U.commentMarkup(comment, depth, { counts: state.counts, mine: state.mine }) : ''; }
@@ -84,6 +91,10 @@
     try { return localStorage.getItem('gwill_comment_guest_token') || ''; } catch (e) { return ''; }
   }
 
+  function storeGuest(token) {
+    try { localStorage.setItem('gwill_comment_guest_token', token); } catch (e) {}
+  }
+
   /* ── reaction mirror ────────────────────────────────────────────────────────
    * One localStorage entry per post: gwill:rx:{postId} = {commentId: kind}.
    * ONE kind per comment (never a set/array). Old shapes (arrays, sets, whole
@@ -132,14 +143,32 @@
       return res.json();
     }).then(function (data) {
       if (!data || !data.token) throw new Error('guest token missing');
-      try { localStorage.setItem('gwill_comment_guest_token', data.token); } catch (e) {}
+      storeGuest(data.token);
       return data.token;
     });
   }
 
+  // Single-flight guest identity + adopt-the-echo (MD-5). ensureGuest() shares
+  // ONE in-flight /api/guest promise (page load used to mint twice); the
+  // stored token is shape-checked on read so a stale value is re-minted once.
+  var guestMgr = U.createGuestManager ? U.createGuestManager({
+    read: storedGuest,
+    write: storeGuest,
+    fetchToken: fetchGuestToken
+  }) : null;
+  state.guest = guestMgr ? guestMgr.current() : storedGuest();
+
   function ensureGuest() {
-    if (state.guest) return Promise.resolve(state.guest);
-    return fetchGuestToken().then(function (token) { state.guest = token; return token; });
+    if (!guestMgr) return Promise.resolve(state.guest);
+    return guestMgr.ensure().then(function (token) { state.guest = token; return token; });
+  }
+
+  // Adopt the guest token the server echoed (X-Vibe-Guest header, or JSON
+  // `guest`). Without this a stale token made every click a brand-new guest.
+  function adoptGuest(res, data) {
+    if (!guestMgr) return state.guest;
+    state.guest = guestMgr.adopt(res, data);
+    return state.guest;
   }
 
 
@@ -342,27 +371,48 @@
       var h = { Accept: 'application/json' };
       if (tok) h['X-Vibe-Guest'] = tok;
       return fetchWithTimeout(commentsFetchUrl(url), { cache: 'no-store', headers: h }, 10000);
+    }).then(function (res) {
+      adoptGuest(res);
+      return res;
     });
+  }
+
+  function fetchReactions(token) {
+    return fetchWithTimeout(api('/api/reactions?post_id=' + encodeURIComponent(postId)), {
+      cache: 'no-store',
+      // The guest token travels in a header, never in the URL (audit B9).
+      headers: { Accept: 'application/json', 'X-Vibe-Guest': token }
+    }).then(function (res) {
+      return res.json().catch(function () { return null; }).then(function (data) {
+        return { res: res, data: res.ok ? data : null };
+      });
+    });
+  }
+
+  function applyReactions(out) {
+    // Server truth wins: an id in counts with no mine entry = no reaction;
+    // the mirror fills in nothing once the server answered.
+    var applied = U.normalizeReactions ? U.normalizeReactions(out.data) : null;
+    if (!applied) return;
+    state.counts = applied.counts;
+    state.mine = applied.mine;
+    rxMirrorWrite();
   }
 
   function loadReactions() {
     return ensureGuest().then(function (token) {
       if (!token) return;
-      return fetchWithTimeout(api('/api/reactions?post_id=' + encodeURIComponent(postId)), {
-        cache: 'no-store',
-        // The guest token travels in a header, never the URL (audit B9).
-        headers: { Accept: 'application/json', 'X-Vibe-Guest': token }
-      })
-        .then(function (res) { return res.ok ? res.json() : null; })
-        .then(function (data) {
-          // Server truth wins: an id in counts with no mine entry = no
-          // reaction; the mirror fills in nothing once the server answered.
-          var applied = U.normalizeReactions ? U.normalizeReactions(data) : null;
-          if (!applied) return;
-          state.counts = applied.counts;
-          state.mine = applied.mine;
-          rxMirrorWrite();
-        });
+      return fetchReactions(token).then(function (out) {
+        var adopted = adoptGuest(out.res, out.data);
+        // Stored token rejected: adopt the echoed token and retry once.
+        if (out.res.status === 401 && adopted && adopted !== token) {
+          return fetchReactions(adopted).then(function (retry) {
+            adoptGuest(retry.res, retry.data);
+            applyReactions(retry);
+          });
+        }
+        applyReactions(out);
+      });
     }).catch(function () { /* reactions are an enhancement, not a blocker */ });
   }
   function updateMore() {
@@ -577,10 +627,10 @@
           body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '', ts: state.formTs || 0 })
         });
       })
-        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
+        .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { adoptGuest(res, data); return { ok: res.ok, status: res.status, data: data }; }); })
         .then(function (result) {
           if (!result.ok || result.data.success === false) {
-            var msg = result.data.message || 'Your reply could not be posted.';
+            var msg = guestFriendly(result.status, result.data) || result.data.message || 'Your reply could not be posted.';
             if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
             throw new Error(msg);
           }
@@ -595,6 +645,20 @@
         })
         .catch(function (err) { status.className = 'comment-status is-error'; status.textContent = err.message || 'Your reply could not be posted.'; })
         .finally(function () { submit.disabled = false; submit.textContent = 'Post reply'; });
+    });
+  }
+
+  // POST /api/reaction with a guest token, keeping the raw response so the
+  // caller can adopt X-Vibe-Guest (header) and JSON `guest` (MD-5).
+  function postReaction(commentId, kind, token) {
+    return fetchWithTimeout(api('/api/reaction'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Vibe-Guest': token },
+      body: JSON.stringify({ post_id: postId, comment_id: Number(commentId), kind: kind, guest: token })
+    }, 5000).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { res: res, ok: res.ok, status: res.status, data: data };
+      });
     });
   }
 
@@ -622,21 +686,27 @@
     closePickers();
     repaintReactions(cid);
 
+    var sentToken = '';
     ensureGuest().then(function (token) {
       if (!token) throw new Error('Reactions aren’t loading.');
-      return fetchWithTimeout(api('/api/reaction'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Vibe-Guest': token },
-        body: JSON.stringify({ post_id: postId, comment_id: Number(commentId), kind: kind, guest: token })
-      }, 5000);
+      sentToken = token;
+      return postReaction(commentId, kind, token);
     })
-      .then(function (res) {
-        return res.json().catch(function () { return {}; }).then(function (data) {
-          return { ok: res.ok, data: data };
-        });
+      .then(function (result) {
+        // Adopt the server's guest echo; on a 401 guest error (missing or
+        // malformed token) retry ONCE with the freshly adopted token so the
+        // click still lands under one stable guest identity.
+        var adopted = adoptGuest(result.res, result.data);
+        if (result.status === 401 && adopted && adopted !== sentToken) {
+          return postReaction(commentId, kind, adopted).then(function (second) {
+            adoptGuest(second.res, second.data);
+            return second;
+          });
+        }
+        return result;
       })
       .then(function (result) {
-        if (!result.ok || result.data.success === false) throw new Error(result.data.message || 'Reaction failed.');
+        if (!result.ok || result.data.success === false) throw new Error(guestFriendly(result.status, result.data) || result.data.message || 'Reaction failed.');
         // Reconcile with the server's answer for THIS comment only.
         state.counts[cid] = result.data.counts || {};
         if (result.data.mine && U.validKind(result.data.mine)) state.mine[cid] = result.data.mine;
@@ -792,8 +862,9 @@
       });
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
+        adoptGuest(res, data);
         if (!res.ok || data.success === false) {
-          throw new Error(data.message || (res.status === 429 ? 'Too many requests — try again shortly.' : 'Try again.'));
+          throw new Error(guestFriendly(res.status, data) || data.message || (res.status === 429 ? 'Too many requests — try again shortly.' : 'Try again.'));
         }
         done(data);
       });
@@ -999,12 +1070,13 @@
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
+          adoptGuest(res, data);
           return { ok: res.ok, status: res.status, data: data };
         });
       })
       .then(function (result) {
         if (!result.ok || result.data.success === false) {
-          var msg = result.data.message || 'Your comment could not be posted.';
+          var msg = guestFriendly(result.status, result.data) || result.data.message || 'Your comment could not be posted.';
           if (result.status === 429) msg = 'You\'re commenting too fast — try again in a minute.';
           throw new Error(msg);
         }

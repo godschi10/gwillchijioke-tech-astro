@@ -159,6 +159,66 @@
     return { counts: counts, mine: mine };
   }
 
+  // ── guest identity (MD-5) ────────────────────────────────────────────────
+  // The guest token is the visitor's credential. It must be adopted from the
+  // server's echo (X-Vibe-Guest header or JSON `guest`) whenever it differs,
+  // and ensure() must be single-flight: concurrent callers share one
+  // /api/guest mint (a double mint at load created two guests per visitor).
+  var GUEST_TOKEN_RE = /^[A-Za-z0-9_.:-]{8,128}$/;
+
+  function validGuestToken(tok) {
+    return typeof tok === 'string' && GUEST_TOKEN_RE.test(tok.trim());
+  }
+
+  function guestTokenFromResponse(res, data) {
+    var tok = '';
+    try {
+      if (res && res.headers && typeof res.headers.get === 'function') {
+        tok = res.headers.get('X-Vibe-Guest') || '';
+      }
+    } catch (e) { tok = ''; }
+    if (!tok && data && typeof data.guest === 'string') tok = data.guest;
+    tok = String(tok || '').trim();
+    return validGuestToken(tok) ? tok : '';
+  }
+
+  function createGuestManager(opts) {
+    opts = opts || {};
+    var read = typeof opts.read === 'function' ? opts.read : function () { return ''; };
+    var write = typeof opts.write === 'function' ? opts.write : function () {};
+    var fetchToken = typeof opts.fetchToken === 'function' ? opts.fetchToken : function () { return Promise.resolve(''); };
+    var held = '';
+    try { held = read(); } catch (e) { held = ''; }
+    var state = { guest: validGuestToken(held) ? held.trim() : '', promise: null };
+
+    function current() { return state.guest; }
+
+    function ensure() {
+      if (state.guest) return Promise.resolve(state.guest);
+      if (state.promise) return state.promise;
+      state.promise = Promise.resolve().then(fetchToken).then(function (tok) {
+        state.promise = null;
+        tok = String(tok || '').trim();
+        if (validGuestToken(tok)) { state.guest = tok; write(tok); }
+        return state.guest;
+      }, function (err) {
+        state.promise = null;
+        throw err;
+      });
+      return state.promise;
+    }
+
+    // adopt(res, data): keep the token the server echoed when it differs from
+    // the one held (X-Vibe-Guest header wins; JSON `guest` is the fallback).
+    function adopt(res, data) {
+      var tok = guestTokenFromResponse(res, data);
+      if (tok && tok !== state.guest) { state.guest = tok; write(tok); }
+      return state.guest;
+    }
+
+    return { current: current, ensure: ensure, adopt: adopt };
+  }
+
   // searchComments(comments, query): flat, de-duplicated matches over the
   // loaded thread (audit B15). Each result is a shallow copy without children,
   // so a matching parent never drags its non-matching replies along and a
@@ -232,6 +292,9 @@
     normalizeReactions: normalizeReactions,
     searchComments: searchComments,
     reactionBar: reactionBar,
-    commentMarkup: commentMarkup
+    commentMarkup: commentMarkup,
+    validGuestToken: validGuestToken,
+    guestTokenFromResponse: guestTokenFromResponse,
+    createGuestManager: createGuestManager
   };
 })();
