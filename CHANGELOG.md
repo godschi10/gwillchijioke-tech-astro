@@ -1,3 +1,7 @@
+## 0.9.111
+
+- Guest ownership on submit: both the main form and inline-reply `POST /api/comment` now send `X-Vibe-Guest` (before, the server minted a fresh guest per submit so a guest never owned their own comment and never saw Edit/Delete). Paired with the server's `is_edited` list field, the owned flow works end to end (chips only when `owns`, editor, `(edited)` marker, delete confirm).
+
 ## 0.9.110
 
 - P2 guest edit/delete UI: `Edit` / `Delete` 44px chips on comments the guest owns (`owns` from the list, `X-Vibe-Guest` + `_fields=…,is_edited,owns`), inline editor (textarea 3 rows, `Save`/`Cancel` 44), Delete confirm `Delete this comment permanently?` + `Delete`/`Cancel`, `(edited)` marker after the date, strings from the API (`Comment updated.` / `Comment deleted.`); reload after action.

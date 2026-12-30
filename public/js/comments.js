@@ -567,10 +567,15 @@
       if (body.length < 2) { status.className = 'comment-status is-error'; status.textContent = 'Write a reply first.'; markInvalid(rc, status.id); return; }
       submit.disabled = true; submit.textContent = 'Posting…';
 
-      fetchWithTimeout(api('/api/comment'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '', ts: state.formTs || 0 })
+      // X-Vibe-Guest: the comment must be bound to THIS guest token, otherwise
+      // the server mints a fresh one and the new reply is never "owned" (no
+      // Edit/Delete chips after a reload).
+      ensureGuest().then(function (tok) {
+        return fetchWithTimeout(api('/api/comment'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Vibe-Guest': tok || '' },
+          body: JSON.stringify({ post_id: postId, parent: Number(parentId) || 0, author: name, email: email, content: body, gwill_hp: hp ? hp.value : '', ts: state.formTs || 0 })
+        });
       })
         .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
         .then(function (result) {
@@ -977,18 +982,20 @@
     if (body.length < 2) { setStatus('Write a comment first.', 'error'); markInvalid(bodyEl, 'comment-status'); return; }
 
     if (submitEl) { submitEl.disabled = true; submitEl.value = 'Posting…'; }
-    fetchWithTimeout(api('/api/comment'), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({
-        post_id: postId,
-        author: name,
-        email: email,
-        content: body,
-        parent: state.replyId || 0,
-        gwill_hp: honeypot ? honeypot.value : '',
-        ts: state.formTs || 0
-      })
+    ensureGuest().then(function (tok) {
+      return fetchWithTimeout(api('/api/comment'), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Vibe-Guest': tok || '' },
+        body: JSON.stringify({
+          post_id: postId,
+          author: name,
+          email: email,
+          content: body,
+          parent: state.replyId || 0,
+          gwill_hp: honeypot ? honeypot.value : '',
+          ts: state.formTs || 0
+        })
+      });
     })
       .then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (data) {
