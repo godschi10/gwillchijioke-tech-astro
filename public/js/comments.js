@@ -78,6 +78,11 @@
   var sortButtons = Array.prototype.slice.call(document.querySelectorAll('[data-sort]'));
 
   var threadCache = { at: 0, comments: [], total: 0, page: 0, totalPages: 1 };
+  // Pages arrive oldest-first (so a reply never precedes its parent). A large
+  // page keeps the newest comments from hiding behind "Load more".
+  var PER_PAGE = 100;
+  // The open inline reply form: the reader's unsent text, kept across re-renders.
+  var replyDraft = null;
 
   var state = {
     opened: false,
@@ -322,7 +327,20 @@
   }
 
 
+  // The list is rebuilt on every reaction, sort, search and "load more". The
+  // reply form is moved back afterwards (or waits while its comment is filtered out).
   function renderThread() {
+    if (!list) return;
+    var focused = replyDraft && replyDraft.contains(document.activeElement) ? document.activeElement : null;
+    paintThread();
+    if (!replyDraft) return;
+    var host = list.querySelector('#comment-' + (Number(replyDraft.dataset.parentId) || 0) + ' > .comment-body > .comment-body-inner');
+    if (!host) return;
+    host.appendChild(replyDraft);
+    if (focused) focused.focus({ preventScroll: true });
+  }
+
+  function paintThread() {
     if (!list) return;
     var q = state.query.trim().toLowerCase();
     var comments = state.comments;
@@ -471,7 +489,7 @@
     if (moreBtn) moreBtn.hidden = true;
 
     var reactionsPromise = loadReactions();
-    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
+    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=' + PER_PAGE + '&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
         state.totalPages = Math.max(1, Number(res.headers.get('x-totalpages')) || 1);
@@ -499,7 +517,7 @@
     state.loadingMore = true;
     updateMore();
     var nextPage = state.page + 1;
-    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
+    listFetch('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=' + PER_PAGE + '&page=' + nextPage + '&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author,is_edited,owns')
       .then(function (res) {
         if (!res.ok) throw new Error('comments HTTP ' + res.status);
         return res.json();
@@ -533,7 +551,7 @@
       setCount(threadCache.total);
       return;
     }
-    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=20&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
+    fetchWithTimeout(commentsFetchUrl('/api/comments?post=' + encodeURIComponent(postId) + '&per_page=' + PER_PAGE + '&page=1&order=asc&_fields=id,parent,author_name,date,content,author_avatar_urls,is_author'), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
     }, 8000)
@@ -577,6 +595,7 @@
   }
 
   function closeInlineReply() {
+    replyDraft = null;
     document.querySelectorAll('.comment-reply-form').forEach(function (form) { form.remove(); });
   }
 
@@ -607,10 +626,11 @@
       '<div class="comment-status" id="reply-' + esc(parentId) + '-status" role="status" aria-live="polite"></div>';
 
     host.appendChild(form);
+    replyDraft = form;
     var ta = form.querySelector('textarea');
     if (ta) { ta.focus(); ta.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
 
-    form.querySelector('.comment-reply-cancel').addEventListener('click', function () { form.remove(); });
+    form.querySelector('.comment-reply-cancel').addEventListener('click', function () { replyDraft = null; form.remove(); });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -650,6 +670,7 @@
             throw new Error(msg);
           }
           if (result.data.status === 'approved') {
+            replyDraft = null;
             threadCache.at = 0;
             loadComments(true);
           } else {

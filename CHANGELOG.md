@@ -1,3 +1,7 @@
+## 0.9.115
+
+- MD-9 client: inline reply draft survives re-render (replyDraft node re-appended + focus restored); PER_PAGE 100 on the list; pending-parent reply line `Replied to #<id> — visible once the comment is approved.` (approved parents keep `…now live.`).
+
 ## 0.9.114
 
 - `?v=<build>` on every local `/js/*` script (asset() helper + build-time stamping of `__BUILD_ID__` into dist HTML and sw.js VERSION) — the service worker's cache-first asset branch keys on the full URL, so a new token is a cache miss and the first load after a deploy fetches the fresh script; the stale-cached-client window (old comments.js against a new server → "guest token invalid") is closed for all 19 script tags in 6 templates.
