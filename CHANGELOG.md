@@ -1,3 +1,7 @@
+## 0.9.116
+
+- Privacy §05 now discloses the hash→Gravatar step: `Avatars come from Gravatar: when you comment with an email address, a hash of it — not the address — is sent to Gravatar to load your avatar.` Author avatars use the configured author email's gravatar hash (md5) for all `is_author` comments.
+
 ## 0.9.115
 
 - MD-9 client: inline reply draft survives re-render (replyDraft node re-appended + focus restored); PER_PAGE 100 on the list; pending-parent reply line `Replied to #<id> — visible once the comment is approved.` (approved parents keep `…now live.`).
