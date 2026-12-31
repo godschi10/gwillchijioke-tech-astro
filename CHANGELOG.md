@@ -1,3 +1,7 @@
+## 0.9.117
+
+- Author profile image switched to the real Gravatar: hash `6f6a6d0e…` (no Gravatar account → robohash fallback) replaced with the md5 of the author's Gravatar email (`073cce2c…`) across post entry meta, author box, AuthorCard, about page and author pages (51 files, 99 occurrences; comments already use the same hash).
+
 ## 0.9.116
 
 - Privacy §05 now discloses the hash→Gravatar step: `Avatars come from Gravatar: when you comment with an email address, a hash of it — not the address — is sent to Gravatar to load your avatar.` Author avatars use the configured author email's gravatar hash (md5) for all `is_author` comments.

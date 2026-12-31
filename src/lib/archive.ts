@@ -276,7 +276,7 @@ function authorCrumbs(page: number) {
 // AUTHOR AU-1 — gravatar avatar for the author hero: one s=180 request (the
 // captured srcset pulled s=240 at DPR2, 21,128 B vs 14,965 B).
 const AUTHOR_AVATAR =
-  'https://secure.gravatar.com/avatar/6f6a6d0ec2479e2dd49499176bcb82a27a68a6c01249913c1cd74cd69487412e?s=180&d=robohash&r=g';
+  'https://secure.gravatar.com/avatar/073cce2c2f5f1745ed40a7030de0ee79?s=180&d=robohash&r=g';
 
 /**
  * AUTHOR AU-1 — native /author/gwill/ hero, one point for all 5 author pages:
