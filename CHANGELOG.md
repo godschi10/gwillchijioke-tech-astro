@@ -1,3 +1,7 @@
+## 0.9.118
+
+- Five new tools (King's picks): Base64 Encoder & Decoder, SHA-256 Hash Checker (SHA-256/SHA-1/SHA-512, no MD5), Favicon & App Icon Generator (6-tile grid, favicon-pack.zip 8 entries), OG Image Generator (canvas 1200×630 → og-card.png, text only), Contrast Checker (WCAG 2.2, three verdict chips, nearest AA-safe/AAA). Pages 88 → 93, /tools/ 18 → 23, search index 40 → 45. Tool CSS `?v=` versioned too.
+
 ## 0.9.117
 
 - Author profile image switched to the real Gravatar: hash `6f6a6d0e…` (no Gravatar account → robohash fallback) replaced with the md5 of the author's Gravatar email (`073cce2c…`) across post entry meta, author box, AuthorCard, about page and author pages (51 files, 99 occurrences; comments already use the same hash).

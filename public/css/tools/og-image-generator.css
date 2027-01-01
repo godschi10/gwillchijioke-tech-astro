@@ -1,0 +1,100 @@
+/* OG Image Generator — scoped #og-app. The console shell is the card.
+   The canvas and the DOM share ONE font stack (--og-sans, system-ui first). */
+#og-app {
+  --og-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --og-line: rgba(240,237,230,.12);
+  --og-red: #ff5c5c;
+  color-scheme: dark;
+}
+#og-app * { box-sizing: border-box; }
+
+#og-app .og-wrap { display: flex; flex-direction: column; gap: 10px; font-family: var(--og-sans); }
+/* the console's 1px border eats 2px of the content column — give them back so the
+   390 preview measures 358×188 exactly (frame bleeds 14px over the body padding) */
+#og-app .console { margin-left: -1px; margin-right: -1px; }
+
+#og-app .og-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px;
+  border: 1px solid var(--green-border); border-radius: 8px; background: rgba(0,255,145,.05);
+  color: var(--green); font-size: 11.5px; line-height: 1.45; font-family: var(--font-mono);
+}
+#og-app .og-hintdot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+/* preview frame: 358×188 at 390 (bleeds to the console body edge), radius 10 */
+#og-app .og-frame {
+  margin: 0 -14px; border-radius: 10px; overflow: hidden;
+  border: 1px solid var(--og-line); background: #0d0d0d;
+  aspect-ratio: 1200 / 630; font-family: var(--og-sans);
+}
+#og-app .og-frame canvas { display: block; width: 100%; height: 100%; }
+
+#og-app .og-sec { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; }
+#og-app .og-sdot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+#og-app .og-sec h2 { margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--text); }
+#og-app .og-line { flex: 1 1 auto; height: 1px; background: var(--border-2); }
+
+#og-app .og-field { display: flex; flex-direction: column; gap: 6px; }
+#og-app .og-lblrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#og-app .og-lbl { font: 600 12.5px/1.2 var(--og-sans); color: var(--mid); }
+#og-app .og-count { font: 400 11px/1 var(--font-mono); color: var(--dim); }
+#og-app .og-in {
+  width: 100%; min-height: 44px; padding: 0 12px; background: var(--bg);
+  border: 1px solid var(--border-2); border-radius: 10px; color: var(--text);
+  font: 400 14px/1.4 var(--og-sans); outline: none;
+}
+#og-app .og-in:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+#og-app .og-colrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#og-app .og-color {
+  flex: 0 0 auto; width: 52px; height: 44px; padding: 0; cursor: pointer;
+  border: 1px solid var(--border-2); border-radius: 10px; background: var(--bg);
+}
+#og-app .og-color::-webkit-color-swatch-wrapper { padding: 3px; }
+#og-app .og-color::-webkit-color-swatch { border: none; border-radius: 6px; }
+#og-app .og-color::-moz-color-swatch { border: none; border-radius: 6px; }
+#og-app .og-colval { font: 400 12px/1 var(--font-mono); color: var(--mid); }
+#og-app .og-swatches { display: flex; gap: 8px; margin-left: auto; }
+#og-app .og-sw {
+  -webkit-user-select: none; user-select: none;
+  width: 44px; height: 44px; padding: 0; border-radius: 10px; cursor: pointer;
+  border: 2px solid var(--border-2);
+}
+#og-app .og-sw--green { background: #00ff91; }
+#og-app .og-sw--purple { background: #7c3aed; }
+#og-app .og-sw--amber { background: #f59e0b; }
+#og-app .og-sw--blue { background: #38bdf8; }
+#og-app .og-sw.is-on { outline: 2px solid var(--text); outline-offset: 2px; }
+
+#og-app .og-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+#og-app .og-chip {
+  -webkit-user-select: none; user-select: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 18px; border-radius: 10px; cursor: pointer;
+  font: 700 13px var(--font-mono); letter-spacing: .02em; white-space: nowrap;
+  background: rgba(255,255,255,.02); border: 1px solid var(--og-line); color: var(--mid);
+}
+#og-app .og-chip.is-on { background: var(--green); border-color: transparent; color: #04150c; }
+
+#og-app .og-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 4px; }
+#og-app .og-btn {
+  -webkit-user-select: none; user-select: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+  font: 700 13px var(--font-mono); letter-spacing: .02em; white-space: nowrap;
+  background: rgba(255,255,255,.02); border: 1px solid var(--og-line); color: var(--mid);
+}
+#og-app .og-btn.og-p { background: var(--green); border-color: transparent; color: #04150c; }
+#og-app .og-btn:active { transform: translateY(1px); }
+#og-app .og-packspec { font: 400 11px/1.45 var(--font-mono); color: var(--dim); }
+
+@media (min-width: 768px) {
+  #og-app .og-frame { margin: 0 auto; width: 100%; max-width: 720px; }
+}
+@media (hover:hover) {
+  #og-app .og-btn:hover, #og-app .og-chip:hover { border-color: var(--green-border); color: var(--text); }
+  #og-app .og-btn.og-p:hover, #og-app .og-chip.is-on:hover { filter: brightness(1.07); color: #04150c; }
+  #og-app .og-sw:hover { border-color: var(--text); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #og-app *, #og-app *::before, #og-app *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

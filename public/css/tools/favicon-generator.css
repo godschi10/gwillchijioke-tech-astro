@@ -1,0 +1,84 @@
+/* Favicon & App Icon Generator — scoped #fav-app. The console shell is the card. */
+#fav-app { --fav-red: #ff5c5c; --fav-line: rgba(240,237,230,.12); color-scheme: dark; }
+#fav-app * { box-sizing: border-box; }
+
+#fav-app .fav-wrap { display: flex; flex-direction: column; gap: 10px; }
+
+#fav-app .fav-hint {
+  display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 12px;
+  border: 1px solid var(--green-border); border-radius: 8px; background: rgba(0,255,145,.05);
+  color: var(--green); font-size: 11.5px; line-height: 1.45;
+}
+#fav-app .fav-hintdot { flex: 0 0 auto; width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+#fav-app .fav-sec { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
+#fav-app .fav-sdot { flex: 0 0 auto; width: 9px; height: 9px; border-radius: 50%; background: var(--green); }
+#fav-app .fav-sec h2 { margin: 0; font-family: var(--font-mono); font-size: 13px; font-weight: 700; letter-spacing: .06em; color: var(--text); }
+#fav-app .fav-line { flex: 1 1 auto; height: 1px; background: var(--border-2); }
+#fav-app .fav-tag { flex: 0 1 auto; font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+
+#fav-app .fav-zone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 132px; padding: 16px 14px; border: 1px dashed var(--border); border-radius: 12px;
+  background: rgba(255,255,255,.02); color: var(--mid); cursor: pointer; text-align: center;
+}
+#fav-app .fav-zone.fav-over { border-color: var(--green); background: rgba(0,255,145,.05); }
+#fav-app .fav-z-ico { color: var(--green); }
+#fav-app .fav-z-title { font: 700 15px/1.25 var(--font-mono); color: var(--text); }
+#fav-app .fav-z-sub { font-size: 12px; line-height: 1.45; color: var(--dim); }
+#fav-app .fav-finput { display: none; }
+
+#fav-app .fav-err {
+  margin: 0; padding: 10px 12px; border: 1px solid rgba(255,92,92,.35); border-radius: 8px;
+  background: rgba(255,92,92,.05); color: var(--fav-red); font-size: 12.5px; line-height: 1.5;
+}
+#fav-app .fav-err[hidden] { display: none; }
+#fav-app .fav-info { margin: 0; font: 400 12px/1.5 var(--font-mono); color: var(--mid); word-break: break-all; overflow-wrap: anywhere; }
+#fav-app .fav-info[hidden] { display: none; }
+
+/* 110×110 tiles, 3-up at 390 (grid bleeds to the console body edge: 3×110 + 2×14 = 358) and 6-up from 768 */
+#fav-app .fav-grid {
+  display: grid; grid-template-columns: repeat(3, 110px); gap: 14px 0;
+  justify-content: space-between; margin: 0 -14px;
+}
+#fav-app .fav-tile {
+  width: 110px; height: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--border-2); border-radius: 10px; background: var(--bg);
+}
+#fav-app .fav-cv { display: block; width: 64px; height: 64px; border-radius: 8px; }
+#fav-app .fav-lbl { font: 400 10px/1 var(--font-mono); color: var(--dim); letter-spacing: .04em; }
+
+#fav-app .fav-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+/* packs spec always owns its own row, so a webfont swap cannot re-wrap the row and shift the page */
+#fav-app .fav-packspec { flex: 1 1 100%; }
+#fav-app .fav-btn {
+  -webkit-user-select: none; user-select: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: 10px; cursor: pointer;
+  font: 700 13px var(--font-mono); letter-spacing: .02em; white-space: nowrap;
+  background: rgba(255,255,255,.02); border: 1px solid var(--fav-line); color: var(--mid);
+}
+#fav-app .fav-btn.fav-p { background: var(--green); border-color: transparent; color: #04150c; }
+#fav-app .fav-btn:disabled { background: rgba(255,255,255,.02); border-color: var(--fav-line); color: var(--dim); cursor: not-allowed; opacity: .65; }
+#fav-app .fav-btn:active { transform: translateY(1px); }
+#fav-app .fav-packspec { font: 400 11px/1.45 var(--font-mono); color: var(--dim); }
+
+#fav-app .fav-code {
+  margin: 0; padding: 12px 14px; max-height: 260px; overflow: auto;
+  background: var(--bg); border: 1px solid var(--border-2); border-radius: 10px;
+  font: 400 11.5px/1.55 var(--font-mono); color: var(--mid);
+  white-space: pre; tab-size: 2;
+}
+#fav-app .fav-code:focus-visible { outline: 2px solid var(--green); outline-offset: 1px; }
+
+@media (min-width: 768px) {
+  #fav-app .fav-grid { grid-template-columns: repeat(6, 110px); margin: 0; }
+}
+@media (hover:hover) {
+  #fav-app .fav-zone:hover { border-color: var(--green-border); color: var(--text); }
+  #fav-app .fav-btn:not(:disabled):hover { border-color: var(--green-border); color: var(--text); }
+  #fav-app .fav-btn.fav-p:not(:disabled):hover { filter: brightness(1.07); color: #04150c; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #fav-app *, #fav-app *::before, #fav-app *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

@@ -51,6 +51,11 @@ const CONSOLE_ROOT: Record<string, string> = {
   'docker-compose-validator': 'cmp',
   'conventional-commits': 'ccx',
   'config-explainer': 'cfx',
+  'base64-encoder-decoder': 'b64-app',
+  'sha256-hash-checker': 'sha-app',
+  'favicon-generator': 'fav-app',
+  'og-image-generator': 'og-app',
+  'contrast-checker': 'cc-app',
 };
 const CONSOLE_SLUGS = new Set(Object.keys(CONSOLE_ROOT));
 
@@ -75,6 +80,11 @@ const TOOL_ICONS: Record<string, string> = {
   tree: '<rect x="9" y="3" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-2h12v2"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>',
   compose: '<rect x="3" y="10" width="6" height="5" rx="1"/><rect x="9.5" y="10" width="6" height="5" rx="1"/><rect x="16" y="10" width="5" height="5" rx="1"/><rect x="6.5" y="4" width="6" height="5" rx="1"/><path d="M3 19h18"/>',
   commit: '<circle cx="12" cy="12" r="4"/><path d="M2 12h6M16 12h6"/>',
+  b64: '<path d="M5 8h6M5 12h9M5 16h7"/><path d="M15 9l3 3-3 3"/>',
+  hash: '<path d="M9.5 4L7.5 20M16.5 4l-2 16M4 9h16M3 15h16"/>',
+  favicon: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.2"/>',
+  ogcard: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 10h7M7 14h10"/>',
+  contrast: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" stroke="none"/>',
 };
 const SLUG_ICON: Record<string, string> = {
   'image-compressor': 'image',
@@ -95,6 +105,11 @@ const SLUG_ICON: Record<string, string> = {
   'serialize-unserialize': 'tree',
   'docker-compose-validator': 'compose',
   'conventional-commits': 'commit',
+  'base64-encoder-decoder': 'b64',
+  'sha256-hash-checker': 'hash',
+  'favicon-generator': 'favicon',
+  'og-image-generator': 'ogcard',
+  'contrast-checker': 'contrast',
 };
 /* leg D — the related graph is derived from the shared GROUPS catalogue
    (src/data/tools-groups.ts): peers are the first 3 other tools in the same
@@ -158,6 +173,26 @@ const FAQ_COPY: Record<string, { q: string; a: string }[]> = {
   'docker-compose-validator': [
     { q: 'What does it check?', a: 'A Compose-aware lint — indentation, obsolete version, volume mounts, service ordering, healthchecks, and the WordPress/Nginx/Redis gotchas.' },
     { q: 'Do I need Docker installed?', a: 'No — paste the docker-compose.yml and it runs in your browser; nothing is uploaded.' },
+  ],
+  'base64-encoder-decoder': [
+    { q: 'Is Base64 encryption?', a: 'No — Base64 is an encoding, not encryption. Anyone can decode it, so never use it to hide secrets.' },
+    { q: 'Does it handle emoji and other Unicode?', a: 'Yes — text is converted to UTF-8 bytes before encoding, so emoji, accents and non-Latin scripts round-trip exactly.' },
+  ],
+  'sha256-hash-checker': [
+    { q: 'Is my file uploaded to hash it?', a: 'No — the file is read in your browser and hashed with the Web Crypto API (crypto.subtle.digest); nothing is sent to a server.' },
+    { q: 'Why is there no MD5 option?', a: 'MD5 is broken for integrity checks — practical collisions exist. This tool offers SHA-256, SHA-1 and SHA-512 instead.' },
+  ],
+  'favicon-generator': [
+    { q: 'What does the zip contain?', a: 'Eight files: favicon.ico (16, 32 and 48 px packed together), favicon-16.png, favicon-32.png, favicon-48.png, apple-touch-icon.png (180 px), icon-192.png, icon-512.png and manifest.json.' },
+    { q: 'Is my image uploaded?', a: 'No — the icons are drawn with the Canvas API in your browser and the zip is assembled on-device.' },
+  ],
+  'og-image-generator': [
+    { q: 'What size is the exported card?', a: '1200 × 630 pixels — the size most social platforms ask for in their Open Graph and twitter:card meta tags.' },
+    { q: 'Can it fetch my page and build a card from its title?', a: 'No — the generator takes the text you type; nothing is fetched or uploaded.' },
+  ],
+  'contrast-checker': [
+    { q: 'What formula does it use?', a: 'The WCAG 2.2 relative-luminance formula: (L1 + 0.05) / (L2 + 0.05) on the sRGB channels of the two colours.' },
+    { q: 'When does text count as large?', a: 'WCAG counts normal-weight text at 18 pt (24 px) or larger, or bold text at 14 pt (about 18.66 px) or larger, as large — so the lower 3:1 AA threshold applies.' },
   ],
 };
 function faqHtml(slug: string): string {
@@ -373,7 +408,7 @@ function consoleBody(src: string, slug: string): string {
   return html;
 }
 const bodyFinal = consoleBody(bodyNoKicker, String(data.slug || ''));
-const cssHref = url(`/css/tools/${data.slug}.css`);
+const cssHref = asset(`/css/tools/${data.slug}.css`);
 const jsSrc = asset(`/js/tools/${data.slug}.js`);
 const rawTitle = String(data.title || data.slug);
 const brandless = rawTitle.replace(/\s*[-|]\s*G-will Chijioke.*$/i, '').trim();

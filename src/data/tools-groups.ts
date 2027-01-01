@@ -30,6 +30,9 @@ export const GROUPS: ToolGroup[] = [
       { slug: 'qr-generator', name: 'QR Code Generator', icon: 'qr', variant: 'media', job: 'QR codes for links, WiFi, text, email or SMS.' },
       { slug: 'password-generator', name: 'Password Generator', icon: 'key', variant: 'media', job: 'Random passwords + honest strength meter.' },
       { slug: 'apk-size-analyzer', name: 'APK Size Analyzer', icon: 'apk', variant: 'apk', job: 'Drop an .apk — see dex, native libs, res and assets by size.' },
+      { slug: 'favicon-generator', name: 'Favicon & App Icon Generator', icon: 'favicon', variant: 'media', job: 'One image → favicon.ico, 6 PNGs and a manifest, zipped on-device.' },
+      { slug: 'og-image-generator', name: 'OG Image Generator', icon: 'ogcard', variant: 'media', job: 'A 1200×630 social card from a title, description and brand colour.' },
+      { slug: 'contrast-checker', name: 'Contrast Checker', icon: 'contrast', variant: 'media', job: 'WCAG 2.2 AA / AAA ratio for any two colours.' },
     ],
   },
   {
@@ -56,6 +59,8 @@ export const GROUPS: ToolGroup[] = [
       { slug: 'serialize-unserialize', name: 'PHP Serialize / Unserialize', icon: 'tree' },
       { slug: 'docker-compose-validator', name: 'Docker Compose Validator', icon: 'compose' },
       { slug: 'conventional-commits', name: 'Conventional Commits Helper', icon: 'commit' },
+      { slug: 'base64-encoder-decoder', name: 'Base64 Encoder & Decoder', icon: 'b64' },
+      { slug: 'sha256-hash-checker', name: 'SHA-256 Hash Checker', icon: 'hash' },
     ],
   },
 ];
